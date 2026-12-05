@@ -28,6 +28,24 @@ export function setNavPos(x: number) {
   for (const [el, place] of indicators) el.style.transform = place(x)
 }
 
+// The phone tab bar can be dragged along (scrubbed): the pager follows the
+// finger as it would a swipe, and settles on the nearest page at the end.
+interface Driver {
+  follow(x: number): void
+  settle(i: number): void
+}
+let driver: Driver | null = null
+
+/** The pager registers here; returns the unregister. */
+export function drivePages(d: Driver) {
+  driver = d
+  return () => {
+    if (driver === d) driver = null
+  }
+}
+export const scrubTo = (x: number) => driver?.follow(x)
+export const scrubEnd = (i: number) => driver?.settle(i)
+
 /** Registers a nav fill; place turns a position into its transform. */
 export function navIndicator(el: HTMLElement, place: Place) {
   indicators.set(el, place)

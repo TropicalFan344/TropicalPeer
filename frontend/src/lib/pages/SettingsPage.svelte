@@ -81,6 +81,16 @@
     }
   })
 
+  // The phone's pager builds this page at launch, possibly before the device
+  // is known: take its name once it arrives, unless one is being typed.
+  $effect(() => {
+    const name = app.device?.name
+    if (name && saved && !saved.deviceName) {
+      if (form.deviceName === saved.deviceName) form.deviceName = name
+      saved = { ...saved, deviceName: name }
+    }
+  })
+
   const dirty = $derived(
     saved !== null && (Object.keys(form) as (keyof Form)[]).some((k) => form[k] !== saved![k]),
   )

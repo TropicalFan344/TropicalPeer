@@ -13,8 +13,8 @@
   import NetworkPage from '../pages/NetworkPage.svelte'
   import LinksPage from '../pages/LinksPage.svelte'
   import { app } from '../state.svelte'
-  import { pages, navIndex, nav, setNavPos } from '../nav.svelte'
-  import { easeOutExpo, dur } from '../motion'
+  import { pages, navIndex, nav, setNavPos, drivePages } from '../nav.svelte'
+  import { easeOutExpo, dur, reducedMotion } from '../motion'
 
   const SLOP = 8 // px of movement before a gesture picks an axis
   const FLICK = 0.35 // px/ms: a release this fast turns the page even if short
@@ -57,6 +57,32 @@
       else if (navIndex(app.page) !== i) app.page = pages[i]
     }
     anim = requestAnimationFrame(step)
+  }
+
+  // ---- The tab bar being dragged: the strip eases after the finger ----
+  // Chasing rather than jumping, so starting the drag away from the current
+  // tab glides there, and the pages trail the finger by a hair.
+  const scrub = { to: 0, at: 0, frame: 0, t: 0 }
+  function follow(x: number) {
+    cancelAnimationFrame(anim)
+    scrub.to = x
+    if (scrub.frame) return
+    scrub.at = at()
+    scrub.t = performance.now()
+    scrub.frame = requestAnimationFrame(chase)
+  }
+  function chase(now: number) {
+    const k = reducedMotion() ? 1 : 1 - Math.pow(0.6, (now - scrub.t) / 16.7) // ~40% of the way each 60 Hz frame
+    scrub.t = now
+    scrub.at += (scrub.to - scrub.at) * k
+    if (Math.abs(scrub.to - scrub.at) < 0.002) scrub.at = scrub.to
+    show(scrub.at)
+    scrub.frame = scrub.at === scrub.to ? 0 : requestAnimationFrame(chase)
+  }
+  function settle(i: number) {
+    cancelAnimationFrame(scrub.frame)
+    scrub.frame = 0
+    settleTo(i)
   }
 
   // ---- The finger ----
@@ -130,9 +156,12 @@
       show(navIndex(app.page))
     })
     ro.observe(strip)
+    const undrive = drivePages({ follow, settle })
     return () => {
       ro.disconnect()
+      undrive()
       cancelAnimationFrame(anim)
+      cancelAnimationFrame(scrub.frame)
     }
   })
 </script>

@@ -29,7 +29,9 @@
   }
 </script>
 
-<aside class="rail relative z-10 flex w-60 shrink-0 flex-col bg-rail text-rail-ink">
+<!-- Above anything a page lifts (a card being moved is z-30) and below
+     dialogs (z-40): the shoreline is never covered. -->
+<aside class="rail relative z-[35] flex w-60 shrink-0 flex-col bg-rail text-rail-ink">
   <div class="px-6 pt-7 pb-8">
     <div class="display text-[22px] leading-none font-medium tracking-[-0.02em]">
       Tropical<span class="text-rail-muted">Peer</span>
@@ -81,14 +83,14 @@
 
   <div class="mt-auto px-4 pb-5">
     {#if app.device?.id}
-      <div class="flex items-center gap-3 border-t border-rail-raised pt-4 pb-3">
+      <div class="flex items-center gap-2.5 border-t border-rail-raised pt-4 pb-3">
         <Bed name={app.device.name} id={app.device.id} size={36} />
         <div class="min-w-0 flex-1">
           <div class="truncate text-sm font-medium">{app.device.name}</div>
-          <div class="selectable truncate font-mono text-[11px] text-rail-muted">{app.device.id}</div>
+          <div class="selectable truncate font-mono text-[11px] tracking-[-0.03em] text-rail-muted" title={app.device.id}>{app.device.id}</div>
         </div>
         <button
-          class="rounded-md p-1.5 text-rail-muted transition-colors hover:bg-rail-raised hover:text-rail-ink"
+          class="-mr-1 shrink-0 rounded-md p-1.5 text-rail-muted transition-colors hover:bg-rail-raised hover:text-rail-ink"
           aria-label={copied ? t('device.idCopied') : t('device.copyId')}
           title={t('device.copyIdShort')}
           onclick={copyId}
@@ -99,7 +101,7 @@
     {/if}
     <!-- The server status doubles as the doorway to the Network page. -->
     <button
-      class="-mx-2 flex w-[calc(100%+1rem)] items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-xs transition-colors
+      class="-mx-1 flex w-[calc(100%+0.5rem)] items-center gap-2.5 rounded-md px-1 py-1.5 text-left text-xs transition-colors
         {app.page === 'network' ? 'bg-rail-raised' : 'hover:bg-rail-raised/60'}"
       title={app.server.error || t('server.networkTitle')}
       aria-current={app.page === 'network' ? 'page' : undefined}

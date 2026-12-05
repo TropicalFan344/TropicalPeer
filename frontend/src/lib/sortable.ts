@@ -123,7 +123,9 @@ export function sortable(grid: HTMLElement, opts: SortableOptions) {
     if (!press || !lifted) return
     const g = grid.getBoundingClientRect()
     const { slot, grabX, grabY } = lifted
-    const x = press.x - g.left - grabX - slot.offsetLeft
+    // Sideways it stays within the grid, so it never slides under the rail.
+    const left = Math.max(0, Math.min(g.width - slot.offsetWidth, press.x - g.left - grabX))
+    const x = left - slot.offsetLeft
     const y = press.y - g.top - grabY - slot.offsetTop
     slot.style.transform = `translate(${x}px, ${y}px)`
   }
