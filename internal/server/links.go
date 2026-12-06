@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/http"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -279,6 +280,23 @@ func remoteIP(a net.Addr) net.IP {
 	return net.ParseIP(host)
 }
 
+// visitorIP is the browser's address. A request from this machine is taken
+// to come through a local proxy such as cloudflared, so its forwarded-for
+// header names the browser.
+func visitorIP(r *http.Request) string {
+	ip, _, _ := net.SplitHostPort(r.RemoteAddr)
+	if p := net.ParseIP(ip); p == nil || !p.IsLoopback() {
+		return ip
+	}
+	for _, h := range []string{"CF-Connecting-IP", "X-Forwarded-For"} {
+		v, _, _ := strings.Cut(r.Header.Get(h), ",")
+		if p := net.ParseIP(strings.TrimSpace(v)); p != nil {
+			return p.String()
+		}
+	}
+	return ip
+}
+
 type errString string
 
 func (e errString) Error() string { return string(e) }
@@ -290,7 +308,7 @@ func (s *Server) ServeLinkWS(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	ip, _, _ := net.SplitHostPort(r.RemoteAddr)
+	ip := visitorIP(r)
 	if !s.allowOpen(ip) {
 		http.Error(w, "too many requests", http.StatusTooManyRequests)
 		return

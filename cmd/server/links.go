@@ -109,7 +109,7 @@ const cloudflareTURNLife = 12 * time.Hour
 // relayRate caps each TURN allocation in bytes per second (0 = unlimited).
 // cf is Cloudflare's TURN relay (nil = none), offered next to this server's.
 func (f *linkFlags) start(ctx context.Context, logger *log.Logger, srv *server.Server, upnp bool, relayRate int64, cf *server.CloudflareTURN) ([]portmap.Spec, error) {
-	_, webPortStr, err := net.SplitHostPort(*f.web)
+	webHost, webPortStr, err := net.SplitHostPort(*f.web)
 	if err != nil {
 		return nil, fmt.Errorf("bad -web %q: %v", *f.web, err)
 	}
@@ -193,6 +193,9 @@ func (f *linkFlags) start(ctx context.Context, logger *log.Logger, srv *server.S
 	}
 	srv.Links = links
 
+	if dc != nil {
+		go dc.keepIP(ctx)
+	}
 	hs := &http.Server{Addr: *f.web, Handler: srv.WebHandler(), ReadHeaderTimeout: 10 * time.Second}
 	go func() { <-ctx.Done(); hs.Close() }()
 	switch {
@@ -201,7 +204,6 @@ func (f *linkFlags) start(ctx context.Context, logger *log.Logger, srv *server.S
 	case *f.cert != "":
 		go func() { logErr(logger, hs.ListenAndServeTLS(*f.cert, *f.key)) }()
 	case dc != nil:
-		go dc.keepIP(ctx)
 		if err := dc.start(ctx); err != nil {
 			return nil, fmt.Errorf("certificate: %w", err)
 		}
@@ -218,8 +220,13 @@ func (f *linkFlags) start(ctx context.Context, logger *log.Logger, srv *server.S
 		go func() { logErr(logger, hs.ListenAndServeTLS("", "")) }()
 	}
 	f.foundIP = ip
-	f.checks = []reachCheck{{"TCP", webPort}}
-	specs := []portmap.Spec{{Protocol: "TCP", Port: webPort}}
+	var specs []portmap.Spec
+	// On loopback the page is behind a local proxy such as cloudflared, so
+	// its port isn't forwarded.
+	if ip := net.ParseIP(webHost); webHost != "localhost" && (ip == nil || !ip.IsLoopback()) {
+		f.checks = []reachCheck{{"TCP", webPort}}
+		specs = []portmap.Spec{{Protocol: "TCP", Port: webPort}}
+	}
 	if !localTURN {
 		logger.Printf("links: receiver page at %s, relay through Cloudflare only (public %s)", webURL, ip)
 		return specs, nil
@@ -233,13 +240,12 @@ func (f *linkFlags) start(ctx context.Context, logger *log.Logger, srv *server.S
 	return specs, nil
 }
 
-// dnsProvider is the DNS API to keep the name and get the certificate with:
+// dnsProvider is the DNS API to keep the name on this network's address
+// with, and to get the certificate with unless -cert or -web-plain:
 // DuckDNS for a .duckdns.org name with its token, else Cloudflare with a
-// token. Nil without one, or with -cert or -web-plain.
+// token. Nil without one.
 func (f *linkFlags) dnsProvider() dnsProvider {
 	switch {
-	case *f.plain || *f.cert != "":
-		return nil
 	case isDuckDNS(*f.domain) && *f.duck != "":
 		return &duckDNS{domain: *f.domain, token: *f.duck}
 	case *f.cf != "":

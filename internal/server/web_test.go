@@ -23,3 +23,22 @@ func TestWebRoutes(t *testing.T) {
 		}
 	}
 }
+
+func TestVisitorIP(t *testing.T) {
+	for _, c := range []struct{ remote, cf, want string }{
+		{"203.0.113.5:4000", "198.51.100.7", "203.0.113.5"}, // not from a local proxy: header ignored
+		{"127.0.0.1:4000", "198.51.100.7", "198.51.100.7"},  // through cloudflared
+		{"[::1]:4000", "2001:db8::1", "2001:db8::1"},
+		{"127.0.0.1:4000", "", "127.0.0.1"},
+		{"127.0.0.1:4000", "junk", "127.0.0.1"},
+	} {
+		r := httptest.NewRequest("GET", "/ws", nil)
+		r.RemoteAddr = c.remote
+		if c.cf != "" {
+			r.Header.Set("CF-Connecting-IP", c.cf)
+		}
+		if got := visitorIP(r); got != c.want {
+			t.Errorf("visitorIP(%s, %q) = %s, want %s", c.remote, c.cf, got, c.want)
+		}
+	}
+}
