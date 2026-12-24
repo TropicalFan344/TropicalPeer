@@ -3,11 +3,12 @@
   // them: what is this, is anyone using it, how do I hand it over. The QR is
   // the handover for someone in the room, so it stays beside the card on a
   // computer and opens on demand on a phone, where Share is the usual way.
-  import { Copy, Check, X, User, Users, Share2, QrCode as QrIcon, Unlock, Route, FolderOpen } from '@lucide/svelte'
+  import { Copy, Check, X, User, Users, Share2, QrCode as QrIcon, Keyboard, Unlock, Route, FolderOpen } from '@lucide/svelte'
   import { slide } from 'svelte/transition'
   import QrCode from './QrCode.svelte'
   import Bed from './Bed.svelte'
   import WaveBand from './WaveBand.svelte'
+  import LinkCode from './LinkCode.svelte'
   import Dialog from './Dialog.svelte'
   import OfferFiles from './OfferFiles.svelte'
   import { api, errorText, isAndroid, type Link, type Visitor } from '../api'
@@ -66,6 +67,19 @@
   }
 
   let showQr = $state(false)
+
+  let makingCode = $state(false)
+  async function newCode() {
+    if (makingCode) return
+    makingCode = true
+    try {
+      await api.newLinkCode(link.id)
+    } catch (e) {
+      toast(errorText(e), 'error')
+    } finally {
+      makingCode = false
+    }
+  }
 
   // Stopping cuts off anyone mid-download, so that case asks first.
   let confirmStop = $state(false)
@@ -211,11 +225,23 @@
         </div>
       {/if}
 
-      {#if !link.ended && !link.ask}
-        <label class="mt-3 flex w-fit cursor-pointer items-center gap-2 text-sm text-muted">
-          <input type="checkbox" class="check" checked={link.replies} onchange={toggleReplies} />
-          {t('links.allowReplies')}
-        </label>
+      {#if !link.ended}
+        {@const offerCode = live && link.codes && !link.code && !link.codeEnded}
+        {#if !link.ask || offerCode}
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            {#if !link.ask}
+              <label class="flex w-fit cursor-pointer items-center gap-2 text-sm text-muted">
+                <input type="checkbox" class="check" checked={link.replies} onchange={toggleReplies} />
+                {t('links.allowReplies')}
+              </label>
+            {/if}
+            {#if offerCode}
+              <button class="btn-quiet -mr-1.5 ml-auto text-sm" disabled={makingCode || link.offline} onclick={newCode}>
+                <Keyboard size={16} /> {t('links.codeShow')}
+              </button>
+            {/if}
+          </div>
+        {/if}
       {/if}
     </div>
   </div>
@@ -225,6 +251,12 @@
       <div class="w-full max-w-[300px] rounded-md bg-[#fbfcf9] p-2 ring-1 ring-line">
         <QrCode rows={link.qr} label={t('links.qrLabel', { what: title })} />
       </div>
+    </div>
+  {/if}
+
+  {#if live && link.codes && (link.code || link.codeEnded)}
+    <div transition:slide={{ duration: dur(220), easing: easeOutExpo }}>
+      <LinkCode {link} busy={makingCode || link.offline} onnew={newCode} />
     </div>
   {/if}
 

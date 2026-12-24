@@ -53,6 +53,11 @@ func (s *Server) WebHandler() http.Handler {
 			http.NotFound(w, r)
 			return
 		}
+		if s.Links != nil {
+			// The short address people type to enter a link's code.
+			http.Redirect(w, r, "/r/", http.StatusFound)
+			return
+		}
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.Write([]byte("TropicalPeer rendezvous server\n"))
 	})

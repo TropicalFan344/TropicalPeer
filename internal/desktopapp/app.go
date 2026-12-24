@@ -175,6 +175,8 @@ func (a *App) ListLinks() []appcore.LinkDTO         { return a.core.ListLinks() 
 func (a *App) StopLink(id string)                   { a.core.StopLink(id) }
 func (a *App) SetLinkUnlimited(id string, on bool)  { a.core.SetLinkUnlimited(id, on) }
 func (a *App) SetLinkReplies(id string, on bool)    { a.core.SetLinkReplies(id, on) }
+func (a *App) NewLinkCode(id string) error          { return a.core.NewLinkCode(id) }
+func (a *App) StopLinkCode(id string)               { a.core.StopLinkCode(id) }
 func (a *App) CancelLinkVisitor(id, session string) { a.core.CancelLinkVisitor(id, session) }
 func (a *App) CreateLink(paths []string, unlimited, replies bool) (appcore.LinkDTO, error) {
 	return a.core.CreateLink(paths, unlimited, replies)

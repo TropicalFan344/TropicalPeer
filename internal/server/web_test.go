@@ -24,6 +24,17 @@ func TestWebRoutes(t *testing.T) {
 	}
 }
 
+// With links on, the short address leads to the page.
+func TestRootGoesToPage(t *testing.T) {
+	s := New(log.New(io.Discard, "", 0))
+	s.Links = &Links{}
+	rec := httptest.NewRecorder()
+	s.WebHandler().ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
+	if rec.Code != http.StatusFound || rec.Header().Get("Location") != "/r/" {
+		t.Fatalf("got %d to %q", rec.Code, rec.Header().Get("Location"))
+	}
+}
+
 func TestVisitorIP(t *testing.T) {
 	for _, c := range []struct{ remote, cf, want string }{
 		{"203.0.113.5:4000", "198.51.100.7", "203.0.113.5"}, // not from a local proxy: header ignored

@@ -215,7 +215,7 @@ Links let someone download from your device in a browser, without the app. For t
   ```
 
   and open the ports: `sudo ufw allow 443/tcp && sudo ufw allow 3478 && sudo ufw allow 40100:40119/udp`.
-- **Behind a reverse proxy** that already does HTTPS (Caddy, nginx): `-domain example.com -web-plain -web 127.0.0.1:8080 -web-url https://example.com/r/`, and have the proxy forward `/r/` and `/ws` to `127.0.0.1:8080` (WebSockets included). The TURN ports stay open as above.
+- **Behind a reverse proxy** that already does HTTPS (Caddy, nginx): `-domain example.com -web-plain -web 127.0.0.1:8080 -web-url https://example.com/r/`, and have the proxy forward `/`, `/r/` and `/ws` to `127.0.0.1:8080` (WebSockets included). The TURN ports stay open as above.
 
 ### Keys in a config file
 
@@ -242,6 +242,8 @@ Two devices behind symmetric routers (each gives every destination its own port)
 The key and token stay on the server: devices and browsers get credentials made for one transfer or one link visit, which the server revokes when it ends. Relayed traffic counts against your Cloudflare allowance.
 
 A link can also take files: a share link if its owner turns that on, and an "Ask for files" link always. The app asks before anything arrives, because anyone who has the link can offer files. This needs a server running this version or newer, since the server hosts the page.
+
+For a device that can't scan or click the link, choose **Show a code** on it: the other person opens your server's web address (`https://example.com`, without anything after it) and types a code like `7-orchid-tiger`. A code works for 10 minutes and stops after 3 wrong tries; the link itself carries on. The server only sees the number in the code, never the words or the link's secret. This needs a server running this version or newer.
 
 Links end when the sending app quits. A dropped connection to the server, or a server restart, doesn't end them: the app reconnects them for 15 minutes, and downloads already running carry on, since they go device to browser.
 

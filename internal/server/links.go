@@ -40,7 +40,7 @@ const (
 )
 
 // Error codes a sender may pass to a page when dropping it.
-var dropCodes = []string{"auth", "used", "busy", "gone", "cancel"}
+var dropCodes = []string{"auth", "used", "busy", "gone", "cancel", "codeWrong", "codeGone"}
 
 // turnSession is a browser session the sender admitted: its TURN
 // credentials work, and its relay may reach the two ends' own addresses.
@@ -59,6 +59,7 @@ type linkHost struct {
 	nc   net.Conn
 
 	visitors map[string]*visitor // under Server.mu
+	code     string              // number of its short code, "" = none; under Server.mu
 }
 
 func (h *linkHost) send(m rendezvous.Msg) error {
@@ -74,6 +75,7 @@ type visitor struct {
 	ws       *websocket.Conn
 	wmu      sync.Mutex
 	admitted bool // under Server.mu
+	byCode   bool // came with a short code; it only gets the link, never admitted
 }
 
 func (v *visitor) send(m wsMsg) error {
@@ -85,8 +87,9 @@ func (v *visitor) send(m wsMsg) error {
 
 // wsMsg is the browser side of the protocol.
 type wsMsg struct {
-	Type    string                 `json:"type"` // open, opened, signal, admitted, ended, error
+	Type    string                 `json:"type"` // open, code, opened, signal, admitted, ended, error
 	Link    string                 `json:"link,omitempty"`
+	Number  string                 `json:"number,omitempty"` // code: the number in it
 	Session string                 `json:"session,omitempty"`
 	ICE     []rendezvous.ICEServer `json:"ice,omitempty"`
 	Data    json.RawMessage        `json:"data,omitempty"`
@@ -141,6 +144,7 @@ func (s *Server) handleLinkHost(nc net.Conn, conn *rendezvous.Conn, m rendezvous
 		s.mu.Lock()
 		if s.links[m.Link] == h {
 			delete(s.links, m.Link)
+			s.endLinkCodeLocked(h)
 			if s.linkLost == nil {
 				s.linkLost = map[string]time.Time{}
 			}
@@ -156,7 +160,7 @@ func (s *Server) handleLinkHost(nc net.Conn, conn *rendezvous.Conn, m rendezvous
 		s.Logger.Printf("link    %s closed", m.Link)
 	}()
 
-	if err := h.send(rendezvous.Msg{Type: rendezvous.TypeLinkHosted, Link: m.Link, WebURL: cfg.WebURL}); err != nil {
+	if err := h.send(rendezvous.Msg{Type: rendezvous.TypeLinkHosted, Link: m.Link, WebURL: cfg.WebURL, Caps: []string{rendezvous.CapLinkCodes}}); err != nil {
 		return nil
 	}
 	for {
@@ -164,12 +168,24 @@ func (s *Server) handleLinkHost(nc net.Conn, conn *rendezvous.Conn, m rendezvous
 		if err := conn.Recv(&req); err != nil {
 			return nil
 		}
+		switch req.Type {
+		case rendezvous.TypeLinkCode:
+			if h.send(s.newLinkCode(h, req.Req)) != nil {
+				return nil
+			}
+			continue
+		case rendezvous.TypeLinkCodeEnd:
+			s.mu.Lock()
+			s.endLinkCodeLocked(h)
+			s.mu.Unlock()
+			continue
+		}
 		if req.Type == rendezvous.TypeLinkDrop {
 			s.dropTURN(h.link, req.Session) // the page may have left /ws long ago
 		}
 		s.mu.Lock()
 		v := h.visitors[req.Session]
-		admit := v != nil && req.Type == rendezvous.TypeLinkAdmit && !v.admitted
+		admit := v != nil && req.Type == rendezvous.TypeLinkAdmit && !v.admitted && !v.byCode
 		if admit {
 			v.admitted = true
 			s.addTURN(req.Session, &turnSession{link: h.link, ips: append(slices.Clone(h.ips), v.ips...), created: time.Now()})
@@ -327,12 +343,21 @@ func (s *Server) ServeLinkWS(w http.ResponseWriter, r *http.Request) {
 	})
 
 	var open wsMsg
-	if err := ws.ReadJSON(&open); err != nil || open.Type != "open" {
+	if err := ws.ReadJSON(&open); err != nil || (open.Type != "open" && open.Type != "code") {
 		return
 	}
 	v := &visitor{session: randomHex(16), ips: ownAddrs(net.ParseIP(ip)), ws: ws}
+	if open.Type == "code" && !s.allowCode(ip) {
+		v.send(wsMsg{Type: "error", Error: "codeLimit"})
+		return
+	}
+	gone := "gone"
 	s.mu.Lock()
 	h := s.links[open.Link]
+	if open.Type == "code" {
+		v.byCode = true
+		h, gone = s.linkCodeHostLocked(open.Number)
+	}
 	full := h != nil && len(h.visitors) >= maxVisitorsPerLink
 	if h != nil && !full {
 		v.host = h
@@ -341,7 +366,7 @@ func (s *Server) ServeLinkWS(w http.ResponseWriter, r *http.Request) {
 	s.mu.Unlock()
 	switch {
 	case h == nil:
-		v.send(wsMsg{Type: "error", Error: "gone"})
+		v.send(wsMsg{Type: "error", Error: gone})
 		return
 	case full:
 		v.send(wsMsg{Type: "error", Error: "busy"})
@@ -356,7 +381,11 @@ func (s *Server) ServeLinkWS(w http.ResponseWriter, r *http.Request) {
 
 	// No STUN/TURN servers yet: the page gets them once the sender has
 	// checked its key (link_admit).
-	if err := h.send(rendezvous.Msg{Type: rendezvous.TypeLinkVisitor, Session: v.session}); err != nil {
+	knock := rendezvous.Msg{Type: rendezvous.TypeLinkVisitor, Session: v.session}
+	if v.byCode {
+		knock.Nameplate = open.Number
+	}
+	if err := h.send(knock); err != nil {
 		v.send(wsMsg{Type: "error", Error: "gone"})
 		return
 	}

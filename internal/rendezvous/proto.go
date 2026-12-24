@@ -55,6 +55,11 @@ const (
 	TypeLinkAdmit    = "link_admit"    // sender → server: Session proved it has the link's secret
 	TypeLinkAdmitted = "link_admitted" // server → sender: STUN/TURN servers for the admitted Session (ICE)
 	TypeLinkDrop     = "link_drop"     // both ways: Session is over (Error: why, for the page)
+	// A short code for the link (CapLinkCodes). The server only gives out its
+	// number (Nameplate); the words never leave the sender's app. A page that
+	// asks for the number is a link_visitor with Nameplate set.
+	TypeLinkCode    = "link_code"     // sender → server: number, please (Req); server → sender: Nameplate, or Error
+	TypeLinkCodeEnd = "link_code_end" // sender → server: the number is free again
 )
 
 // Msg is the envelope for every message. Only the fields relevant to Type are set.
@@ -86,11 +91,11 @@ type Msg struct {
 	Watch  []string `json:"watch,omitempty"`
 	Online bool     `json:"online,omitempty"`
 
-	// pair_*
+	// pair_*, link_code, link_visitor
 	Nameplate string `json:"nameplate,omitempty"`
 
 	// connect*
-	Req        string   `json:"req,omitempty"` // matches a connect to its connect_info
+	Req        string   `json:"req,omitempty"` // matches a connect to its connect_info, a link_code to its answer
 	To         string   `json:"to,omitempty"`
 	From       string   `json:"from,omitempty"`
 	Candidates []string `json:"candidates,omitempty"` // addresses to punch and dial
@@ -134,6 +139,14 @@ const CapTURN = "turn"
 // CapPresence: the server tells paired devices when the other is online
 // (TypeWatch, TypePresence).
 const CapPresence = "presence"
+
+// CapLinkCodes (in link_hosted): the server gives links short codes
+// (TypeLinkCode).
+const CapLinkCodes = "linkCodes"
+
+// ErrLinkCode is what the server says to a device that tries to pair with a
+// code made for a link.
+const ErrLinkCode = "that code is for a link's web page"
 
 // MaxWatch caps how many devices one watch message may list.
 const MaxWatch = 1000

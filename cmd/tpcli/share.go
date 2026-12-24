@@ -35,12 +35,16 @@ func shareLink(ctx context.Context, n *node.Node, args []string) error {
 	if len(args) > 0 && args[0] == "-unlimited" {
 		limit, args = linkshare.Unlimited, args[1:]
 	}
+	withCode := false
+	if len(args) > 0 && args[0] == "-code" {
+		withCode, args = true, args[1:]
+	}
 	var replies *linkshare.ReplyHooks
 	if len(args) > 1 && args[0] == "-accept-replies" {
 		replies, args = acceptReplies(args[1]), args[2:]
 	}
 	if len(args) == 0 {
-		return errors.New("usage: tpcli share [-unlimited] [-accept-replies <folder>] <file>...")
+		return errors.New("usage: tpcli share [-unlimited] [-code] [-accept-replies <folder>] <file>...")
 	}
 	files, err := transfer.FileSources(args)
 	if err != nil {
@@ -52,6 +56,7 @@ func shareLink(ctx context.Context, n *node.Node, args []string) error {
 		Replies:      replies,
 		AllowReplies: replies != nil,
 		Log:          func(f string, a ...any) { fmt.Printf("  "+f+"\n", a...) },
+		OnCodeEnd:    func(why linkshare.CodeEnd) { fmt.Printf("  the code stopped working (%s)\n", why) },
 		OnUpdate: func(v linkshare.Visitor) {
 			switch v.Status {
 			case linkshare.Sending:
@@ -83,6 +88,13 @@ func shareLink(ctx context.Context, n *node.Node, args []string) error {
 		return err
 	}
 	fmt.Printf("Link (%s): %s\nPress Ctrl+C to stop sharing.\n", limit, s.URL)
+	if withCode {
+		code, ends, err := s.NewCode(ctx)
+		if err != nil {
+			return err
+		}
+		fmt.Printf("Code (until %s): %s\n", ends.Format(time.TimeOnly), code)
+	}
 	select {
 	case <-ctx.Done():
 	case <-s.Done():

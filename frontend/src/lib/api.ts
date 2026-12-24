@@ -173,6 +173,11 @@ export interface Link {
   ended: string // why it stopped working; '' while it works
   offline: boolean // lost the server for now; trying to get back
   createdAt: number
+  codes: boolean // the server can give it a short code
+  codePage: string // the address to type the code at
+  code: string // the short code that works now; '' = none
+  codeEnds: number // unix ms
+  codeEnded: string // why the last code stopped working by itself
   visitors: Visitor[]
 }
 
@@ -249,6 +254,8 @@ export const api = {
   stopLink: (id: string) => call<void>('StopLink', id),
   setLinkUnlimited: (id: string, on: boolean) => call<void>('SetLinkUnlimited', id, on),
   setLinkReplies: (id: string, on: boolean) => call<void>('SetLinkReplies', id, on),
+  newLinkCode: (id: string) => call<void>('NewLinkCode', id),
+  stopLinkCode: (id: string) => call<void>('StopLinkCode', id),
   cancelLinkVisitor: (id: string, session: string) => call<void>('CancelLinkVisitor', id, session),
 }
 

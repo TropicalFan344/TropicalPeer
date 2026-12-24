@@ -96,4 +96,8 @@ export function StartInvite():Promise<appcore.Invite>;
 
 export function StopLink(arg1:string):Promise<void>;
 
+export function StopLinkCode(arg1:string):Promise<void>;
+
+export function NewLinkCode(arg1:string):Promise<void>;
+
 export function UpdatePeer(arg1:string,arg2:appcore.PeerUpdate):Promise<appcore.PeerDTO>;

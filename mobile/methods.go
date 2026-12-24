@@ -124,6 +124,8 @@ var methods = map[string]handler{
 	"LinksAvailable": noArgs(func(c *appcore.Core) any { return c.LinksAvailable() }),
 	"ListLinks":      noArgs(func(c *appcore.Core) any { return c.ListLinks() }),
 	"StopLink":       oneString(func(c *appcore.Core, id string) (any, error) { c.StopLink(id); return nil, nil }),
+	"NewLinkCode":    oneString(func(c *appcore.Core, id string) (any, error) { return nil, c.NewLinkCode(id) }),
+	"StopLinkCode":   oneString(func(c *appcore.Core, id string) (any, error) { c.StopLinkCode(id); return nil, nil }),
 	"SetLinkUnlimited": func(c *appcore.Core, a []json.RawMessage) (any, error) {
 		id, err := arg[string](a, 0)
 		if err != nil {

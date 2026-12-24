@@ -3,6 +3,8 @@ package appcore
 import (
 	"errors"
 	"log"
+	"net/url"
+	"path"
 	"sort"
 	"strings"
 	"sync"
@@ -31,6 +33,11 @@ type LinkDTO struct {
 	Ended     string       `json:"ended"`     // why the link stopped working ("" while it works)
 	Offline   bool         `json:"offline"`   // lost the server for now; trying to get back
 	CreatedAt int64        `json:"createdAt"` // unix ms
+	Codes     bool         `json:"codes"`     // the server can give it a short code
+	CodePage  string       `json:"codePage"`  // the address to type the code at, e.g. "link.example.com"
+	Code      string       `json:"code"`      // the short code that works now, "" = none
+	CodeEnds  int64        `json:"codeEnds"`  // unix ms
+	CodeEnded string       `json:"codeEnded"` // why the last code stopped working by itself
 	Visitors  []VisitorDTO `json:"visitors"`  // oldest first
 }
 
@@ -141,6 +148,16 @@ func (c *Core) openLink(sources []transfer.Source, unlimited bool, opts linkshar
 	opts.OnServer = func(connected bool) {
 		ls.mu.Lock()
 		ls.dto.Offline = !connected
+		if connected && ls.share != nil {
+			ls.dto.Codes = ls.share.CodesAvailable() // the server may have been updated
+		}
+		ls.mu.Unlock()
+		c.emitLink(ls, true)
+	}
+	opts.OnCodeEnd = func(why linkshare.CodeEnd) {
+		ls.mu.Lock()
+		ls.dto.Code, ls.dto.CodeEnds = "", 0
+		ls.dto.CodeEnded = c.T("links.codeEnded." + string(why))
 		ls.mu.Unlock()
 		c.emitLink(ls, true)
 	}
@@ -151,6 +168,7 @@ func (c *Core) openLink(sources []transfer.Source, unlimited bool, opts linkshar
 	dto := LinkDTO{
 		ID: share.ID, URL: share.URL, Unlimited: unlimited, Replies: opts.AllowReplies, Ask: opts.Collect, Purpose: opts.Purpose,
 		Files: []FileDTO{}, CreatedAt: time.Now().UnixMilli(),
+		Codes: share.CodesAvailable(), CodePage: codePage(share.URL),
 	}
 	for _, s := range sources {
 		dto.Files = append(dto.Files, FileDTO{Name: transfer.SafePath(s.Name), Size: s.Size})
@@ -346,6 +364,61 @@ func (c *Core) SetLinkReplies(id string, on bool) {
 	ls.share.SetReplies(on)
 	ls.mu.Lock()
 	ls.dto.Replies = on
+	ls.mu.Unlock()
+	c.emitLink(ls, true)
+}
+
+// codePage is the address people type to enter a link's code, as short as a
+// browser takes it: the server sends / on to /r/.
+func codePage(linkURL string) string {
+	u, err := url.Parse(linkURL)
+	if err != nil {
+		return ""
+	}
+	page := u.Host
+	if dir := path.Dir(u.Path); dir != "/r" {
+		page += dir + "/" // the page is hosted somewhere of its own
+	}
+	if u.Scheme != "https" || u.Port() != "" {
+		page = u.Scheme + "://" + page // a browser would guess wrong
+	}
+	return page
+}
+
+// NewLinkCode gives a link a short code to type on the server's page, in
+// place of any it has.
+func (c *Core) NewLinkCode(id string) error {
+	c.lk.mu.Lock()
+	ls := c.lk.links[id]
+	c.lk.mu.Unlock()
+	if ls == nil {
+		return nil
+	}
+	code, ends, err := ls.share.NewCode(c.ctx)
+	if errors.Is(err, linkshare.ErrNoCodes) {
+		return c.errT("links.codeUnsupported")
+	}
+	if err != nil {
+		return c.errT("links.codeFailed")
+	}
+	ls.mu.Lock()
+	ls.dto.Code, ls.dto.CodeEnds, ls.dto.CodeEnded = code, ends.UnixMilli(), ""
+	ls.mu.Unlock()
+	c.emitLink(ls, true)
+	return nil
+}
+
+// StopLinkCode ends a link's code; the link itself carries on.
+func (c *Core) StopLinkCode(id string) {
+	c.lk.mu.Lock()
+	ls := c.lk.links[id]
+	c.lk.mu.Unlock()
+	if ls == nil {
+		return
+	}
+	ls.share.StopCode()
+	ls.mu.Lock()
+	ls.dto.Code, ls.dto.CodeEnds, ls.dto.CodeEnded = "", 0, ""
 	ls.mu.Unlock()
 	c.emitLink(ls, true)
 }

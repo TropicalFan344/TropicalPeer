@@ -39,8 +39,10 @@ commands:
   send [-note <text>] <peer> <file>...
                                 send files to a paired device, with a note if given
   send-text <peer> <text>|-     send a short text (- reads it from stdin)
-  share [-unlimited] <file>...  make a link anyone can download the files from in a
-                                browser (first person only, unless -unlimited)
+  share [-unlimited] [-code] <file>...
+                                make a link anyone can download the files from in a
+                                browser (first person only, unless -unlimited); -code
+                                also gives a short code to type on the link page
   network                       check how reachable this device is (router type,
                                 port forwarding); forwarding is removed on exit
 

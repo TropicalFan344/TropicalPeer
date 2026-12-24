@@ -23,6 +23,7 @@ import (
 
 	"TropicalPeer/internal/node"
 	"TropicalPeer/internal/peers"
+	"TropicalPeer/internal/rendezvous"
 	"TropicalPeer/locales"
 )
 
@@ -641,6 +642,8 @@ func (c *Core) friendlyPairError(err error) string {
 	switch {
 	case strings.Contains(msg, "the code did not match"):
 		return c.T("pair.mismatch")
+	case strings.Contains(msg, rendezvous.ErrLinkCode):
+		return c.T("pair.linkCode")
 	case strings.Contains(msg, "unknown or expired pairing code"):
 		return c.T("pair.unknownCode")
 	case strings.Contains(msg, "pairing code expired"):

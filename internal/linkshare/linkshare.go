@@ -115,6 +115,7 @@ type Options struct {
 	OnUpdate   func(Visitor)                 // every status change and progress tick
 	OnServer   func(connected bool)          // the link lost or regained the server
 	Log        func(format string, a ...any) // optional
+	OnCodeEnd  func(CodeEnd)                 // the short code stopped working by itself (see code.go)
 	// PortMapping has the router forward the link's port (UPnP / NAT-PMP),
 	// so browsers behind any router can connect directly (see direct.go).
 	PortMapping bool
@@ -165,6 +166,8 @@ type Share struct {
 	used     bool                 // that person finished downloading: the link is spent
 	names    map[string]bool
 	seats    map[string]*seat // people whose download can continue, by Visitor.Session
+	code     *code            // the short code people can type now, nil = none (see code.go)
+	codeReq  *codeReq         // a number we're waiting for the server to give
 }
 
 // Start opens a link for files on the rendezvous server c talks to.
@@ -287,6 +290,7 @@ func (s *Share) loop() {
 	defer s.cancel()
 	for {
 		s.serveHost(s.currentHost())
+		s.endCode(CodeLostServer, nil) // its number went with the connection
 		if s.ctx.Err() != nil {
 			return
 		}
@@ -342,13 +346,22 @@ func (s *Share) serveHost(host *rendezvous.LinkHost) {
 				return
 			}
 			switch ev.Type {
+			case rendezvous.TypeLinkCode:
+				s.gotNumber(ev.Req, ev.Nameplate)
 			case rendezvous.TypeLinkVisitor:
+				if ev.Nameplate != "" {
+					s.codeKnock(host, ev.Session, ev.Nameplate)
+					continue
+				}
 				// Someone opened the link. Nothing more happens until the
 				// page proves it has the secret.
 				s.mu.Lock()
 				s.knocking[ev.Session] = time.Now()
 				s.mu.Unlock()
 			case rendezvous.TypeLinkSignal:
+				if s.codeAnswer(host, ev.Session, ev.Data) {
+					continue
+				}
 				s.mu.Lock()
 				v := s.visitors[ev.Session]
 				_, knocking := s.knocking[ev.Session]
@@ -373,6 +386,9 @@ func (s *Share) serveHost(host *rendezvous.LinkHost) {
 				s.mu.Lock()
 				v := s.visitors[ev.Session]
 				delete(s.knocking, ev.Session)
+				if s.code != nil {
+					delete(s.code.pages, ev.Session)
+				}
 				s.mu.Unlock()
 				if v != nil && !v.opened.Load() {
 					v.finish(Failed, "the page was closed")
@@ -396,9 +412,21 @@ func (s *Share) dropSilentKnocks(host *rendezvous.LinkHost) {
 			delete(s.knocking, session)
 		}
 	}
+	var silent []string
+	if s.code != nil {
+		for session, p := range s.code.pages {
+			if time.Since(p.at) > authTimeout {
+				silent = append(silent, session)
+				delete(s.code.pages, session)
+			}
+		}
+	}
 	s.mu.Unlock()
 	for _, session := range gone {
 		host.Drop(session, "auth")
+	}
+	for _, session := range silent {
+		host.Drop(session, "codeGone")
 	}
 }
 

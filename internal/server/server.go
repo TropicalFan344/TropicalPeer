@@ -101,10 +101,13 @@ type Server struct {
 	alt        net.PacketConn // second UDP port for router detection
 	altPort    int
 	links      map[string]*linkHost
+	linkCodes  map[string]*linkCode // by number (linkcodes.go)
 	linkLost   map[string]time.Time // when a link's host went away (it may come back)
 	turn       map[string]*turnSession
 	opens      map[string]int // link opens per IP this minute
 	opensReset time.Time
+	codeTries  map[string]int // link codes tried per IP this minute
+	codeReset  time.Time
 	appTURN    map[string]appTURNSession // by session ID
 }
 
@@ -485,7 +488,13 @@ func (s *Server) handlePairJoin(nc net.Conn, conn *rendezvous.Conn, m rendezvous
 	if ok {
 		delete(s.nameplates, m.Nameplate) // single use
 	}
+	forLink := !ok && s.linkCodeLocked(m.Nameplate) != nil
 	s.mu.Unlock()
+	if forLink {
+		conn.Send(rendezvous.Msg{Type: rendezvous.TypeError, Error: rendezvous.ErrLinkCode})
+		nc.Close()
+		return nil
+	}
 	if !ok {
 		conn.Send(rendezvous.Msg{Type: rendezvous.TypeError, Error: "unknown or expired pairing code"})
 		nc.Close()
@@ -535,11 +544,13 @@ func (s *Server) releaseNameplate(name string, p *pending) {
 
 // allocNameplateLocked picks a short unused number. Short codes are fine: the
 // nameplate is only an address; the secret words are checked by the PAKE.
+// Pairing and links share the numbers, so a code typed in the wrong place can
+// be told apart from a wrong one.
 func (s *Server) allocNameplateLocked() string {
 	for _, limit := range []int{100, 1000, 10000} {
 		for range 50 {
 			n := strconv.Itoa(1 + rand.IntN(limit-1))
-			if _, used := s.nameplates[n]; !used {
+			if _, used := s.nameplates[n]; !used && s.linkCodeLocked(n) == nil {
 				return n
 			}
 		}

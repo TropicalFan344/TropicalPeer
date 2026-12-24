@@ -20,6 +20,7 @@ who don't have the app.
 | 3 | Desktop UI: Links page, QR code, receivers list; receiver page styled per DESIGN.md; all 10 locales | Done: Links page and receiver page in all 10 languages (the page loads only its language, ~1 KB); Safari, Chrome desktop and Android tested |
 | 4 | Android sender (same engine; Kotlin only for the share sheet entry) | Done: Links tab, Share button (Android share menu), "Share by link" in the share sheet, foreground service while a link is open. Tested: 210 MB from the phone (in the background) to a PC on another network |
 | 5 | README: running a server with links, what the page host can and can't see | Done |
+| 6 | Short codes: type `7-orchid-tiger` on the page instead of scanning or clicking | Done; tested in Chrome on Windows and Android and Safari on macOS, with codes from the desktop and Android apps |
 
 ## Decisions
 
@@ -146,6 +147,38 @@ checks it against the description too.
 What this doesn't cover: whoever serves the receiver page can serve code that
 reads the fragment. That's why the page host is configurable (see
 "Page hosting").
+
+### Short codes
+
+A link can have a short code (`internal/linkshare/code.go`, `web/src/code.ts`),
+for a device that can't scan or click it. It gets a page the link's ID and
+secret; everything after that is the usual flow, on a new connection.
+
+```
+app    → server   link_code {req}                 (over the link's connection)
+server → app      link_code {req, nameplate: "7"}  the app adds two words
+page   → server   {"type":"code","number":"7"}     server → app: link_visitor {nameplate}
+app    → page     {pake}                           signal messages from here on
+page   → app      {pake, proof}
+app    → page     {box}                            AES-GCM of {link, secret}
+```
+
+- The PAKE is CPace, as in pairing, with its own context. The page's side is
+  written on noble's ristretto255 and matches `filippo.io/cpace`.
+- The proof is checked before anything is sent, so a page, or a server in the
+  middle, learns whether a guess was right only by using up a try. After 3 wrong
+  or malformed answers the code ends, and the owner has to ask for a new one:
+  replacing it automatically would allow guessing forever. 250² words make that
+  about 1 in 20,000 per code.
+- The downside: someone who tries numbers can use up a code's tries. The server
+  allows 10 tries a minute per address; the link itself isn't affected.
+- A code lasts 10 minutes, and ends when the link loses the server, since its
+  number goes with the connection.
+- Numbers are shared with pairing codes, so each side can say when a code was
+  meant for the other.
+- `/` leads to `/r/`, which without a link asks for the code. A code works only
+  on the page of the server that gave its number.
+- The server says it supports codes with `caps: ["linkCodes"]` in `link_hosted`.
 
 ### Data protocol
 

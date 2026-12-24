@@ -109,3 +109,16 @@ func TestCreateLinkUnreadable(t *testing.T) {
 		t.Fatal("the link was made anyway")
 	}
 }
+
+func TestCodePage(t *testing.T) {
+	for link, want := range map[string]string{
+		"https://link.example.com/r/ABC#s":    "link.example.com",
+		"https://example.com:8443/r/ABC#s":    "https://example.com:8443",
+		"http://192.168.1.5:8080/r/ABC#s":     "http://192.168.1.5:8080",
+		"https://example.com/drop/page/ABC#s": "example.com/drop/page/",
+	} {
+		if got := codePage(link); got != want {
+			t.Errorf("codePage(%s) = %s, want %s", link, got, want)
+		}
+	}
+}

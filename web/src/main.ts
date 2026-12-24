@@ -1,5 +1,6 @@
 import { sha256 } from '@noble/hashes/sha2'
 import { connect, maxReplyFiles, offerFits, type Hello } from './link'
+import { parseCode, redeem } from './code'
 import { openSink, type Sink } from './sink'
 import { initI18n, t } from './i18n'
 import { bed } from './bed'
@@ -58,17 +59,71 @@ function failWith(code: string) {
   fail(t(c + 'Title'), t(c + 'Body'))
 }
 
-const link = location.pathname.split('/').filter(Boolean).pop() ?? ''
-const secret = location.hash.slice(1)
+// Where the page is, or where a short code takes it (enterCode).
+let link = location.pathname.split('/').filter(Boolean).pop() ?? ''
+let secret = location.hash.slice(1)
 
 initI18n().then(() => {
-  if (!/^[A-Z2-7]{16}$/.test(link) || !secret) {
-    failWith('auth')
-  } else {
-    render(`<h1>${esc(t('connectingTitle'))}</h1><p class="muted">${esc(t('connectingBody'))}</p>`)
-    start()
-  }
+  if (/\/r\/?$/.test(location.pathname) && !secret) enterCode()
+  else if (!/^[A-Z2-7]{16}$/.test(link) || !secret) failWith('auth')
+  else openPage()
 })
+
+function openPage() {
+  render(`<h1>${esc(t('connectingTitle'))}</h1><p class="muted">${esc(t('connectingBody'))}</p>`)
+  start()
+}
+
+// The page's own address, without a link: for typing a link's short code.
+function enterCode() {
+  render(`
+    <h1>${esc(t('codeTitle'))}</h1>
+    <p class="muted" id="code-hint">${esc(t('codeBody'))}</p>
+    <form id="code-form" novalidate>
+      <label class="field">${esc(t('codeLabel'))}
+        <input id="code" class="code" type="text" placeholder="7-orchid-tiger" autocomplete="off" autocapitalize="none"
+          autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="60" aria-describedby="code-hint code-error" />
+      </label>
+      <p class="bad small" id="code-error" role="alert"></p>
+      <button id="code-go">${esc(t('codeGo'))}</button>
+    </form>
+  `)
+  const input = document.getElementById('code') as HTMLInputElement
+  const go = document.getElementById('code-go') as HTMLButtonElement
+  const error = document.getElementById('code-error')!
+  const say = (key: string) => {
+    error.textContent = key && t(key)
+    input.setAttribute('aria-invalid', String(!!key))
+  }
+  input.focus()
+  input.addEventListener('input', () => say(''))
+  document.getElementById('code-form')!.addEventListener('submit', async (e) => {
+    e.preventDefault()
+    if (go.disabled) return
+    const code = parseCode(input.value)
+    if (!code) {
+      say('codeShape')
+      input.focus()
+      return
+    }
+    say('')
+    go.disabled = input.readOnly = true
+    go.textContent = t('codeChecking')
+    const r = await redeem(code)
+    if ('error' in r) {
+      go.disabled = input.readOnly = false
+      go.textContent = t('codeGo')
+      say(r.error === 'busy' ? 'codeLimit' : r.error === 'unreachable' ? 'codeOffline' : r.error)
+      input.focus()
+      return
+    }
+    // From here on it's the link's own page, also after a reload.
+    link = r.link
+    secret = r.secret
+    history.replaceState(null, '', link + '#' + secret)
+    openPage()
+  })
+}
 
 async function start() {
   // The service worker streams downloads to disk where the file picker
@@ -131,11 +186,11 @@ const resumeWaits = [1, 2, 4, 8, 15, 30].map((s) => s * 1000)
 const attemptLimit = 45_000
 
 // The ticket is only stored while the connection is lost, for a reload.
-const ticketKey = 'resume:' + link
+const ticketKey = () => 'resume:' + link
 function savedTicket() {
   try {
-    const ticket = sessionStorage.getItem(ticketKey) ?? undefined
-    sessionStorage.removeItem(ticketKey)
+    const ticket = sessionStorage.getItem(ticketKey()) ?? undefined
+    sessionStorage.removeItem(ticketKey())
     return ticket
   } catch {
     return undefined // storage is off
@@ -143,7 +198,7 @@ function savedTicket() {
 }
 function saveTicket(ticket: string) {
   try {
-    sessionStorage.setItem(ticketKey, ticket)
+    sessionStorage.setItem(ticketKey(), ticket)
   } catch {}
 }
 

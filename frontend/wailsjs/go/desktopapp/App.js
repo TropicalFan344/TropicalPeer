@@ -186,6 +186,14 @@ export function StartInvite() {
   return window['go']['desktopapp']['App']['StartInvite']();
 }
 
+export function NewLinkCode(arg1) {
+  return window['go']['desktopapp']['App']['NewLinkCode'](arg1);
+}
+
+export function StopLinkCode(arg1) {
+  return window['go']['desktopapp']['App']['StopLinkCode'](arg1);
+}
+
 export function StopLink(arg1) {
   return window['go']['desktopapp']['App']['StopLink'](arg1);
 }

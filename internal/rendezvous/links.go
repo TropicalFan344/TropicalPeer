@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -46,10 +47,14 @@ func ValidLinkID(s string) bool {
 // the link (Visitor), sent its key check or signaling (Signal), may now
 // connect (Admitted), or left (Drop).
 type LinkEvent struct {
-	Type    string // TypeLinkVisitor, TypeLinkSignal, TypeLinkAdmitted or TypeLinkDrop
+	Type    string // TypeLinkVisitor, TypeLinkSignal, TypeLinkAdmitted, TypeLinkDrop or TypeLinkCode
 	Session string
-	ICE     []ICEServer     // Admitted: STUN/TURN servers to use for this session
-	Data    json.RawMessage // Signal
+	// Nameplate is the number of a short code. LinkCode: ours, or "" when
+	// the server has none free. Visitor: the page has a code, not the link.
+	Nameplate string
+	Req       string          // LinkCode: the RequestCode it answers
+	ICE       []ICEServer     // Admitted: STUN/TURN servers to use for this session
+	Data      json.RawMessage // Signal
 }
 
 // LinkHost is an open link: while it lasts the server routes browsers that
@@ -57,6 +62,7 @@ type LinkEvent struct {
 type LinkHost struct {
 	Link   string
 	WebURL string // where the server serves the receiver page, e.g. https://host/r/
+	Codes  bool   // the server gives links short codes (RequestCode)
 
 	nc   net.Conn
 	conn *Conn
@@ -95,7 +101,7 @@ func (c *Client) HostLink(ctx context.Context, key ed25519.PrivateKey) (*LinkHos
 		return nil, errors.New("this rendezvous server doesn't support links; it needs an update")
 	}
 	events := make(chan LinkEvent, 64)
-	h := &LinkHost{Link: link, WebURL: m.WebURL, nc: nc, conn: conn, Events: events}
+	h := &LinkHost{Link: link, WebURL: m.WebURL, Codes: slices.Contains(m.Caps, CapLinkCodes), nc: nc, conn: conn, Events: events}
 	go func() {
 		defer close(events)
 		for {
@@ -104,8 +110,8 @@ func (c *Client) HostLink(ctx context.Context, key ed25519.PrivateKey) (*LinkHos
 				return
 			}
 			switch m.Type {
-			case TypeLinkVisitor, TypeLinkSignal, TypeLinkAdmitted, TypeLinkDrop:
-				events <- LinkEvent{Type: m.Type, Session: m.Session, ICE: m.ICE, Data: m.Data}
+			case TypeLinkVisitor, TypeLinkSignal, TypeLinkAdmitted, TypeLinkDrop, TypeLinkCode:
+				events <- LinkEvent{Type: m.Type, Session: m.Session, Nameplate: m.Nameplate, Req: m.Req, ICE: m.ICE, Data: m.Data}
 			}
 		}
 	}()
@@ -137,6 +143,21 @@ func (h *LinkHost) Drop(session, code string) error {
 	h.wmu.Lock()
 	defer h.wmu.Unlock()
 	return h.conn.Send(Msg{Type: TypeLinkDrop, Session: session, Error: code})
+}
+
+// RequestCode asks for a number for a short code, in place of any the link
+// already has. The answer is a TypeLinkCode event with the same req.
+func (h *LinkHost) RequestCode(req string) error {
+	h.wmu.Lock()
+	defer h.wmu.Unlock()
+	return h.conn.Send(Msg{Type: TypeLinkCode, Req: req})
+}
+
+// EndCode gives the number of the link's code back.
+func (h *LinkHost) EndCode() error {
+	h.wmu.Lock()
+	defer h.wmu.Unlock()
+	return h.conn.Send(Msg{Type: TypeLinkCodeEnd})
 }
 
 // Close stops routing the link; browsers still signaling are dropped.
