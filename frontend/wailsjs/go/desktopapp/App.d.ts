@@ -46,6 +46,8 @@ export function ListTransfers():Promise<Array<appcore.TransferDTO>>;
 
 export function MarkTextRead(arg1:string):Promise<void>;
 
+export function NewLinkCode(arg1:string):Promise<void>;
+
 export function OpenFolder(arg1:string):Promise<void>;
 
 export function OpenURL(arg1:string):Promise<void>;
@@ -97,7 +99,5 @@ export function StartInvite():Promise<appcore.Invite>;
 export function StopLink(arg1:string):Promise<void>;
 
 export function StopLinkCode(arg1:string):Promise<void>;
-
-export function NewLinkCode(arg1:string):Promise<void>;
 
 export function UpdatePeer(arg1:string,arg2:appcore.PeerUpdate):Promise<appcore.PeerDTO>;

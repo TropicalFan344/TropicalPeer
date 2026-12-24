@@ -97,6 +97,11 @@ export namespace appcore {
 	    ended: string;
 	    offline: boolean;
 	    createdAt: number;
+	    codes: boolean;
+	    codePage: string;
+	    code: string;
+	    codeEnds: number;
+	    codeEnded: string;
 	    visitors: VisitorDTO[];
 	
 	    static createFrom(source: any = {}) {
@@ -117,6 +122,11 @@ export namespace appcore {
 	        this.ended = source["ended"];
 	        this.offline = source["offline"];
 	        this.createdAt = source["createdAt"];
+	        this.codes = source["codes"];
+	        this.codePage = source["codePage"];
+	        this.code = source["code"];
+	        this.codeEnds = source["codeEnds"];
+	        this.codeEnded = source["codeEnded"];
 	        this.visitors = this.convertValues(source["visitors"], VisitorDTO);
 	    }
 	

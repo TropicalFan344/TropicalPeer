@@ -90,6 +90,10 @@ export function MarkTextRead(arg1) {
   return window['go']['desktopapp']['App']['MarkTextRead'](arg1);
 }
 
+export function NewLinkCode(arg1) {
+  return window['go']['desktopapp']['App']['NewLinkCode'](arg1);
+}
+
 export function OpenFolder(arg1) {
   return window['go']['desktopapp']['App']['OpenFolder'](arg1);
 }
@@ -186,16 +190,12 @@ export function StartInvite() {
   return window['go']['desktopapp']['App']['StartInvite']();
 }
 
-export function NewLinkCode(arg1) {
-  return window['go']['desktopapp']['App']['NewLinkCode'](arg1);
+export function StopLink(arg1) {
+  return window['go']['desktopapp']['App']['StopLink'](arg1);
 }
 
 export function StopLinkCode(arg1) {
   return window['go']['desktopapp']['App']['StopLinkCode'](arg1);
-}
-
-export function StopLink(arg1) {
-  return window['go']['desktopapp']['App']['StopLink'](arg1);
 }
 
 export function UpdatePeer(arg1, arg2) {
