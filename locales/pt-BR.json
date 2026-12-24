@@ -611,6 +611,7 @@
     "cancelledBody": "Abra o link de novo para recomeçar.",
     "browserCancelledBody": "Ele foi interrompido no navegador. Abra o link de novo para baixar outra vez.",
     "stoppedTitle": "O download parou",
+    "stalled": "Nada está chegando, verificando a conexão…",
     "resumingTitle": "A conexão caiu, reconectando…",
     "resumingBody": "O download continua sozinho de onde parou. Mantenha esta página aberta e verifique se você está online.",
     "resumeNow": "Tentar agora",

@@ -597,9 +597,14 @@ async function download(session: Awaited<ReturnType<typeof connect>>, h: Hello) 
 
 const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
 
+// A browser takes some 15 seconds to call a connection lost; well before
+// that, say that nothing is arriving instead of showing the last speed.
+const stallAfter = 4000
+
 async function downloadAll(session: Awaited<ReturnType<typeof connect>>, h: Hello, started: number, add: (n: number) => void, doneSoFar: () => number) {
   let away = 0 // time spent without a connection, which isn't download time
   const seconds = () => (performance.now() - started - away) / 1000
+  let stalled = false // nothing has arrived for stallAfter
   const pct = () => (h.total ? (doneSoFar() / h.total) * 100 : 100)
   const progress = (i: number) => {
     const name = h.files[i].name
@@ -630,7 +635,7 @@ async function downloadAll(session: Awaited<ReturnType<typeof connect>>, h: Hell
     const p = pct()
     fill.style.clipPath = `inset(0 ${100 - p}% 0 0)`
     bar.setAttribute('aria-valuenow', String(Math.round(p)))
-    stat.textContent = t('progress', { done: size(done), total: size(h.total) }) + (secs > 1 ? ' · ' + t('perSecond', { speed: size(done / secs) }) : '')
+    stat.textContent = t('progress', { done: size(done), total: size(h.total) }) + (stalled ? ' · ' + t('stalled') : secs > 1 ? ' · ' + t('perSecond', { speed: size(done / secs) }) : '')
   }
 
   for (let i = 0; i < h.files.length; i++) {
@@ -651,18 +656,36 @@ async function downloadAll(session: Awaited<ReturnType<typeof connect>>, h: Hell
     const hash = sha256.create()
     let last = 0
     let have = 0
+    let heard = 0 // when the last chunk came; 0 before the first
     const onChunk = (chunk: Uint8Array) => {
       hash.update(chunk)
       add(chunk.byteLength)
       have += chunk.byteLength
       const now = performance.now()
+      heard = now
+      stalled = false
       if (now - last > 150) {
         last = now
         tick()
       }
       return sink.write(chunk)
     }
-    let result = await session.get(i, onChunk)
+    const fetchFile = async (from?: { offset: number; prefix: string }) => {
+      heard = 0 // the sender may need a moment before the first chunk
+      const watch = setInterval(() => {
+        if (stalled || !heard || performance.now() - heard < stallAfter) return
+        stalled = true
+        announce.textContent = t('stalled')
+        tick()
+      }, 500)
+      try {
+        return await session.get(i, onChunk, from)
+      } finally {
+        clearInterval(watch)
+        stalled = false
+      }
+    }
+    let result = await fetchFile()
     while (result.error === 'lost' && h.ticket) {
       // The file so far stays open: get the connection back and ask for the rest.
       const lostAt = performance.now()
@@ -678,7 +701,7 @@ async function downloadAll(session: Awaited<ReturnType<typeof connect>>, h: Hell
       h.reply = back.h!.reply
       progress(i)
       tick()
-      result = await session.get(i, onChunk, have ? { offset: have, prefix: hex(hash.clone().digest()) } : undefined)
+      result = await fetchFile(have ? { offset: have, prefix: hex(hash.clone().digest()) } : undefined)
     }
     if (result.savingFailed) {
       await sink.abort().catch(() => {})

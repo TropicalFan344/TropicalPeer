@@ -611,6 +611,7 @@
     "cancelledBody": "링크를 다시 열면 처음부터 시작합니다.",
     "browserCancelledBody": "브라우저에서 중지되었습니다. 링크를 다시 열면 다시 내려받을 수 있습니다.",
     "stoppedTitle": "다운로드가 중단되었습니다",
+    "stalled": "데이터가 오지 않아 연결을 확인하는 중…",
     "resumingTitle": "연결이 끊겨 다시 연결하는 중…",
     "resumingBody": "다운로드는 중단된 곳부터 자동으로 이어집니다. 이 페이지를 열어 두고 인터넷 연결을 확인하세요.",
     "resumeNow": "지금 시도",

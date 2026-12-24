@@ -611,6 +611,7 @@
     "cancelledBody": "Abre el enlace de nuevo para empezar otra vez.",
     "browserCancelledBody": "Se detuvo en el navegador. Abre el enlace de nuevo para descargarlo otra vez.",
     "stoppedTitle": "La descarga se detuvo",
+    "stalled": "No llega nada, comprobando la conexión…",
     "resumingTitle": "Conexión perdida, reconectando…",
     "resumingBody": "La descarga continuará sola donde se quedó. Mantén esta página abierta y comprueba que tienes conexión.",
     "resumeNow": "Intentar ahora",

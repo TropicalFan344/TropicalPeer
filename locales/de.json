@@ -611,6 +611,7 @@
     "cancelledBody": "Öffne den Link erneut, um neu zu beginnen.",
     "browserCancelledBody": "Er wurde im Browser gestoppt. Öffne den Link erneut, um ihn noch einmal herunterzuladen.",
     "stoppedTitle": "Der Download wurde unterbrochen",
+    "stalled": "Es kommt nichts an, Verbindung wird geprüft …",
     "resumingTitle": "Verbindung unterbrochen, wird wiederhergestellt …",
     "resumingBody": "Der Download geht von selbst dort weiter, wo er aufgehört hat. Lass diese Seite geöffnet und prüfe, ob du online bist.",
     "resumeNow": "Jetzt versuchen",

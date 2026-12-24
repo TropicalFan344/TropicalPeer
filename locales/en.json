@@ -611,6 +611,7 @@
     "cancelledBody": "Open the link again to start over.",
     "browserCancelledBody": "It was stopped in the browser. Open the link again to download it once more.",
     "stoppedTitle": "The download stopped",
+    "stalled": "Nothing is arriving, checking the connection…",
     "resumingTitle": "Connection lost, reconnecting…",
     "resumingBody": "The download continues by itself where it stopped. Keep this page open, and check that you're online.",
     "resumeNow": "Try now",

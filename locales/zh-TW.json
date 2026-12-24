@@ -611,6 +611,7 @@
     "cancelledBody": "重新開啟連結即可重來。",
     "browserCancelledBody": "下載在瀏覽器中被停止了。重新開啟連結即可再下載一次。",
     "stoppedTitle": "下載中斷了",
+    "stalled": "沒有收到資料，正在檢查連線…",
     "resumingTitle": "連線中斷，正在重新連線…",
     "resumingBody": "下載會自動從中斷處繼續。請保持這個頁面開啟，並檢查網路連線。",
     "resumeNow": "立即重試",

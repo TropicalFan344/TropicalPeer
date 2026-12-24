@@ -611,6 +611,7 @@
     "cancelledBody": "Rouvrez le lien pour recommencer.",
     "browserCancelledBody": "Il a été arrêté dans le navigateur. Rouvrez le lien pour le télécharger à nouveau.",
     "stoppedTitle": "Le téléchargement s’est arrêté",
+    "stalled": "Rien n’arrive, vérification de la connexion…",
     "resumingTitle": "Connexion perdue, reconnexion…",
     "resumingBody": "Le téléchargement reprendra tout seul là où il s’est arrêté. Laissez cette page ouverte et vérifiez que vous êtes en ligne.",
     "resumeNow": "Essayer maintenant",
