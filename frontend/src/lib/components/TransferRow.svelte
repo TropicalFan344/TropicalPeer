@@ -3,9 +3,10 @@
   import TextBody from './TextBody.svelte'
   import Bed from './Bed.svelte'
   import WaveBand from './WaveBand.svelte'
+  import Dialog from './Dialog.svelte'
   import { api, errorText, isActive, isAndroid, type Transfer } from '../api'
   import { openFolder, showFile, toast } from '../state.svelte'
-  import { formatSize } from '../format'
+  import { formatSize, MB } from '../format'
   import { t as tr, what } from '../i18n.svelte'
 
   let { transfer: t }: { transfer: Transfer } = $props()
@@ -51,11 +52,13 @@
       case 'declined':
         return t.error ? tr('transfer.declinedReason', { name: t.peerName, reason: t.error }) : tr('transfer.declined', { name: t.peerName })
       case 'cancelled':
-        return tr('transfer.cancelled')
+        return `${tr('transfer.cancelled')} · ${t.peerName}`
       case 'paused':
-        return `${tr(t.pausedByPeer ? 'transfer.pausedBy' : 'transfer.paused', { name: t.peerName })} · ${tr('transfer.progress', { done: formatSize(t.done), total: formatSize(t.total) })}`
+        return `${t.pausedByPeer ? tr('transfer.pausedBy', { name: t.peerName }) : `${tr('transfer.paused')} · ${t.peerName}`} · ${tr('transfer.progress', { done: formatSize(t.done), total: formatSize(t.total) })}`
       case 'failed':
-        return t.error || tr('transfer.failed')
+        // Which device, unless the reason names it.
+        if (!t.error) return `${tr('transfer.failed')} · ${t.peerName}`
+        return t.error.includes(t.peerName) ? t.error : `${t.peerName}: ${t.error}`
     }
   })
 
@@ -71,6 +74,18 @@
       toast(errorText(e), 'error')
     }
   }
+
+  // Cancelling throws away what arrived. Once that is a lot, it asks first,
+  // with Pause as the way to keep it.
+  let confirmCancel = $state(false)
+  function cancel() {
+    if (t.done >= 100 * MB) confirmCancel = true
+    else api.cancelTransfer(t.id)
+  }
+  // It ended meanwhile: nothing left to ask.
+  $effect(() => {
+    if (!active && !paused) confirmCancel = false
+  })
 
   async function retry() {
     try {
@@ -108,7 +123,7 @@
     {#if t.note}
       <div class="mt-1 flex items-start gap-1.5 border-l-2 border-line pl-2.5 text-sm text-ink select-text">
         <div class="min-w-0 flex-1"><TextBody body={t.note} lines={2} /></div>
-        <button class="shrink-0 rounded p-1 text-muted hover:bg-surface-2 hover:text-ink" title={tr('transfer.copyNote')} aria-label={tr('transfer.copyNote')} onclick={copyNote}>
+        <button class="shrink-0 rounded p-1 text-muted hover:bg-surface-2 hover:text-ink pointer-coarse:-my-2.5 pointer-coarse:p-[15px]" title={tr('transfer.copyNote')} aria-label={tr('transfer.copyNote')} onclick={copyNote}>
           <Copy size={14} />
         </button>
       </div>
@@ -128,9 +143,9 @@
       </div>
     {/if}
 
-    <!-- Phone: the status wraps rather than losing its numbers to an ellipsis. -->
-    <div class="mt-1.5 flex items-center gap-3 text-sm max-sm:flex-wrap max-sm:gap-y-0.5">
-      <span class="truncate {statusTone} max-sm:overflow-visible max-sm:whitespace-normal">{status}</span>
+    <!-- The status wraps rather than losing its numbers or its reason to an ellipsis. -->
+    <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">
+      <span class="min-w-0 [overflow-wrap:anywhere] {statusTone}">{status}</span>
       {#if t.upgraded && !t.relayed && t.status !== 'failed'}
         <span
           class="flex shrink-0 items-center gap-1 text-muted"
@@ -150,7 +165,7 @@
       {#if t.fromLink}
         <span class="flex shrink-0 items-center gap-1 text-muted"><Link2 size={13} strokeWidth={1.75} /> {tr('transfer.viaLink')}</span>
       {/if}
-      {#if current}<span class="ml-auto truncate text-muted">{current}</span>{/if}
+      {#if current}<span class="min-w-0 flex-[1_1_6rem] truncate text-muted" title={current}>{current}</span>{/if}
     </div>
   </div>
 
@@ -161,14 +176,14 @@
           <Pause size={16} /> {tr('transfer.pause')}
         </button>
       {/if}
-      <button class="btn-quiet" aria-label={tr('transfer.cancelLabel', { title })} onclick={() => api.cancelTransfer(t.id)}>
+      <button class="btn-quiet" aria-label={tr('transfer.cancelLabel', { title })} onclick={cancel}>
         <X size={16} /> {tr('common.cancel')}
       </button>
     {:else if paused}
       <button class="btn-quiet" disabled={asking} onclick={resume}>
         <Play size={16} /> {tr('transfer.resume')}
       </button>
-      <button class="btn-quiet" aria-label={tr('transfer.cancelLabel', { title })} onclick={() => api.cancelTransfer(t.id)}>
+      <button class="btn-quiet" aria-label={tr('transfer.cancelLabel', { title })} onclick={cancel}>
         <X size={16} /> {tr('common.cancel')}
       </button>
     {:else if t.status === 'failed' && t.canResume}
@@ -190,8 +205,35 @@
         {/if}
       </button>
     {:else if sending && t.status !== 'done'}
-      <!-- Some of it arrived: sending again picks up from there. -->
-      <button class="btn-quiet" onclick={retry}><RotateCcw size={16} /> {tr(t.done > 0 ? 'transfer.resume' : 'transfer.retry')}</button>
+      <!-- Some of it arrived: sending again picks up from there, unless it was
+           cancelled, which throws that away. -->
+      <button class="btn-quiet" onclick={retry}><RotateCcw size={16} /> {tr(t.status === 'cancelled' ? 'transfer.sendAgain' : t.done > 0 ? 'transfer.resume' : 'transfer.retry')}</button>
     {/if}
   </div>
 </div>
+
+{#if confirmCancel}
+  <Dialog title={tr('transfer.cancelTitle')} onclose={() => (confirmCancel = false)}>
+    <p class="text-muted">{tr('transfer.cancelBody', { done: formatSize(t.done), total: formatSize(t.total) })}</p>
+    <div class="mt-6 flex flex-wrap justify-end gap-3">
+      <button
+        class="btn-secondary"
+        onclick={() => {
+          confirmCancel = false
+          if (active && !t.fromLink) api.pauseTransfer(t.id)
+        }}
+      >
+        {tr(paused ? 'transfer.keepPaused' : t.fromLink ? 'transfer.keepGoing' : 'transfer.pauseInstead')}
+      </button>
+      <button
+        class="btn-danger"
+        onclick={() => {
+          confirmCancel = false
+          api.cancelTransfer(t.id)
+        }}
+      >
+        {tr('transfer.cancelConfirm')}
+      </button>
+    </div>
+  </Dialog>
+{/if}

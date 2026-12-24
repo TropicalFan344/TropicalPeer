@@ -194,10 +194,16 @@ export async function connect(link: string, secret: string, h: Handlers, ticket?
       }
     }
   }
+  // Never got through to the server: that's a connection problem, not the
+  // end of the link.
+  let reached = false
   ws.onerror = () => {
-    if (!authed) failOnce('gone')
+    if (!authed) failOnce(reached ? 'gone' : 'unreachable')
   }
-  ws.onopen = () => ws.send(JSON.stringify({ type: 'open', link }))
+  ws.onopen = () => {
+    reached = true
+    ws.send(JSON.stringify({ type: 'open', link }))
+  }
 
   let fps: [string, string] = ['', ''] // sender, browser
 

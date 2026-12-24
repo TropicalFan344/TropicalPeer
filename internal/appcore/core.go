@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"TropicalPeer/internal/node"
+	"TropicalPeer/internal/pairing"
 	"TropicalPeer/internal/peers"
 	"TropicalPeer/internal/rendezvous"
 	"TropicalPeer/locales"
@@ -638,6 +639,10 @@ func (c *Core) friendlyServerError(err error) string {
 }
 
 func (c *Core) friendlyPairError(err error) string {
+	var unknown *pairing.UnknownWordError
+	if errors.As(err, &unknown) {
+		return c.T("pair.codeWord", "word", unknown.Word)
+	}
 	msg := err.Error()
 	switch {
 	case strings.Contains(msg, "the code did not match"):

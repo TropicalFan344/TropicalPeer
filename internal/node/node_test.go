@@ -245,7 +245,12 @@ func TestWrongCode(t *testing.T) {
 		done <- err
 	}()
 	nameplate, _, _ := pairing.ParseCode(<-codes)
-	if _, err := bob.Join(ctx, nameplate+"-wrong-guess"); !errors.Is(err, pairing.ErrWrongCode) {
+	// A misspelt word is caught before the code is used up.
+	var unknown *pairing.UnknownWordError
+	if _, err := bob.Join(ctx, nameplate+"-orchd-tiger"); !errors.As(err, &unknown) {
+		t.Fatalf("bob: want UnknownWordError, got %v", err)
+	}
+	if _, err := bob.Join(ctx, nameplate+"-zebra-yak"); !errors.Is(err, pairing.ErrWrongCode) {
 		t.Fatalf("bob: want ErrWrongCode, got %v", err)
 	}
 	if err := <-done; !errors.Is(err, pairing.ErrWrongCode) {

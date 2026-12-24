@@ -1,5 +1,5 @@
 <script lang="ts">
-  // A computer's peer card, opened up (💬, right-click or a paste): a few
+  // A computer's peer card, opened up (💬, the ⋯ menu or a paste): a few
   // words that go on their own (➤ or Enter), or with files chosen with the
   // paperclip or dropped onto the card. Pasted pictures show above the words
   // and go with them on ➤ or Enter.

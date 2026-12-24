@@ -101,7 +101,7 @@
     {/if}
     <!-- The server status doubles as the doorway to the Network page. -->
     <button
-      class="-mx-1 flex w-[calc(100%+0.5rem)] items-center gap-2.5 rounded-md px-1 py-1.5 text-left text-xs transition-colors
+      class="group -mx-1 flex w-[calc(100%+0.5rem)] items-center gap-2.5 rounded-md px-1 py-1.5 text-left text-xs transition-colors
         {app.page === 'network' ? 'bg-rail-raised' : 'hover:bg-rail-raised/60'}"
       title={app.server.error || t('server.networkTitle')}
       aria-current={app.page === 'network' ? 'page' : undefined}
@@ -114,7 +114,7 @@
         <span class="relative inline-flex size-2 rounded-full {serverDot}"></span>
       </span>
       <span class="font-medium whitespace-nowrap">{serverLabel}</span>
-      <span class="min-w-0 flex-1 truncate text-rail-muted">{app.server.address}</span>
+      <span class="min-w-0 flex-1 truncate group-hover:text-rail-ink {app.page === 'network' ? 'text-rail-ink' : 'text-rail-muted'}">{app.server.address}</span>
       <ChevronRight size={14} class="shrink-0 text-rail-muted" aria-hidden="true" />
       <span class="sr-only">{t('server.networkStatus')}</span>
     </button>

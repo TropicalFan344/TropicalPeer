@@ -148,6 +148,9 @@
             : t(connecting ? 'network.connecting' : 'network.unreachable')}
         </div>
         <div class="selectable mt-0.5 font-mono text-sm break-all text-muted">{net.serverAddr}</div>
+        {#if online && !app.linksAvailable}
+          <p class="mt-1.5 max-w-[48ch] text-sm text-muted">{t('network.linksOffNote')}</p>
+        {/if}
         {#if !online && net.serverError}
           <p class="mt-1 max-w-[48ch] text-sm text-muted">{net.serverError}</p>
         {/if}

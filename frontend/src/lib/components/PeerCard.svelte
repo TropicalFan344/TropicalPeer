@@ -96,18 +96,23 @@
 
   // A peer that removed this device refuses whatever we send: say so
   // instead of opening a picker for nothing.
-  // An offline one would only fail after the files were picked: say so first,
-  // and still let them try (it may be opening right now).
-  function send() {
+  // An offline one, or this device having no connection itself, would only
+  // fail after the files were picked: say so first, and still let them try
+  // (it may be coming back right now).
+  function whenReachable(run: () => void) {
+    const anyway = { label: t('peer.sendAnyway'), run }
     if (peer.removedUs) toast(t('transfer.removedYou', { name: peer.name }), 'info', 6000)
-    else if (offline) toast(t('transfer.offline', { name: peer.name }), 'info', 6000, { label: t('peer.sendAnyway'), run: choose })
-    else choose()
+    else if (!app.server.online && app.server.error) toast(t('transfer.noServer'), 'info', 6000, anyway)
+    else if (offline) toast(t('transfer.offline', { name: peer.name }), 'info', 6000, anyway)
+    else run()
   }
+  const send = () => whenReachable(choose)
+  const sendFolder = () => whenReachable(() => pickAndSend(peer, 'folder', composeNote(peer)))
   function choose() {
     if (phone) chooserOpen = true
     else pickAndSend(peer, 'files', composeNote(peer)) // words in the open bar go too
   }
-  // A computer's card opens up to write (💬, right-click or a paste).
+  // A computer's card opens up to write (💬, the ⋯ menu or a paste).
   const composing = $derived(app.compose.peerId === peer.id)
   const toggleCompose = () => (composing ? closeCompose() : openCompose(peer))
 
@@ -120,10 +125,11 @@
     e.preventDefault()
     openCompose(peer, text)
   }
+  // Right-click (or the menu key) opens the same menu as ⋯.
   function oncontextmenu(e: MouseEvent) {
     if (phone || (e.target as HTMLElement).closest('[data-no-drag]')) return
     e.preventDefault()
-    openCompose(peer)
+    menuOpen = true
   }
   // Phones write in the send chooser.
   let chooserText = $state(false)
@@ -151,6 +157,12 @@
     menuOpen = false
     if (refocus) menuButton?.focus()
   }
+  // The item pressed goes away with the menu, so focus returns to ⋯ first: a
+  // dialog opened from here gives it back there.
+  function pick(run: () => void) {
+    closeMenu(true)
+    run()
+  }
   function onMenuKey(e: KeyboardEvent) {
     const items = menuItems()
     const i = items.indexOf(document.activeElement as HTMLElement)
@@ -175,9 +187,9 @@
   {onpaste}
   {oncontextmenu}
   class="group relative rounded-lg border bg-surface {menuOpen ? 'z-20' : ''} transition-[transform,scale,border-color,box-shadow] duration-300 ease-out-expo
-    has-[>button:active]:scale-[0.985]
+    motion-reduce:transition-[border-color,box-shadow] motion-reduce:has-[>button:active]:scale-100 has-[>button:active]:scale-[0.985]
     {dropHere
-    ? 'z-10 scale-[1.03] border-primary shadow-float'
+    ? 'z-10 scale-[1.03] border-primary shadow-float motion-reduce:scale-100'
     : drag.active
       ? 'border-dashed border-primary/50'
       : 'border-line hover:border-muted/40 hover:shadow-card'}"
@@ -201,7 +213,7 @@
     </div>
     <div class="min-w-0 flex-1" id={statusId}>
       {#if peer.presence === 'online' && !peer.removedUs}<span class="sr-only">{t('peer.online')}.</span>{/if}
-      <div class="display truncate text-[17px] leading-tight font-medium">{peer.name}</div>
+      <div class="display line-clamp-2 text-[17px] leading-tight font-medium [overflow-wrap:anywhere]" title={peer.name}>{peer.name}</div>
       <div class="font-mono text-[11px] text-muted">{peer.id}</div>
       {#if dropHere}
         <div class="mt-1.5 text-sm font-medium text-primary">
@@ -214,21 +226,21 @@
             : t('peer.sendingPct', { pct: Math.floor(sendingShare * 100) })}
         </div>
       {:else if peer.removedUs}
-        <div class="mt-1.5 flex items-center gap-1.5 text-sm text-bad">
-          <UserX size={14} strokeWidth={1.75} />
-          <span class="truncate">{t('peer.removedUs')}</span>
+        <div class="mt-1.5 flex items-start gap-1.5 text-sm text-bad">
+          <UserX size={14} strokeWidth={1.75} class="mt-[3px] shrink-0" />
+          <span class="min-w-0">{t('peer.removedUs')}</span>
         </div>
       {:else if offline}
-        <div class="mt-1.5 flex items-center gap-1.5 text-sm text-muted">
-          <Moon size={14} strokeWidth={1.75} class="shrink-0" />
-          <span class="truncate">{offlineText}</span>
+        <div class="mt-1.5 flex items-start gap-1.5 text-sm text-muted">
+          <Moon size={14} strokeWidth={1.75} class="mt-[3px] shrink-0" />
+          <span class="min-w-0">{offlineText}</span>
         </div>
       {:else}
-        <div class="mt-1.5 flex items-center gap-1.5 text-sm {policy.cls}">
-          <policy.icon size={14} strokeWidth={1.75} />
-          <span class="truncate">{policy.label}</span>
+        <div class="mt-1.5 flex items-start gap-1.5 text-sm {policy.cls}">
+          <policy.icon size={14} strokeWidth={1.75} class="mt-[3px] shrink-0" />
+          <span class="min-w-0">{policy.label}</span>
           {#if peer.saveDir}
-            <span class="ml-1 text-muted" title={t('peer.savesTo', { dir: peer.saveDir })}><FolderOpen size={14} strokeWidth={1.75} /></span>
+            <span class="mt-[3px] ml-1 shrink-0 text-muted" title={t('peer.savesTo', { dir: peer.saveDir })}><FolderOpen size={14} strokeWidth={1.75} /></span>
           {/if}
         </div>
       {/if}
@@ -245,17 +257,14 @@
     <ComposeBar {peer} />
   {/if}
 
-  <div class="group/corner absolute top-3 right-3 z-10" data-no-drag use:closeMenuOnOutside>
+  <div class="absolute top-3 right-3 z-10" data-no-drag use:closeMenuOnOutside>
     {#if !phone}
-      <!-- Left of the ⋯ while the card is hovered (or the menu open). With the
-           bar open it stays when the pointer leaves, gliding into the ⋯'s
-           place as that fades, and back out when the pointer returns. -->
+      <!-- Left of the ⋯ while the card is hovered or its bar is open; the menu
+           has it too, so nothing depends on finding it. -->
       <button
-        class="absolute top-0 right-full mr-0.5 rounded-md p-1.5 text-muted opacity-0 transition-[opacity,translate] duration-200 ease-out-expo
+        class="absolute top-0 right-full mr-0.5 rounded-md p-1.5 transition-opacity duration-200
           group-hover:opacity-100 hover:bg-surface-2 hover:text-ink focus-visible:opacity-100 pointer-coarse:opacity-100
-          {composing && !menuOpen
-          ? 'translate-x-[calc(100%+0.125rem)] text-primary opacity-100 group-hover:translate-x-0 group-has-[:focus-visible]/corner:translate-x-0 pointer-coarse:translate-x-0'
-          : ''}"
+          {composing ? 'text-primary' : 'text-muted opacity-0'}"
         aria-label={t('text.compose', { name: peer.name })}
         title={t('text.compose', { name: peer.name })}
         aria-expanded={composing}
@@ -264,11 +273,10 @@
         <MessageSquareText size={18} />
       </button>
     {/if}
-    <!-- Hidden until hover with a mouse; always there on touch, which can't hover. -->
+    <!-- Always there: Device settings and Remove device are only in here. -->
     <button
-      class="rounded-md p-1.5 text-muted opacity-0 transition-opacity group-hover:opacity-100 hover:bg-surface-2
-        hover:text-ink focus-visible:opacity-100 pointer-coarse:-m-2 pointer-coarse:p-[13px] pointer-coarse:opacity-100
-        {menuOpen ? 'opacity-100' : ''}"
+      class="rounded-md p-1.5 text-muted transition-colors hover:bg-surface-2 hover:text-ink pointer-coarse:-m-2 pointer-coarse:p-[13px]
+        {menuOpen ? 'bg-surface-2 text-ink' : ''}"
       bind:this={menuButton}
       aria-label={t('peer.moreOptions', { name: peer.name })}
       aria-haspopup={phone ? 'dialog' : 'menu'}
@@ -292,10 +300,7 @@
           role="menuitem"
           tabindex="-1"
           class="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm focus-visible:bg-surface-2 focus-visible:outline-none hover:bg-surface-2 pointer-coarse:py-3"
-          onclick={() => {
-            menuOpen = false
-            pickAndSend(peer)
-          }}
+          onclick={() => pick(send)}
         >
           <Send size={15} strokeWidth={1.75} /> {t('peer.menuSend')}
         </button>
@@ -303,10 +308,7 @@
           role="menuitem"
           tabindex="-1"
           class="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm focus-visible:bg-surface-2 focus-visible:outline-none hover:bg-surface-2 pointer-coarse:py-3"
-          onclick={() => {
-            menuOpen = false
-            pickAndSend(peer, 'folder')
-          }}
+          onclick={() => pick(sendFolder)}
         >
           <FolderUp size={15} strokeWidth={1.75} /> {t('peer.menuSendFolder')}
         </button>
@@ -314,10 +316,7 @@
           role="menuitem"
           tabindex="-1"
           class="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm focus-visible:bg-surface-2 focus-visible:outline-none hover:bg-surface-2 pointer-coarse:py-3"
-          onclick={() => {
-            menuOpen = false
-            openCompose(peer)
-          }}
+          onclick={() => pick(() => openCompose(peer))}
         >
           <MessageSquareText size={15} strokeWidth={1.75} /> {t('text.menuSend')}
         </button>
@@ -325,10 +324,7 @@
           role="menuitem"
           tabindex="-1"
           class="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm focus-visible:bg-surface-2 focus-visible:outline-none hover:bg-surface-2 pointer-coarse:py-3"
-          onclick={() => {
-            menuOpen = false
-            settingsOpen = true
-          }}
+          onclick={() => pick(() => (settingsOpen = true))}
         >
           <SlidersHorizontal size={15} strokeWidth={1.75} /> {t('peer.menuSettings')}
         </button>
@@ -337,10 +333,7 @@
           role="menuitem"
           tabindex="-1"
           class="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm focus-visible:bg-surface-2 focus-visible:outline-none text-bad hover:bg-heliconia-soft pointer-coarse:py-3"
-          onclick={() => {
-            menuOpen = false
-            confirmRemove = true
-          }}
+          onclick={() => pick(() => (confirmRemove = true))}
         >
           <Trash2 size={15} strokeWidth={1.75} /> {t('peer.remove')}
         </button>
@@ -356,7 +349,7 @@
         class="flex min-h-13 items-center gap-4 rounded-md px-3 text-left active:bg-surface-2"
         onclick={() => {
           sheetOpen = false
-          pickAndSend(peer)
+          whenReachable(() => pickAndSend(peer))
         }}
       >
         <Send size={20} strokeWidth={1.75} class="text-muted" /> {t('peer.sheetSend')}
@@ -365,7 +358,7 @@
         class="flex min-h-13 items-center gap-4 rounded-md px-3 text-left active:bg-surface-2"
         onclick={() => {
           sheetOpen = false
-          pickAndSend(peer, 'folder')
+          sendFolder()
         }}
       >
         <FolderUp size={20} strokeWidth={1.75} class="text-muted" /> {t('peer.sheetSendFolder')}

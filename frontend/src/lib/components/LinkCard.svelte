@@ -13,7 +13,7 @@
   import Dialog from './Dialog.svelte'
   import OfferFiles from './OfferFiles.svelte'
   import { api, errorText, isAndroid, type Link, type Visitor } from '../api'
-  import { app, openFolder, respondOffer, stopLink, toast, visitorActive, visitorGotFiles } from '../state.svelte'
+  import { app, openFolder, respondOffer, stopLink, stopLinkWithUndo, toast, visitorActive, visitorGotFiles } from '../state.svelte'
   import { formatSize } from '../format'
   import { t, what } from '../i18n.svelte'
   import { dur, easeOutExpo } from '../motion'
@@ -134,9 +134,19 @@
       toast(errorText(e), 'error')
     }
   }
+  let card: HTMLElement | undefined = $state()
   function stop() {
     if (!link.ended && (replying || link.visitors.some((v) => v.status === 'sending'))) confirmStop = true
-    else stopLink(link.id)
+    else drop(link.ended ? stopLink : stopLinkWithUndo)
+  }
+  // The card goes away with the button that had focus: on to the next link,
+  // or to New link when it was the last one.
+  async function drop(how: (id: string) => void) {
+    const slot = card?.closest('[data-link]')
+    const next = slot?.nextElementSibling ?? slot?.previousElementSibling
+    how(link.id)
+    await tick()
+    ;(next?.querySelector<HTMLElement>('[data-stop]') ?? document.querySelector<HTMLElement>('[data-new-link]'))?.focus()
   }
 
   function status(v: Visitor): string {
@@ -191,7 +201,7 @@
   </button>
 {/snippet}
 
-<article class="overflow-hidden rounded-lg border border-line bg-surface">
+<article bind:this={card} class="overflow-hidden rounded-lg border border-line bg-surface">
   <div class="flex gap-5 p-4">
     {#if !isAndroid}
       <!-- Pale stone in both themes, with room around the code: scanners need it. -->
@@ -206,8 +216,9 @@
     <div class="flex min-w-0 flex-1 flex-col">
       <div class="flex items-start gap-3">
         <div class="min-w-0 flex-1">
-          <h3 class="display truncate text-[17px] leading-tight font-medium">{title}</h3>
-          <p class="mt-0.5 truncate text-sm text-muted" title={link.files.length > 1 ? names : undefined}>
+          <!-- What it asks for is a sentence and gets a second line; a file's name is cut, and whole in the tooltip. -->
+          <h2 class="display text-[17px] leading-tight font-medium {link.ask ? 'line-clamp-2 [overflow-wrap:anywhere]' : 'truncate'}" {title}>{title}</h2>
+          <p class="mt-0.5 text-sm text-muted {link.ask ? '' : 'truncate'}" title={link.files.length > 1 ? names : undefined}>
             {#if link.ask}
               {t('links.askSubtitle')}
             {:else}
@@ -215,7 +226,7 @@
             {/if}
           </p>
         </div>
-        <button class="btn-quiet -mt-1 -mr-1.5 shrink-0" onclick={stop}>
+        <button class="btn-quiet -mt-1 -mr-1.5 shrink-0" data-stop onclick={stop}>
           <X size={16} /> {t(link.ended ? 'common.remove' : 'links.stop')}
         </button>
       </div>
@@ -263,7 +274,7 @@
 
       {#if !link.ended && !link.ask}
         <div class="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          <label class="flex w-fit cursor-pointer items-center gap-2 text-sm text-muted">
+          <label class="flex w-fit cursor-pointer items-center gap-2 text-sm text-muted pointer-coarse:min-h-11">
             <input type="checkbox" class="check" checked={link.replies} onchange={toggleReplies} />
             {t('links.allowReplies')}
           </label>
@@ -306,9 +317,9 @@
                 <WaveBand value={v.replyTotal ? v.replyDone / v.replyTotal : 0} flowing label={t('links.visitorReplying')} />
               </div>
             {/if}
-            <!-- Phone: the badge wraps rather than cutting the status short. -->
-            <div class="mt-0.5 flex items-center gap-3 text-sm max-sm:flex-wrap max-sm:gap-y-0.5">
-              <span class="truncate {tone(v)} max-sm:overflow-visible max-sm:whitespace-normal">{status(v)}</span>
+            <!-- The badge wraps rather than cutting the status short. -->
+            <div class="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">
+              <span class="min-w-0 {tone(v)}">{status(v)}</span>
               {#if v.relayed && (v.status === 'waiting' || v.status === 'sending' || finishedWith(v))}
                 <span class="flex shrink-0 items-center gap-1 text-muted" title={t('transfer.relayedTip')}>
                   <Route size={13} strokeWidth={1.75} /> {t('transfer.relayed')}
@@ -379,7 +390,7 @@
         class="btn-danger"
         onclick={() => {
           confirmStop = false
-          stopLink(link.id)
+          drop(stopLink)
         }}
       >
         <X size={16} /> {t('links.stop')}

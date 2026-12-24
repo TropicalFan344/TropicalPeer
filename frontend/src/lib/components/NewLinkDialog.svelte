@@ -60,8 +60,8 @@
   <Dialog title={t('links.new')} onclose={close}>
     {#if files.length}
       <div class="-mt-1 mb-5">
-        <div class="display truncate text-[17px] font-medium">{describe(names.map((name) => ({ name })))}</div>
-        <div class="truncate text-sm text-muted">
+        <div class="display truncate text-[17px] font-medium" title={names.length === 1 ? names[0] : undefined}>{describe(names.map((name) => ({ name })))}</div>
+        <div class="truncate text-sm text-muted" title={names.length > 1 ? names.join('\n') : undefined}>
           {[total >= 0 ? formatSize(total) : '', files.length > 1 ? names.join(', ') : ''].filter(Boolean).join(' · ')}
         </div>
       </div>

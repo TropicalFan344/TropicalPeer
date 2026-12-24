@@ -1,5 +1,15 @@
+<script lang="ts" module>
+  // What is typed but not saved outlives the page: leaving Settings (dragging
+  // files over the window does) must not throw it away.
+  type Form = Settings & { deviceName: string }
+  const draft = $state<{ saved: Form | null; form: Form }>({
+    saved: null,
+    form: { deviceName: '', serverHost: '', serverPort: 7777, listenPort: 7778, downloadDir: '', portMapping: true },
+  })
+</script>
+
 <script lang="ts">
-  import { onMount } from 'svelte'
+  import { onMount, tick } from 'svelte'
   import { fly } from 'svelte/transition'
   import { dur, easeOutExpo } from '../motion'
   import { LoaderCircle, Copy, Check, RotateCw } from '@lucide/svelte'
@@ -25,7 +35,6 @@
     { value: 'light', label: 'settings.light' },
     { value: 'dark', label: 'settings.dark' },
   ]
-  const phone = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 639.98px)').matches
 
   // Appearance: the primary fill slides to the chosen option. Options differ
   // in width (and by language), so the fill measures the one it moves to.
@@ -53,27 +62,40 @@
 
   const systemName = $derived(languages.find((l) => l.code === i18n.lang)?.name ?? '')
 
-  type Form = Settings & { deviceName: string }
-
-  let saved = $state<Form | null>(null)
-  let form = $state<Form>({
-    deviceName: '',
-    serverHost: '',
-    serverPort: 7777,
-    listenPort: 7778,
-    downloadDir: '',
-    portMapping: true,
-  })
+  const form = $derived(draft.form)
+  const saved = $derived(draft.saved)
   let saving = $state(false)
   let error = $state('')
 
-  async function load() {
+  // Problems Go reports, by the field to fix; anything else shows in the bar.
+  const fieldErrors: [string, keyof Form][] = [
+    ['settings.errNameEmpty', 'deviceName'],
+    ['settings.errNameLong', 'deviceName'],
+    ['settings.errHost', 'serverHost'],
+    ['settings.errServerPort', 'serverPort'],
+    ['settings.errListenPort', 'listenPort'],
+  ]
+  const errorField = $derived(error ? fieldErrors.find(([key]) => t(key) === error)?.[1] : undefined)
+  // For the field: marks it, and ties it to the message under it.
+  const problem = (field: keyof Form) => ({
+    'aria-invalid': errorField === field,
+    'aria-describedby': errorField === field ? `error-${field}` : undefined,
+  })
+  const edge = (field: keyof Form) => (errorField === field ? 'border-bad' : '')
+
+  // Takes the settings in use; keep leaves what was typed and not saved.
+  async function load(keep = false) {
     const s = await api.getSettings()
-    saved = { ...s, deviceName: app.device?.name ?? '' }
-    form = { ...saved }
+    const next: Form = { ...s, deviceName: app.device?.name ?? '' }
+    const typed: Partial<Form> = {}
+    if (keep && draft.saved) {
+      for (const k of Object.keys(next) as (keyof Form)[]) if (draft.form[k] !== draft.saved[k]) Object.assign(typed, { [k]: draft.form[k] })
+    }
+    draft.saved = next
+    draft.form = { ...next, ...typed }
   }
   onMount(async () => {
-    await load()
+    await load(true)
     // Arriving from a link to a specific row (e.g. Network → Listening port).
     if (app.settingsFocus) {
       document.getElementById(app.settingsFocus)?.scrollIntoView({ block: 'center' })
@@ -87,13 +109,15 @@
     const name = app.device?.name
     if (name && saved && !saved.deviceName) {
       if (form.deviceName === saved.deviceName) form.deviceName = name
-      saved = { ...saved, deviceName: name }
+      draft.saved = { ...saved, deviceName: name }
     }
   })
 
   const dirty = $derived(
     saved !== null && (Object.keys(form) as (keyof Form)[]).some((k) => form[k] !== saved![k]),
   )
+
+  const barShown = $derived(dirty || !!error || saving)
 
   async function save(e: SubmitEvent) {
     e.preventDefault()
@@ -106,19 +130,35 @@
       const { deviceName: _, ...settings } = $state.snapshot(form)
       await api.saveSettings(settings)
       await load()
-      form.deviceName = app.device?.name ?? form.deviceName
+      draft.form.deviceName = app.device?.name ?? draft.form.deviceName
       toast(t('settings.saved'))
       if (portChanged) toast(t('settings.restartPort'), 'info', 10000, { label: t('settings.restartNow'), run: askRestart })
     } catch (err) {
       error = errorText(err)
+      tick().then(() => document.querySelector<HTMLElement>('#settings-form [aria-invalid="true"]')?.focus())
     } finally {
       saving = false
     }
   }
 
   function revert() {
-    if (saved) form = { ...saved }
+    if (saved) draft.form = { ...saved }
     error = ''
+  }
+
+  // Port forwarding applies at once, like every checkbox here, and leaves
+  // what is typed elsewhere unsaved.
+  async function setPortMapping(box: HTMLInputElement) {
+    if (!saved) return
+    const on = box.checked
+    try {
+      const { deviceName: _, ...settings } = $state.snapshot(saved)
+      await api.saveSettings({ ...settings, portMapping: on })
+      draft.saved!.portMapping = draft.form.portMapping = on
+    } catch (e) {
+      box.checked = !on
+      toast(errorText(e), 'error')
+    }
   }
 
   async function pickFolder() {
@@ -237,13 +277,19 @@
 
 <svelte:document {onvisibilitychange} />
 
+{#snippet under(field: keyof Form)}
+  {#if errorField === field}
+    <p id="error-{field}" class="mt-2 text-sm text-bad" role="alert">{error}</p>
+  {/if}
+{/snippet}
+
 <div class="page">
   <header>
     <h1 class="page-title">{t('settings.title')}</h1>
     <p class="mt-1 text-muted">{t('settings.subtitle')}</p>
   </header>
 
-  <form class="flex flex-col" onsubmit={save}>
+  <form id="settings-form" class="flex flex-col {barShown ? 'over-bar' : ''}" onsubmit={save} oninput={() => (error = '')} novalidate>
     <section class="row">
       <SettingLabel
         title={t('settings.deviceName')}
@@ -251,7 +297,8 @@
         detail={t('settings.deviceNameDetail')}
       />
       <div>
-        <input class="field w-full" bind:value={form.deviceName} maxlength="64" spellcheck="false" aria-label={t('settings.deviceName')} />
+        <input class="field w-full {edge('deviceName')}" bind:value={draft.form.deviceName} maxlength="64" spellcheck="false" aria-label={t('settings.deviceName')} {...problem('deviceName')} />
+        {@render under('deviceName')}
         {#if app.device?.id}
           <div class="mt-2 flex items-center gap-2 sm:hidden">
             <span class="selectable font-mono text-sm text-muted">{app.device.id}</span>
@@ -372,7 +419,7 @@
         </div>
       {:else}
         <div class="flex gap-2">
-          <input class="field min-w-0 flex-1" bind:value={form.downloadDir} spellcheck="false" aria-label={t('settings.downloadFolder')} />
+          <input class="field min-w-0 flex-1" bind:value={draft.form.downloadDir} spellcheck="false" aria-label={t('settings.downloadFolder')} />
           <button type="button" class="btn-secondary" onclick={pickFolder}>{t('settings.browse')}</button>
         </div>
       {/if}
@@ -391,8 +438,9 @@
           <label class="flex min-w-0 flex-col gap-1.5">
             <span class="text-sm text-muted">{t('settings.host')}</span>
             <input
-              class="field min-w-0"
-              bind:value={form.serverHost}
+              class="field min-w-0 {edge('serverHost')}"
+              bind:value={draft.form.serverHost}
+              {...problem('serverHost')}
               placeholder={t('settings.hostPlaceholder')}
               spellcheck="false"
               autocomplete="off"
@@ -400,9 +448,11 @@
           </label>
           <label class="flex min-w-0 flex-col gap-1.5">
             <span class="text-sm text-muted">{t('settings.port')}</span>
-            <input class="field min-w-0" type="number" min="1" max="65535" bind:value={form.serverPort} />
+            <input class="field min-w-0 {edge('serverPort')}" type="number" min="1" max="65535" bind:value={draft.form.serverPort} {...problem('serverPort')} />
           </label>
         </div>
+        {@render under('serverHost')}
+        {@render under('serverPort')}
         {#if app.server.error && !dirty}
           <p class="mt-2 text-sm text-bad">{app.server.error}</p>
         {/if}
@@ -420,7 +470,8 @@
           <input
             type="checkbox"
             class="check mt-0.5 shrink-0"
-            bind:checked={form.portMapping}
+            checked={saved?.portMapping ?? true}
+            onchange={(e) => setPortMapping(e.currentTarget)}
           />
           <span class="text-sm">
             <span class="block font-medium">{t('settings.forwardingAsk')}</span>
@@ -456,11 +507,12 @@
       />
       <div class="flex flex-col items-start gap-2.5">
         <div class="flex items-center gap-3">
-          <input class="field w-28" type="number" min="0" max="65535" bind:value={form.listenPort} aria-label={t('settings.listenPort')} />
+          <input class="field w-28 {edge('listenPort')}" type="number" min="0" max="65535" bind:value={draft.form.listenPort} aria-label={t('settings.listenPort')} {...problem('listenPort')} />
           {#if app.device?.port}
             <span class="text-sm text-muted">{t('settings.nowUsing', { port: app.device.port })}</span>
           {/if}
         </div>
+        {@render under('listenPort')}
         {#if portPending && !app.restarting}
           <!-- Pending, not wrong: sea, the "still finding out" tone, with the fix beside it. -->
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
@@ -533,15 +585,15 @@
       <p class="tabular-nums text-muted select-all">TropicalPeer {app.device?.version ?? ''}</p>
     </section>
 
-    <!-- Phone: the bar rises only when there is something to save. -->
-    {#if !phone || dirty || error || saving}
+    <!-- The bar rises only when there is something to save. -->
+    {#if barShown}
     <div
       class="sticky bottom-0 -mx-10 mt-2 flex items-center justify-end gap-3 border-t border-line bg-ground px-10 py-4
         max-sm:-mx-4 max-sm:flex-wrap max-sm:px-4 max-sm:py-3"
-      transition:fly={{ y: 24, duration: phone ? dur(220) : 0, easing: easeOutExpo }}
+      transition:fly={{ y: 24, duration: dur(220), easing: easeOutExpo }}
     >
-      {#if error}
-        <p class="mr-auto text-sm text-bad max-sm:w-full">{error}</p>
+      {#if error && !errorField}
+        <p class="mr-auto text-sm text-bad max-sm:w-full" role="alert">{error}</p>
       {:else if dirty}
         <p class="mr-auto text-sm text-muted max-sm:w-full">{t('settings.unsaved')}</p>
       {/if}
@@ -581,6 +633,10 @@
     .seg-glide {
       transition: none;
     }
+  }
+  /* A control reached with Tab stops above the bar, not under it. */
+  .over-bar :global(:is(a, button, input, select)) {
+    scroll-margin-bottom: 6rem;
   }
   .row {
     display: grid;

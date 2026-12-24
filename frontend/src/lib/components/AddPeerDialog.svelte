@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount } from 'svelte'
+  import { onDestroy, onMount, tick } from 'svelte'
   import { fade } from 'svelte/transition'
   import { Copy, Check, LoaderCircle, RefreshCw, CircleCheckBig, Ticket, Keyboard, ChevronRight } from '@lucide/svelte'
   import Dialog from './Dialog.svelte'
@@ -8,6 +8,7 @@
   import { api, on, errorText, isAndroid, type Invite, type Peer } from '../api'
   import { pickAndSend } from '../state.svelte'
   import { t } from '../i18n.svelte'
+  import { dur } from '../motion'
 
   let { onclose }: { onclose: () => void } = $props()
 
@@ -57,13 +58,11 @@
   let joinError = $state('')
   let codeField: HTMLInputElement | undefined = $state()
 
-  const codeLooksValid = $derived(/^\s*\d+[\s-]+[a-z]+[\s-]+[a-z]+\s*$/i.test(codeInput))
-  // Said quietly once something is typed, so a disabled Pair has a reason.
-  const codeHint = $derived(codeInput.trim() !== '' && !codeLooksValid)
-
+  // What a code looks like is said under the field from the start. Go reads
+  // it (ParseCode), and names a misspelt word before the code is used up.
   async function join(e: SubmitEvent) {
     e.preventDefault()
-    if (!codeLooksValid || joining) return
+    if (joining || !codeInput.trim()) return
     joining = true
     joinError = ''
     try {
@@ -73,11 +72,19 @@
     } finally {
       joining = false
     }
+    if (!joinError) return
+    // Ready to be corrected, or typed over with a new one.
+    await tick()
+    codeField?.focus()
+    codeField?.select()
   }
 
-  // The dialog says it; a toast saying it again only piles up.
+  // The dialog says it; a toast saying it again only piles up. The form that
+  // had focus is gone: the news takes it, right before Send files.
+  let pairedTitle: HTMLElement | undefined = $state()
   function onPaired(p: Peer) {
     paired = p
+    tick().then(() => pairedTitle?.focus())
   }
 
   // The first send is what pairing was for: lead straight into it.
@@ -143,7 +150,7 @@
 <Dialog title={t('pair.title')} {onclose}>
   {#if paired}
     <!-- Success -->
-    <div class="flex flex-col items-center gap-4 py-4 text-center" in:fade={{ duration: 200 }}>
+    <div class="flex flex-col items-center gap-4 py-4 text-center" in:fade={{ duration: dur(200) }}>
       <div class="relative">
         <Bed name={paired.name} id={paired.id} size={72} />
         <div class="absolute -right-1 -bottom-1 grid size-7 place-items-center rounded-full bg-ok text-white ring-4 ring-surface">
@@ -151,7 +158,7 @@
         </div>
       </div>
       <div>
-        <div class="display text-lg font-medium">{t('pair.pairedWith', { name: paired.name })}</div>
+        <h3 bind:this={pairedTitle} tabindex="-1" class="display text-lg font-medium outline-none [overflow-wrap:anywhere]">{t('pair.pairedWith', { name: paired.name })}</h3>
         <div class="font-mono text-xs text-muted">{paired.id}</div>
       </div>
       <p class="max-w-xs text-sm text-muted">{t('pair.askNote', { name: paired.name })}</p>
@@ -219,7 +226,7 @@
         <div class="flex flex-col items-center gap-4 text-center">
           {#if inviteStatus === 'failed'}
             <div class="flex min-h-48 flex-col items-center justify-center gap-3">
-              <p class="max-w-xs text-sm text-bad">{inviteError}</p>
+              <p class="max-w-xs text-sm text-bad" role="alert">{inviteError}</p>
               <button class="btn-secondary" onclick={startInvite}><RefreshCw size={16} /> {t('pair.newCode')}</button>
             </div>
           {:else}
@@ -265,20 +272,21 @@
             <input
               bind:this={codeField}
               bind:value={codeInput}
-              class="field text-center font-mono text-xl tracking-wide"
-              placeholder="7-orchid-tiger"
+              class="field text-center font-mono text-xl tracking-wide {joinError ? 'border-bad' : ''}"
               spellcheck="false"
               autocomplete="off"
-              aria-describedby="pair-code-hint"
-              disabled={joining}
+              autocapitalize="none"
+              aria-describedby="pair-code-hint pair-code-error"
+              aria-invalid={!!joinError}
+              readonly={joining}
+              oninput={() => (joinError = '')}
             />
           </label>
-          {#if joinError}
-            <p class="text-sm text-bad" role="alert">{joinError}</p>
-          {:else if codeHint}
-            <p id="pair-code-hint" class="text-sm text-muted">{t('pair.codeShape')}</p>
-          {/if}
-          <button class="btn-primary" type="submit" disabled={!codeLooksValid || joining}>
+          <div class="-mt-2 flex flex-col gap-1 text-sm">
+            <p id="pair-code-hint" class="text-muted">{t('pair.codeShape')}</p>
+            <p id="pair-code-error" class="text-bad empty:hidden" role="alert">{joinError}</p>
+          </div>
+          <button class="btn-primary" type="submit" disabled={!codeInput.trim() || joining}>
             {#if joining}<LoaderCircle size={16} class="animate-spin" /> {t('pair.pairing')}{:else}{t('pair.pair')}{/if}
           </button>
           <p class="border-t border-line pt-4 text-sm text-muted">

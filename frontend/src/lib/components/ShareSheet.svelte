@@ -66,7 +66,7 @@
             >
               <Bed name={peer.name} id={peer.id} size={40} />
               <span class="min-w-0 flex-1">
-                <span class="display block truncate text-[17px] leading-tight font-medium">{peer.name}</span>
+                <span class="display line-clamp-2 [overflow-wrap:anywhere] text-[17px] leading-tight font-medium">{peer.name}</span>
                 {#if peer.presence === 'offline' && !peer.removedUs}
                   <span class="block truncate text-sm text-muted">{offlineText(peer)}</span>
                 {:else}

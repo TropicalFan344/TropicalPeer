@@ -43,6 +43,7 @@
   --ok: #16774b;
   --warn: #8a5e00;
   --bad: #bf3229;
+  --bad-ink: #ffffff; /* text on bad */
 
   /* Garden beds (peer marks): jungle, moss, ochre, heliconia, iresine, sea,
      silver-leaf. Dark enough for white initials in both themes. */
@@ -95,6 +96,7 @@
     --ok: #4cc38a;
     --warn: #e2b341;
     --bad: #f06a60;
+    --bad-ink: #2a0f09;
 
     --wave-ink: #e2ebe5;
     --wave-ground: #1f3029;
@@ -131,6 +133,7 @@
   --ok: #4cc38a;
   --warn: #e2b341;
   --bad: #f06a60;
+  --bad-ink: #2a0f09;
 
   --wave-ink: #e2ebe5;
   --wave-ground: #1f3029;
@@ -171,6 +174,7 @@
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-bad: var(--bad);
+  --color-bad-ink: var(--bad-ink);
   --shadow-card: var(--shadow);
   --shadow-float: var(--shadow-float);
   --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -234,7 +238,8 @@ h2,
 .display {
   font-family: var(--font-display);
   letter-spacing: -0.01em;
-  text-wrap: balance;
+  /* Not the text-wrap shorthand, which would undo truncate's nowrap. */
+  text-wrap-style: balance;
 }
 
 .selectable {
@@ -264,6 +269,10 @@ h2,
 /* Jungle-leaf barely shows on the jungle rail; the rail's own green does. */
 .rail :focus-visible {
   outline-color: var(--rail-ok);
+}
+/* Nor does it on the offer strip's heliconia; its own ink does. */
+.on-offer :focus-visible {
+  outline-color: var(--offer-ink);
 }
 /* A dialog (or the page, after the skip link) takes focus only so Tab
    starts inside it; no ring for that. */
@@ -300,7 +309,7 @@ h2,
       disabled:opacity-45 disabled:active:scale-100;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-md bg-bad px-4 py-2 font-medium text-white
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-bad px-4 py-2 font-medium text-bad-ink
       transition-[opacity,scale] hover:opacity-90 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45
       disabled:active:scale-100;
   }
@@ -373,6 +382,29 @@ h2,
   .wave-drift,
   .wave-flow {
     animation: none;
+  }
+  .wave-laid-length,
+  .wave-edge {
+    transition: none;
+  }
+  /* Buttons answer with their colour alone. */
+  .btn-primary:active,
+  .btn-secondary:active,
+  .btn-quiet:active,
+  .btn-danger:active {
+    scale: none;
+  }
+  /* Busy still shows, breathing instead of turning. */
+  .animate-spin {
+    animation: breathe 2s ease-in-out infinite;
+  }
+  .animate-ping {
+    animation: none;
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.4;
   }
 }
 
@@ -477,6 +509,12 @@ input[type="number"]::-webkit-outer-spin-button {
   scale: 1.03;
   box-shadow: var(--shadow-float);
   border-color: var(--primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot] > article {
+    transition: none;
+    scale: none !important;
+  }
 }
 body.sorting,
 body.sorting * {

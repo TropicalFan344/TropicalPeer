@@ -274,18 +274,57 @@ const removedLinks = new Set<string>()
 // away from "downloaded" and back.
 const announcedVisitors = new Set<string>()
 
+// Links whose card is gone but that can still be brought back with Undo:
+// the link as last heard of, its place in the list, and how to stop it now.
+const stopping = new Map<string, { link: Link; at: number; finish: () => void }>()
+const undoFor = 6000
+
 function forgetLink(id: string) {
   removedLinks.add(id)
+  stopping.delete(id)
   app.links = app.links.filter((l) => l.id !== id)
 }
 
-/** Stops a link and drops its card at once. */
+/** Stops a link at once and drops its card. */
 export function stopLink(id: string) {
   forgetLink(id)
   api.stopLink(id)
 }
 
+/**
+ * Drops a link's card and stops the link a few seconds later, unless Undo
+ * brings it back: a link that has stopped can't be started again under the
+ * same address. Closing the toast stops it right away.
+ */
+export function stopLinkWithUndo(id: string) {
+  const at = app.links.findIndex((l) => l.id === id)
+  if (at < 0) return
+  const link = app.links[at]!
+  removedLinks.add(id)
+  app.links = app.links.filter((l) => l.id !== id)
+  const finish = () => {
+    clearTimeout(timer)
+    if (stopping.has(id)) stopLink(id)
+  }
+  const timer = setTimeout(finish, undoFor)
+  stopping.set(id, { link, at, finish })
+  toast(t('links.stopping'), 'info', undoFor, {
+    label: t('common.undo'),
+    run: () => {
+      clearTimeout(timer)
+      const s = stopping.get(id)
+      if (!s) return
+      stopping.delete(id)
+      removedLinks.delete(id)
+      app.links.splice(Math.min(s.at, app.links.length), 0, s.link)
+    },
+    dismissed: finish,
+  })
+}
+
 function upsertLink(l: Link) {
+  const s = stopping.get(l.id)
+  if (s) s.link = l
   if (removedLinks.has(l.id)) return
   const i = app.links.findIndex((x) => x.id === l.id)
   const prev = i >= 0 ? app.links[i] : null
@@ -462,7 +501,8 @@ export interface Toast {
   id: number
   kind: 'success' | 'error' | 'info'
   text: string
-  action?: { label: string; run: () => void }
+  // dismissed: the person closed the toast instead of using the button
+  action?: { label: string; run: () => void; dismissed?: () => void }
 }
 
 export const toasts = $state<Toast[]>([])

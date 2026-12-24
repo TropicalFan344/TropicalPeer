@@ -16,7 +16,9 @@ function render(html: string) {
   dropInto = undefined
   view.innerHTML = html
   const heading = view.querySelector('h1')
-  announce.textContent = [heading?.textContent, view.querySelector('p')?.textContent].filter(Boolean).join('. ')
+  const said = [heading?.textContent, view.querySelector('p')?.textContent].filter(Boolean)
+  // A pause between the two, unless the heading ends in its own ("Connecting…").
+  announce.textContent = said.join(/[.…!?。！？]$/.test(said[0] ?? '') ? ' ' : '. ')
   heading?.setAttribute('tabindex', '-1')
   heading?.focus({ preventScroll: true })
 }
@@ -48,15 +50,39 @@ function isPhone() {
   return uad ? uad.mobile : /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
 }
 
-function fail(title: string, detail: string) {
-  render(`<h1>${esc(title)}</h1><p class="muted">${esc(detail)}</p>`)
+type Action = { label: string; run: () => void }
+
+// Buttons for the ways forward; wireActions makes them work once drawn.
+const actionButtons = (actions: Action[]) => actions.map((a, i) => `<button class="${i ? 'quiet' : ''}" data-a="${i}">${esc(a.label)}</button>`).join('')
+function wireActions(actions: Action[]) {
+  view.querySelectorAll<HTMLButtonElement>('button[data-a]').forEach((b) => b.addEventListener('click', () => actions[Number(b.dataset.a)].run()))
 }
+
+/** What went wrong, and a button for the way forward if there is one. */
+function fail(title: string, detail: string, action?: Action) {
+  const actions = action ? [action] : []
+  render(`<h1>${esc(title)}</h1><p class="muted">${esc(detail)}</p>${actionButtons(actions)}`)
+  wireActions(actions)
+}
+
+/** Opens the link anew without reloading, which would fail while offline. */
+const reopen = (): Action => ({
+  label: t('tryAgain'),
+  run: () => {
+    connectionGone = false
+    onGone = undefined
+    hello = undefined
+    openPage()
+  },
+})
 
 /** A failure the page knows by code: gone, used, busy, auth, cancel, lost, unreachable. */
 function failWith(code: string) {
   const known = ['gone', 'used', 'busy', 'auth', 'cancel', 'lost', 'unreachable', 'unreadable']
   const c = known.includes(code) ? code : 'unreachable'
-  fail(t(c + 'Title'), t(c + 'Body'))
+  // The rest take a new link from the sender.
+  const action = ['busy', 'lost', 'unreachable'].includes(c) ? reopen() : c === 'auth' ? { label: t('codeInstead'), run: enterCode } : undefined
+  fail(t(c + 'Title'), t(c + 'Body'), action)
 }
 
 // Where the page is, or where a short code takes it (enterCode).
@@ -429,13 +455,10 @@ function showReview(session: Session, h: Hello) {
   })
 }
 
-type Action = { label: string; run: () => void }
-
 // How a try ended: the first action is the way forward.
 function replyEnded(title: string, body: string, actions: Action[], ok = false) {
-  const buttons = actions.map((a, i) => `<button class="${i ? 'quiet' : ''}" data-a="${i}">${esc(a.label)}</button>`).join('')
-  render(`<h1${ok ? ' class="ok"' : ''}>${esc(title)}</h1><p>${esc(body)}</p>${buttons}${picker}`)
-  view.querySelectorAll<HTMLButtonElement>('button[data-a]').forEach((b) => b.addEventListener('click', () => actions[Number(b.dataset.a)].run()))
+  render(`<h1${ok ? ' class="ok"' : ''}>${esc(title)}</h1><p>${esc(body)}</p>${actionButtons(actions)}${picker}`)
+  wireActions(actions)
 }
 
 const clock = (secs: number) => `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`
@@ -572,7 +595,7 @@ function showSendResult(session: Session, h: Hello, code: string, saved: number,
       chosen = []
       return replyEnded(title, t(code === 'off' ? 'replyOff' : 'replyLimit', { from }), h.ask ? [] : [back])
     case 'lost':
-      if (wentAway) fail(t('replyStoppedTitle'), t('replyBackgroundBody'))
+      if (wentAway) fail(t('replyStoppedTitle'), t('replyBackgroundBody'), reopen())
       return // otherwise the page already says the connection was lost
   }
   const bodies: Record<string, string> = {
@@ -602,20 +625,33 @@ function showAsk(session: Session, h: Hello) {
   enterHome(session, h, () => showAsk(session, h), 'choose')
 }
 
+// A long list would push Download off the screen: past a few files, the rest
+// show on request.
+const firstFiles = 5
+const linkRows = (files: Hello['files']) => files.map((f) => `<li><span class="name">${esc(f.name)}</span><span class="size">${size(f.size)}</span></li>`).join('')
+
 function showHello(session: Session, h: Hello) {
   hello = h
   if (h.ask) return showAsk(session, h)
   const files = t('files', { count: h.files.length })
   const title = t('sending', { from: h.from || t('someone'), files })
+  const long = h.files.length > firstFiles + 1
   render(`
     <div class="sender">${bed(h.from || '?', 52)}<h1>${esc(title)}</h1></div>
     <p class="you">${youAppear(h)}</p>
-    <ul class="files">${h.files.map((f) => `<li><span class="name">${esc(f.name)}</span><span class="size">${size(f.size)}</span></li>`).join('')}</ul>
+    <ul class="files" id="files" tabindex="-1">${linkRows(long ? h.files.slice(0, firstFiles) : h.files)}</ul>
+    ${long ? `<div class="under-list"><button class="quiet" id="all">${esc(t('showAll', { count: h.files.length }))}</button></div>` : ''}
     <button id="dl">${esc(t('download', { size: size(h.total) }))}</button>
     ${replyControls(h)}
     <p class="direct">${shield}<span>${esc(t('direct'))}</span></p>
   `)
   document.getElementById('dl')!.addEventListener('click', () => download(session, h))
+  document.getElementById('all')?.addEventListener('click', (e) => {
+    const list = document.getElementById('files')!
+    list.innerHTML = linkRows(h.files)
+    ;(e.currentTarget as HTMLElement).parentElement!.remove()
+    list.focus({ preventScroll: true }) // the button that had it is gone
+  })
   enterHome(session, h, () => showHello(session, h))
 }
 
@@ -685,7 +721,7 @@ async function downloadAll(session: Awaited<ReturnType<typeof connect>>, h: Hell
     `)
     document.getElementById('stop')!.addEventListener('click', () => {
       session.cancel()
-      fail(t('cancelledTitle'), t('cancelledBody'))
+      fail(t('cancelledTitle'), t('cancelledBody'), reopen())
     })
   }
   const tick = () => {
@@ -701,6 +737,11 @@ async function downloadAll(session: Awaited<ReturnType<typeof connect>>, h: Hell
     stat.textContent = t('progress', { done: size(done), total: size(h.total) }) + (stalled ? ' · ' + t('stalled') : secs > 1 ? ' · ' + t('perSecond', { speed: size(done / secs) }) : '')
   }
 
+  const damaged = () => {
+    session.cancel() // a one-person link stays taken while this is open
+    fail(t('damagedTitle'), t('damagedBody'), reopen())
+  }
+
   for (let i = 0; i < h.files.length; i++) {
     const f = h.files[i]
     let sink: Sink
@@ -711,7 +752,8 @@ async function downloadAll(session: Awaited<ReturnType<typeof connect>>, h: Hell
         showHello(session, h) // the person closed the save dialog
         return
       }
-      fail(t('saveFailedTitle'), t('saveFailedBody', { error: String((e as Error).message ?? e) }))
+      console.error('saving failed:', e)
+      fail(t('saveFailedTitle'), t('saveFailedBody'), { label: t('tryAgain'), run: () => download(session, h) })
       return
     }
     progress(i)
@@ -756,7 +798,7 @@ async function downloadAll(session: Awaited<ReturnType<typeof connect>>, h: Hell
       away += performance.now() - lostAt
       if (!back.session) {
         await sink.abort().catch(() => {})
-        if (back.code === 'cancelled') fail(t('cancelledTitle'), t('cancelledBody'))
+        if (back.code === 'cancelled') fail(t('cancelledTitle'), t('cancelledBody'), reopen())
         else failWith(back.code!)
         return
       }
@@ -768,23 +810,35 @@ async function downloadAll(session: Awaited<ReturnType<typeof connect>>, h: Hell
     }
     if (result.savingFailed) {
       await sink.abort().catch(() => {})
-      fail(t('cancelledTitle'), t('browserCancelledBody'))
+      // Into a file the person chose, only the disk can stop it.
+      if (sink.toFile) {
+        console.error('saving failed:', result.error)
+        fail(t('saveFailedTitle'), t('saveFailedBody'), reopen())
+      } else fail(t('cancelledTitle'), t('browserCancelledBody'), reopen())
       return
     }
     if (result.error) {
       await sink.abort()
       if (result.error === 'cancel' || result.error === 'unreadable') failWith(result.error)
-      else if (result.error === 'changed') fail(t('damagedTitle'), t('damagedBody'))
-      else if (result.error !== 'cancelled') fail(t('stoppedTitle'), t(wentAway ? 'backgroundBody' : 'lostBody'))
+      else if (result.error === 'changed') damaged()
+      else if (result.error !== 'cancelled') fail(t('stoppedTitle'), t(wentAway ? 'backgroundBody' : 'lostBody'), reopen())
       return
     }
     const got = hex(hash.digest())
     if (got !== result.sha256) {
       await sink.abort()
-      fail(t('damagedTitle'), t('damagedBody'))
+      damaged()
       return
     }
-    await sink.close()
+    try {
+      await sink.close()
+    } catch (e) {
+      // A full disk can show only now, when the browser moves the file in place.
+      console.error('saving failed:', e)
+      session.cancel()
+      fail(t('saveFailedTitle'), t('saveFailedBody'), reopen())
+      return
+    }
   }
   // With replies on the connection stays up, for sending files back.
   if (h.reply) session.downloaded()

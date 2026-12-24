@@ -79,7 +79,7 @@
 </script>
 
 <!-- z-35: above a card being moved (z-30), below dialogs (z-40). -->
-<nav class="shore relative z-[35] shrink-0 bg-rail text-rail-ink sm:hidden" aria-label={t('nav.main')}>
+<nav class="rail shore relative z-[35] shrink-0 bg-rail text-rail-ink sm:hidden" aria-label={t('nav.main')}>
   <div
     bind:this={bar}
     role="presentation"

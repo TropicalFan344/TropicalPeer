@@ -42,7 +42,10 @@
           </button>
         {/if}
       </div>
-      <button class="rounded p-0.5 text-muted hover:text-ink max-sm:-m-2 max-sm:p-2" aria-label={tr('common.dismiss')} onclick={() => dismissToast(t.id)}>
+      <button class="rounded p-0.5 text-muted hover:text-ink max-sm:-m-2 max-sm:p-2" aria-label={tr('common.dismiss')} onclick={() => {
+          t.action?.dismissed?.()
+          dismissToast(t.id)
+        }}>
         <X size={16} />
       </button>
     </div>

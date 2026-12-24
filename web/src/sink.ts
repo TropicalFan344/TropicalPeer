@@ -3,6 +3,7 @@
 // downloads (most others), or, as a last resort, memory.
 
 export interface Sink {
+  toFile?: boolean // straight into the file the person picked
   write(chunk: Uint8Array): Promise<void>
   close(): Promise<void>
   abort(): Promise<void>
@@ -13,12 +14,18 @@ type Picker = (o: { suggestedName: string }) => Promise<{ createWritable(): Prom
 export async function openSink(name: string, size: number, allowPicker: boolean): Promise<Sink> {
   const picker = (window as unknown as { showSaveFilePicker?: Picker }).showSaveFilePicker
   if (allowPicker && picker) {
-    const handle = await picker({ suggestedName: name })
-    const w = await handle.createWritable()
-    return {
-      write: (c) => w.write(c as Uint8Array<ArrayBuffer>),
-      close: () => w.close(),
-      abort: () => w.abort(),
+    try {
+      const handle = await picker({ suggestedName: name })
+      const w = await handle.createWritable()
+      return {
+        toFile: true,
+        write: (c) => w.write(c as Uint8Array<ArrayBuffer>),
+        close: () => w.close(),
+        abort: () => w.abort(),
+      }
+    } catch (e) {
+      if ((e as DOMException).name === 'AbortError') throw e // the person closed the dialog
+      // Not allowed here, or not in that folder: download it the usual way.
     }
   }
   const sw = await serviceWorkerSink(name, size).catch(() => undefined)

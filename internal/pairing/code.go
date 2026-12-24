@@ -7,8 +7,11 @@ package pairing
 import (
 	"crypto/rand"
 	"errors"
+	"fmt"
 	"math/big"
+	"slices"
 	"strings"
+	"unicode"
 )
 
 // wordCount is the number of secret words in a code. With the list below that
@@ -29,11 +32,28 @@ func FormatCode(nameplate string) (string, error) {
 	return strings.Join(parts, "-"), nil
 }
 
+// UnknownWordError is a word no code has: a typo. Finding it before the
+// nameplate is used saves the code, which works only once.
+type UnknownWordError struct{ Word string }
+
+func (e *UnknownWordError) Error() string {
+	return fmt.Sprintf("%q isn't a word used in codes", e.Word)
+}
+
 // ParseCode normalises user input ("7 Orchid tiger", " 7-orchid-tiger ") and
 // returns the nameplate and the normalised full code used as the PAKE password.
+// The link page reads codes the same way (parseCode in web/src/code.ts).
 func ParseCode(input string) (nameplate, code string, err error) {
-	fields := strings.FieldsFunc(strings.ToLower(input), func(r rune) bool {
-		return r == '-' || r == ' ' || r == '_' || r == '.'
+	// Chinese and Japanese keyboards type full-width letters, digits and dashes.
+	narrow := strings.Map(func(r rune) rune {
+		if r >= '！' && r <= '～' {
+			return r - '！' + '!'
+		}
+		return r
+	}, input)
+	// Keyboards also turn - into other dashes; ー sits on its key in Japanese.
+	fields := strings.FieldsFunc(strings.ToLower(narrow), func(r rune) bool {
+		return unicode.IsSpace(r) || unicode.Is(unicode.Pd, r) || strings.ContainsRune("_.\u2212\u30fc", r)
 	})
 	if len(fields) != 1+wordCount {
 		return "", "", errors.New("a pairing code looks like 7-orchid-tiger")
@@ -43,11 +63,20 @@ func ParseCode(input string) (nameplate, code string, err error) {
 			return "", "", errors.New("a pairing code starts with a number, like 7-orchid-tiger")
 		}
 	}
+	for _, w := range fields[1:] {
+		if strings.ContainsFunc(w, func(r rune) bool { return !unicode.IsLetter(r) }) {
+			return "", "", errors.New("a pairing code looks like 7-orchid-tiger")
+		}
+		if !slices.Contains(words, w) {
+			return "", "", &UnknownWordError{Word: w}
+		}
+	}
 	return fields[0], strings.Join(fields, "-"), nil
 }
 
-// The link page has a copy (web/src/words.ts) and refuses other words. A server
-// may be older than the app, so its page must know a new word before codes use it.
+// ParseCode refuses other words, and so does the link page, which has a copy
+// (web/src/words.ts). Apps and servers update at their own pace, so a new word
+// must be known to both for a while before FormatCode may draw it.
 var words = strings.Fields(`
 	acorn agave almond amber anchor apple apricot arch aspen atlas aurora autumn
 	badger bamboo banana banyan basil bay beach beacon bear berry birch bison

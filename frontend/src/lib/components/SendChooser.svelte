@@ -52,7 +52,7 @@
     {#each choices as c (c.kind)}
       <button
         class="flex flex-col items-center gap-3 rounded-lg bg-surface-2 px-2 pt-5 pb-4 text-sm
-          transition-[background-color,scale] duration-160 ease-out-expo active:scale-[0.97] active:bg-line disabled:opacity-50"
+          transition-[background-color,scale] duration-160 ease-out-expo motion-reduce:active:scale-100 active:scale-[0.97] active:bg-line disabled:opacity-50"
         disabled={!empty && tooLongNote}
         onclick={() => choose(c.kind)}
       >

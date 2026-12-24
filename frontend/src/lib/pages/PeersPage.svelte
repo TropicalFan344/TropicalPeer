@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Plus } from '@lucide/svelte'
+  import { CloudOff, Plus } from '@lucide/svelte'
   import { flip } from 'svelte/animate'
   import { fade, scale } from 'svelte/transition'
   import PeerCard from '../components/PeerCard.svelte'
@@ -60,6 +60,21 @@
           {/if}
         </p>
       {/if}
+      <!-- Quiet: it usually comes back by itself, but sending can't work meanwhile. -->
+      <div aria-live="polite">
+        {#if !app.server.online && app.server.error}
+          <p class="mt-2 flex flex-wrap items-center gap-x-2 text-sm text-warn">
+            <CloudOff size={15} strokeWidth={1.75} class="shrink-0" aria-hidden="true" />
+            <span>{t('peers.notConnected')}</span>
+            <button
+              class="font-medium text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary pointer-coarse:py-3"
+              onclick={() => (app.page = 'network')}
+            >
+              {t('peers.seeWhy')}
+            </button>
+          </p>
+        {/if}
+      </div>
     </div>
     {#if app.peers.length}
       <button class="btn-primary whitespace-nowrap" onclick={() => (adding = true)}>

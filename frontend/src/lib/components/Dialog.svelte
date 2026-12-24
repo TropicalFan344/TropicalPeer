@@ -1,7 +1,11 @@
 <script lang="ts" module>
   // Open dialogs, newest last. Only the top one answers Escape and keeps
   // keyboard focus, so a confirm opened from a dialog closes on its own.
-  const open: symbol[] = []
+  interface Open {
+    panel?: HTMLElement
+    opener: HTMLElement | null
+  }
+  const open: Open[] = []
 </script>
 
 <script lang="ts">
@@ -19,14 +23,18 @@
     width = 'max-w-md',
   }: { title: string; onclose: () => void; children: Snippet; width?: string } = $props()
 
-  const me = Symbol()
   let panel: HTMLElement | undefined = $state()
   let scrim: HTMLElement | undefined = $state()
   let content: HTMLElement | undefined = $state()
   // Where focus goes back to when the dialog closes: the button that opened it.
   const opener = document.activeElement as HTMLElement | null
+  // Opened from another dialog, which may be closing (a phone's action sheet):
+  // then it's the button that opened that one.
+  const before = open.findLast((d) => d.panel?.contains(opener))?.opener
+  const me: Open = { opener: before ?? opener }
 
   onMount(() => {
+    me.panel = panel
     open.push(me)
     // A field inside may have taken focus already; otherwise the panel takes
     // it, so a screen reader announces the dialog and Tab starts inside it.
@@ -35,7 +43,10 @@
     })
     return () => {
       open.splice(open.indexOf(me), 1)
-      if (opener?.isConnected) opener.focus()
+      const back = opener?.isConnected ? opener : before
+      // Not out of a dialog that opened meanwhile.
+      const top = open.at(-1)?.panel
+      if (back?.isConnected && (!top || top.contains(back))) back.focus()
     }
   })
 
@@ -192,7 +203,7 @@
     tabindex="-1"
     bind:this={scrim}
     onclick={onclose}
-    transition:fade={{ duration: 150 }}
+    transition:fade={{ duration: dur(150) }}
   ></button>
   <div
     class="relative flex max-h-[calc(100vh-3rem)] w-full {width} flex-col rounded-lg border border-line bg-surface shadow-float outline-none
