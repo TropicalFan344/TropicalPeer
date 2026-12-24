@@ -169,8 +169,27 @@ data is binary.
    one by one.
 
 Cancel from the sender: `{"type":"cancel"}`, then close. Cancel from the
-browser: close the channel. No resume in v1; a dropped download starts again
-from the link.
+browser: `{"type":"cancel"}`, then close.
+
+### Picking up a dropped download
+
+While the page stays open, a lost connection doesn't lose the download
+(`internal/linkshare/resume.go`):
+
+- The sender's hello carries a random `ticket`. After a loss the page keeps
+  the unfinished file open and opens the link again, for up to 10 minutes by
+  itself and then when the person presses Continue.
+- Its first message adds `resume`, an HMAC of the new session keyed with the
+  ticket. The server sees the proof, never the ticket. The new connection
+  goes through all the usual checks and stays the same visitor.
+- It asks for the rest with `{"type":"get","index":0,"offset":…,"prefix":"…"}`.
+  The sender hashes that part of the file again and refuses if it changed.
+- A "first person only" link is held for them for 10 minutes. The owner sees
+  "Lost the connection; it continues when they're back" and can turn them
+  away, which is final, as is cancelling on the page.
+
+Closing or reloading the page starts the download over: a browser can't
+reopen a half-saved file.
 
 ### Saving in the browser
 

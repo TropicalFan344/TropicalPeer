@@ -71,6 +71,9 @@ const (
 	Cancelled  Status = "cancelled"
 	Failed     Status = "failed"
 	Refused    Status = "refused" // came after the first person on a FirstOnly link
+	// Interrupted: the connection dropped mid-download, and the page is
+	// expected back for the rest (see resume.go).
+	Interrupted Status = "interrupted"
 	// With replies on, the page stays connected after a download.
 	Downloaded Status = "downloaded" // has the files; the page is still open
 	Asking     Status = "asking"     // offered files; waiting for the owner's answer
@@ -161,6 +164,7 @@ type Share struct {
 	holder   string               // session of the person a FirstOnly link is for ("" = free)
 	used     bool                 // that person finished downloading: the link is spent
 	names    map[string]bool
+	seats    map[string]*seat // people whose download can continue, by Visitor.Session
 }
 
 // Start opens a link for files on the rendezvous server c talks to.
@@ -204,6 +208,7 @@ func Start(ctx context.Context, c *rendezvous.Client, files []transfer.Source, o
 		visitors: map[string]*visitor{},
 		knocking: map[string]time.Time{},
 		names:    map[string]bool{},
+		seats:    map[string]*seat{},
 	}
 	for _, f := range files {
 		s.total += f.Size
@@ -241,18 +246,33 @@ func (s *Share) SetLimit(l Limit) {
 	s.mu.Unlock()
 }
 
-// CancelVisitor stops sending to one visitor.
+// CancelVisitor stops sending to one visitor (by Visitor.Session), who
+// can't pick the download up again either.
 func (s *Share) CancelVisitor(session string) {
 	s.mu.Lock()
-	v := s.visitors[session]
-	s.mu.Unlock()
-	if v != nil {
-		v.finish(Cancelled, "")
-		if !v.started() {
-			// Still waiting to connect: tell the page, and let it go.
-			s.currentHost().Drop(session, "cancel")
-			s.forget(session)
+	var v *visitor
+	if seat := s.seats[session]; seat != nil {
+		v = seat.v
+		delete(s.seats, session)
+	}
+	for _, o := range s.visitors {
+		if o.info.Session == session && !o.replaced.Load() {
+			v = o
 		}
+	}
+	s.mu.Unlock()
+	if v == nil {
+		return
+	}
+	v.turnedAway.Store(true)
+	if v.giveUp(Cancelled) {
+		return // the connection was gone already
+	}
+	v.finish(Cancelled, "")
+	if !v.started() {
+		// Still waiting to connect: tell the page, and let it go.
+		s.currentHost().Drop(v.session, "cancel")
+		s.forget(v.session)
 	}
 }
 
@@ -386,6 +406,10 @@ func (s *Share) dropSilentKnocks(host *rendezvous.LinkHost) {
 // has the link's secret, before anything else happens.
 type helloMsg struct {
 	Hello string `json:"hello"`
+	// Resumes: the page can pick up a dropped download.
+	Resumes bool `json:"resumes,omitempty"`
+	// Resume proves this is the page that lost its connection before.
+	Resume string `json:"resume,omitempty"`
 }
 
 // hello checks a page's proof of the secret; a page that has it becomes a
@@ -402,9 +426,21 @@ func (s *Share) hello(host *rendezvous.LinkHost, session string, data json.RawMe
 		return
 	}
 	ctx, cancel := context.WithCancel(s.ctx)
-	v := &visitor{s: s, ctx: ctx, cancel: cancel, info: Visitor{Session: session, Name: s.newName(), Status: Connecting, Total: s.total}}
+	v := &visitor{s: s, session: session, ctx: ctx, cancel: cancel, resumes: m.Resumes}
+	if m.Resume != "" {
+		if !s.takeSeat(v, m.Resume) {
+			cancel()
+			host.Drop(session, "cancel") // cancelled here meanwhile
+			return
+		}
+	} else {
+		v.info = Visitor{Session: session, Name: s.newName(), Status: Connecting, Total: s.total}
+	}
 	s.mu.Lock()
-	spent := s.opts.Limit == FirstOnly && s.used
+	spent := s.opts.Limit == FirstOnly && s.used && s.holder != v.info.Session
+	if s.holder == v.info.Session {
+		s.used = false // back for what didn't arrive
+	}
 	s.visitors[session] = v
 	s.mu.Unlock()
 	v.update()
@@ -474,7 +510,16 @@ func (v *visitor) connect(servers []rendezvous.ICEServer) {
 }
 
 type visitor struct {
-	s      *Share
+	s *Share
+	// session is this connection's on the server. info.Session stays the
+	// same when the person reconnects to resume.
+	session string
+
+	resumes    bool        // the page can resume (set before anything else runs)
+	resumed    bool        // this connection continues an earlier one (likewise)
+	replaced   atomic.Bool // the page came back on a newer connection, which speaks for it now
+	turnedAway atomic.Bool // the owner cancelled: the page is told
+
 	pc     *webrtc.PeerConnection
 	ctx    context.Context
 	cancel context.CancelFunc
@@ -517,6 +562,9 @@ func (v *visitor) status() Status {
 }
 
 func (v *visitor) update() {
+	if v.replaced.Load() {
+		return
+	}
 	v.mu.Lock()
 	info := v.info
 	v.mu.Unlock()
@@ -539,7 +587,7 @@ func (v *visitor) setStatus(st Status) {
 // ended reports whether the visitor has its final status. Callers hold v.mu.
 func (v *visitor) ended() bool {
 	switch v.info.Status {
-	case Done, Cancelled, Failed, Refused:
+	case Done, Cancelled, Failed, Refused, Interrupted:
 		return true
 	}
 	return false
@@ -555,10 +603,19 @@ func (v *visitor) finish(st Status, msg string) {
 	if v.info.Downloaded || (v.s.opts.Collect && v.info.SentFiles > 0) {
 		st, msg = Done, "" // it did what the link is for, however the page ended
 	}
+	if v.replaced.Load() {
+		v.info.Status = st
+		v.mu.Unlock()
+		v.cancel()
+		return // the newer connection holds the link and the row
+	}
+	if st == Failed && v.expectBack() {
+		st = Interrupted
+	}
 	v.info.Status, v.info.Error = st, msg
 	v.mu.Unlock()
 	v.s.mu.Lock()
-	if v.s.holder == v.info.Session {
+	if v.s.holder == v.info.Session && st != Interrupted {
 		if st == Done {
 			v.s.used = true
 		} else {
@@ -566,6 +623,9 @@ func (v *visitor) finish(st Status, msg string) {
 		}
 	}
 	v.s.mu.Unlock()
+	if st == Interrupted {
+		time.AfterFunc(holdFor, func() { v.giveUp(Failed) })
+	}
 	v.cancel()
 	v.update()
 	v.s.opts.Log("link: %s %s %s", v.info.Name, st, msg)
@@ -588,6 +648,7 @@ func (v *visitor) markDownloaded() {
 		v.s.used = true
 	}
 	v.s.mu.Unlock()
+	v.s.dropSeat(v.info.Session)
 	v.update()
 }
 
@@ -663,7 +724,7 @@ func (v *visitor) signal(data json.RawMessage) {
 			v.finish(Failed, err.Error())
 			return
 		}
-		v.s.currentHost().Signal(v.info.Session, signalMsg{SDP: v.pc.LocalDescription()})
+		v.s.currentHost().Signal(v.session, signalMsg{SDP: v.pc.LocalDescription()})
 		v.mu.Lock()
 		v.haveSDP = true
 		if v.mapping != nil {
@@ -709,10 +770,10 @@ func (v *visitor) stopHolding() {
 
 func (v *visitor) run() {
 	defer v.pc.Close()
-	defer func() { v.s.currentHost().Drop(v.info.Session, "") }() // the host may change meanwhile
+	defer func() { v.s.currentHost().Drop(v.session, "") }() // the host may change meanwhile
 	defer func() {
 		v.s.mu.Lock()
-		delete(v.s.visitors, v.info.Session)
+		delete(v.s.visitors, v.session)
 		v.s.mu.Unlock()
 	}()
 	var sentMapped sync.Once
@@ -721,11 +782,11 @@ func (v *visitor) run() {
 			return
 		}
 		init := c.ToJSON()
-		v.s.currentHost().Signal(v.info.Session, signalMsg{Candidate: &init})
+		v.s.currentHost().Signal(v.session, signalMsg{Candidate: &init})
 		sentMapped.Do(func() {
 			if v.mapping != nil {
 				mc := mappedCandidate(v.mapping, init)
-				v.s.currentHost().Signal(v.info.Session, signalMsg{Candidate: &mc})
+				v.s.currentHost().Signal(v.session, signalMsg{Candidate: &mc})
 			}
 		})
 	})
@@ -774,7 +835,19 @@ func (v *visitor) run() {
 		return
 	}
 	v.opened.Store(true)
-	go func() { <-v.ctx.Done(); ch.dc.Close() }()
+	closed := make(chan struct{})
+	go func() {
+		defer close(closed)
+		<-v.ctx.Done()
+		if v.turnedAway.Load() || v.s.ctx.Err() != nil {
+			// Say so, or the page takes it for a lost connection and
+			// keeps trying to come back.
+			ch.sendJSON(pageMsg{Type: "cancel"})
+			ch.flush()
+		}
+		ch.dc.Close()
+	}()
+	defer func() { v.cancel(); <-closed }()
 
 	err := v.serve(ch)
 	if errors.Is(err, errCancelled) {
@@ -804,6 +877,9 @@ type pageMsg struct {
 	Files  []fileInfo `json:"files,omitempty"`
 	Total  int64      `json:"total,omitempty"`
 	Index  int        `json:"index"`
+	Offset int64      `json:"offset,omitempty"` // get: the page has this much of the file already
+	Prefix string     `json:"prefix,omitempty"` // get: the SHA-256 of that part
+	Ticket string     `json:"ticket,omitempty"` // hello: for coming back after a lost connection (see resume.go)
 	SHA256 string     `json:"sha256,omitempty"`
 	Error  string     `json:"error,omitempty"`
 	Reply  bool       `json:"reply,omitempty"` // hello, replies: the page may offer files back
@@ -839,14 +915,14 @@ func (v *visitor) serve(ch *channel) error {
 	if err != nil {
 		return err
 	}
-	want := v.s.mac("browser", v.info.Session, localFP, remoteFP)
+	want := v.s.mac("browser", v.session, localFP, remoteFP)
 	got, _ := base64.RawURLEncoding.DecodeString(m.MAC)
 	if m.Type != "auth" || !hmac.Equal(got, want) {
 		ch.sendJSON(pageMsg{Type: "error", Error: "auth"})
 		ch.flush()
 		return errors.New("the browser doesn't have this link's key")
 	}
-	sig := ed25519.Sign(v.s.key, v.s.authPayload("sender", v.info.Session, localFP, remoteFP))
+	sig := ed25519.Sign(v.s.key, v.s.authPayload("sender", v.session, localFP, remoteFP))
 	pub := v.s.key.Public().(ed25519.PublicKey)
 	if err := ch.sendJSON(pageMsg{Type: "auth", Pub: base64.RawURLEncoding.EncodeToString(pub), Sig: base64.RawURLEncoding.EncodeToString(sig)}); err != nil {
 		return err
@@ -855,7 +931,7 @@ func (v *visitor) serve(ch *channel) error {
 	// First person only: the first to get here holds the link. If they
 	// leave or fail before finishing, it's free for the next one.
 	v.s.mu.Lock()
-	taken := v.s.opts.Limit == FirstOnly && (v.s.used || v.s.holder != "")
+	taken := v.s.opts.Limit == FirstOnly && v.s.holder != v.info.Session && (v.s.used || v.s.holder != "")
 	if !taken && v.s.holder == "" {
 		v.s.holder = v.info.Session
 	}
@@ -872,7 +948,7 @@ func (v *visitor) serve(ch *channel) error {
 	v.ch.Store(ch)
 	hello := pageMsg{
 		Type: "hello", Name: v.info.Name, From: v.s.opts.SenderName, Total: v.s.total, Reply: v.s.replies.Load(),
-		Ask: v.s.opts.Collect, Purpose: v.s.opts.Purpose,
+		Ask: v.s.opts.Collect, Purpose: v.s.opts.Purpose, Ticket: v.ticket(),
 	}
 	for _, f := range v.s.files {
 		hello.Files = append(hello.Files, fileInfo{Name: f.Name, Size: f.Size})
@@ -907,11 +983,18 @@ func (v *visitor) serve(ch *channel) error {
 			if m.Index < 0 || m.Index >= len(v.s.files) {
 				return fmt.Errorf("asked for file %d of %d", m.Index, len(v.s.files))
 			}
-			v.setStatus(Sending)
-			if err := v.sendFile(ch, m.Index); err != nil {
+			if m.Offset < 0 || m.Offset > v.s.files[m.Index].Size {
+				return fmt.Errorf("asked for file %d from byte %d", m.Index, m.Offset)
+			}
+			v.startFile(m.Index, m.Offset)
+			if err := v.sendFile(ch, m); err != nil {
 				var ue *UnreadableError
-				if errors.As(err, &ue) {
+				switch {
+				case errors.As(err, &ue):
 					ch.sendJSON(pageMsg{Type: "error", Error: "unreadable"})
+					ch.flush()
+				case errors.Is(err, errChanged):
+					ch.sendJSON(pageMsg{Type: "error", Error: "changed"})
 					ch.flush()
 				}
 				return err
@@ -927,18 +1010,21 @@ func (v *visitor) serve(ch *channel) error {
 		case "downloaded":
 			v.markDownloaded()
 		case "done":
+			v.s.dropSeat(v.info.Session)
 			v.finish(Done, "")
 			time.Sleep(500 * time.Millisecond)
 			return nil
 		case "cancel":
+			v.s.dropSeat(v.info.Session)
 			v.finish(Cancelled, "the receiver cancelled")
 			return nil
 		}
 	}
 }
 
-func (v *visitor) sendFile(ch *channel, index int) error {
-	src := v.s.files[index]
+// sendFile answers a "get": the file, or what's left of it after m.Offset.
+func (v *visitor) sendFile(ch *channel, m pageMsg) error {
+	src := v.s.files[m.Index]
 	f, err := src.Open()
 	if err != nil {
 		return &UnreadableError{Name: src.Name, Err: err}
@@ -946,7 +1032,12 @@ func (v *visitor) sendFile(ch *channel, index int) error {
 	defer f.Close()
 	h := sha256.New()
 	buf := make([]byte, chunkSize)
-	var n int64
+	n := m.Offset
+	if n > 0 {
+		if err := v.skipPrefix(ch, f, h, src, m); err != nil {
+			return err
+		}
+	}
 	for n < src.Size {
 		k, err := io.ReadFull(f, buf[:min(int64(chunkSize), src.Size-n)])
 		if err != nil {
@@ -960,7 +1051,7 @@ func (v *visitor) sendFile(ch *channel, index int) error {
 		v.progress(int64(k))
 	}
 	v.update()
-	return ch.sendJSON(pageMsg{Type: "end", Index: index, SHA256: hex.EncodeToString(h.Sum(nil))})
+	return ch.sendJSON(pageMsg{Type: "end", Index: m.Index, SHA256: hex.EncodeToString(h.Sum(nil))})
 }
 
 func (v *visitor) progress(n int64) {

@@ -253,6 +253,7 @@ export const visitorActive = (v: { status: string }) =>
   v.status === 'waiting' ||
   v.status === 'sending' ||
   v.status === 'downloaded' ||
+  v.status === 'interrupted' ||
   v.status === 'asking' ||
   v.status === 'replying'
 

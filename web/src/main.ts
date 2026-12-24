@@ -76,21 +76,150 @@ async function start() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {})
   }
+  // Reloaded after losing the connection: come back as the same person, or
+  // a one-person link would still be held for the page that's gone.
+  const { session, h, code } = await open(savedTicket())
+  if (session && h) showHello(session, h)
+  else failWith(code ?? 'unreachable')
+}
+
+type Opened = { session?: Session; h?: Hello; code?: string }
+
+/** Opens the link, up to the file list or the reason it failed. */
+function open(ticket?: string, attempt?: { abandon?: () => void }): Promise<Opened> {
+  return new Promise((resolve) => {
+    let session: Session | undefined
+    let up = false
+    connect(
+      link,
+      secret,
+      {
+        onHello: (h) => {
+          up = true
+          connectionGone = false
+          resolve({ session, h })
+        },
+        onError: (code) => {
+          if (!up) return resolve({ code })
+          connectionGone = true
+          if (fetching) return // the download deals with it
+          if (onGone) onGone()
+          else failWith(code)
+        },
+        onReplies: (on) => {
+          if (hello) hello.reply = on
+          if (atHome && !connectionGone) homeScreen()
+        },
+      },
+      ticket,
+    ).then(
+      (s) => {
+        session = s
+        if (attempt) attempt.abandon = s.abandon
+      },
+      () => resolve({ code: 'unreachable' }),
+    )
+  })
+}
+
+// ---- Coming back after a lost connection ----
+
+// How long the page tries by itself; the sender keeps the person's place on
+// a one-person link for as long (holdFor in internal/linkshare/resume.go).
+const resumeFor = 10 * 60_000
+const resumeWaits = [1, 2, 4, 8, 15, 30].map((s) => s * 1000)
+const attemptLimit = 45_000
+
+// The ticket is only stored while the connection is lost, for a reload.
+const ticketKey = 'resume:' + link
+function savedTicket() {
   try {
-    const session = await connect(link, secret, {
-      onHello: (h) => showHello(session, h),
-      onError: (code) => {
-        connectionGone = true
-        if (onGone) onGone()
-        else failWith(code)
-      },
-      onReplies: (on) => {
-        if (hello) hello.reply = on
-        if (atHome && !connectionGone) homeScreen()
-      },
-    })
+    const ticket = sessionStorage.getItem(ticketKey) ?? undefined
+    sessionStorage.removeItem(ticketKey)
+    return ticket
   } catch {
-    failWith('unreachable')
+    return undefined // storage is off
+  }
+}
+function saveTicket(ticket: string) {
+  try {
+    sessionStorage.setItem(ticketKey, ticket)
+  } catch {}
+}
+
+/**
+ * Gets a lost download's connection back, showing that it's trying. code is
+ * 'cancelled' if the person gave up, or why the link can't be used any more.
+ */
+async function comeBack(h: Hello, done: number): Promise<Opened> {
+  const ticket = h.ticket!
+  saveTicket(ticket)
+  let wake = () => {}
+  let cancelled = false
+  let wait = 0 // the next of resumeWaits
+  // Now is a good moment: whatever is going on starts over right away.
+  const poke = () => {
+    if (document.hidden) return
+    wait = 0
+    wake()
+  }
+  window.addEventListener('online', poke)
+  document.addEventListener('visibilitychange', poke)
+  const p = h.total ? (done / h.total) * 100 : 100
+  const screen = (trying: boolean) => {
+    render(`
+      <h1>${esc(t(trying ? 'resumingTitle' : 'stoppedTitle'))}</h1>
+      <p>${esc(t(trying ? 'resumingBody' : 'resumeLaterBody', { from: senderName(h) }))}</p>
+      <div class="wave-track" role="progressbar" aria-label="${esc(t('downloading'))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}">
+        <div class="wave-laid-length" style="clip-path: inset(0 ${100 - p}% 0 0)"><div class="wave-fill"></div></div>
+      </div>
+      <p class="muted small">${esc(t('progress', { done: size(done), total: size(h.total) }))}</p>
+      <button id="now">${esc(t(trying ? 'resumeNow' : 'resumeAgain'))}</button>
+      <button class="quiet" id="stop">${esc(t('cancel'))}</button>
+    `)
+    document.getElementById('now')!.addEventListener('click', poke)
+    document.getElementById('stop')!.addEventListener('click', () => {
+      cancelled = true
+      wake()
+    })
+  }
+  // Waits for ms (undefined: no limit), a button, or the network's return.
+  const pause = (ms?: number) =>
+    new Promise<void>((resolve) => {
+      const timer = ms === undefined ? undefined : setTimeout(resolve, ms)
+      wake = () => {
+        clearTimeout(timer)
+        resolve()
+      }
+    })
+  try {
+    for (;;) {
+      screen(true)
+      const until = Date.now() + resumeFor
+      wait = 0
+      while (Date.now() < until) {
+        await pause(resumeWaits[Math.min(wait++, resumeWaits.length - 1)])
+        if (cancelled) return { code: 'cancelled' }
+        const attempt: { abandon?: () => void } = {}
+        const got = await Promise.race([open(ticket, attempt), pause(attemptLimit).then((): Opened => ({}))])
+        if (!got.session) attempt.abandon?.()
+        if (cancelled) {
+          got.session?.abandon()
+          return { code: 'cancelled' }
+        }
+        // Some answers won't change by trying again; anything else might.
+        if (got.session || ['used', 'auth', 'cancel'].includes(got.code ?? '')) {
+          savedTicket()
+          return got
+        }
+      }
+      screen(false)
+      await pause()
+      if (cancelled) return { code: 'cancelled' }
+    }
+  } finally {
+    window.removeEventListener('online', poke)
+    document.removeEventListener('visibilitychange', poke)
   }
 }
 
@@ -448,22 +577,29 @@ document.addEventListener('visibilitychange', () => {
   else if (wakeLock === undefined && downloading) keepAwake(true) // the lock is dropped while hidden
 })
 let downloading = false
+let fetching = false // downloading the link's files, which can resume
 
 async function download(session: Awaited<ReturnType<typeof connect>>, h: Hello) {
   let done = 0
   const started = performance.now()
   downloading = true
+  fetching = true
   wentAway = false
   keepAwake(true)
   try {
     await downloadAll(session, h, started, (n) => (done += n), () => done)
   } finally {
     downloading = false
+    fetching = false
     keepAwake(false)
   }
 }
 
+const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
+
 async function downloadAll(session: Awaited<ReturnType<typeof connect>>, h: Hello, started: number, add: (n: number) => void, doneSoFar: () => number) {
+  let away = 0 // time spent without a connection, which isn't download time
+  const seconds = () => (performance.now() - started - away) / 1000
   const pct = () => (h.total ? (doneSoFar() / h.total) * 100 : 100)
   const progress = (i: number) => {
     const name = h.files[i].name
@@ -489,7 +625,7 @@ async function downloadAll(session: Awaited<ReturnType<typeof connect>>, h: Hell
     const bar = document.getElementById('bar')
     const stat = document.getElementById('stat')
     if (!fill || !bar || !stat) return
-    const secs = (performance.now() - started) / 1000
+    const secs = seconds()
     const done = doneSoFar()
     const p = pct()
     fill.style.clipPath = `inset(0 ${100 - p}% 0 0)`
@@ -514,16 +650,36 @@ async function downloadAll(session: Awaited<ReturnType<typeof connect>>, h: Hell
     tick()
     const hash = sha256.create()
     let last = 0
-    const result = await session.get(i, (chunk) => {
+    let have = 0
+    const onChunk = (chunk: Uint8Array) => {
       hash.update(chunk)
       add(chunk.byteLength)
+      have += chunk.byteLength
       const now = performance.now()
       if (now - last > 150) {
         last = now
         tick()
       }
       return sink.write(chunk)
-    })
+    }
+    let result = await session.get(i, onChunk)
+    while (result.error === 'lost' && h.ticket) {
+      // The file so far stays open: get the connection back and ask for the rest.
+      const lostAt = performance.now()
+      const back = await comeBack(h, doneSoFar())
+      away += performance.now() - lostAt
+      if (!back.session) {
+        await sink.abort().catch(() => {})
+        if (back.code === 'cancelled') fail(t('cancelledTitle'), t('cancelledBody'))
+        else failWith(back.code!)
+        return
+      }
+      session = back.session
+      h.reply = back.h!.reply
+      progress(i)
+      tick()
+      result = await session.get(i, onChunk, have ? { offset: have, prefix: hex(hash.clone().digest()) } : undefined)
+    }
     if (result.savingFailed) {
       await sink.abort().catch(() => {})
       fail(t('cancelledTitle'), t('browserCancelledBody'))
@@ -532,10 +688,11 @@ async function downloadAll(session: Awaited<ReturnType<typeof connect>>, h: Hell
     if (result.error) {
       await sink.abort()
       if (result.error === 'cancel' || result.error === 'unreadable') failWith(result.error)
+      else if (result.error === 'changed') fail(t('damagedTitle'), t('damagedBody'))
       else if (result.error !== 'cancelled') fail(t('stoppedTitle'), t(wentAway ? 'backgroundBody' : 'lostBody'))
       return
     }
-    const got = Array.from(hash.digest(), (b) => b.toString(16).padStart(2, '0')).join('')
+    const got = hex(hash.digest())
     if (got !== result.sha256) {
       await sink.abort()
       fail(t('damagedTitle'), t('damagedBody'))
@@ -546,7 +703,7 @@ async function downloadAll(session: Awaited<ReturnType<typeof connect>>, h: Hell
   // With replies on the connection stays up, for sending files back.
   if (h.reply) session.downloaded()
   else session.finish()
-  const secs = (performance.now() - started) / 1000
+  const secs = seconds()
   const stats = t('doneStats', { size: size(h.total), secs: secs.toFixed(1), speed: size(h.total / Math.max(secs, 0.001)) })
   const showDone = () => {
     render(`

@@ -40,7 +40,7 @@
     const parts = [
       [link.ask ? count((v) => v.sentFiles > 0) : count(visitorGotFiles), link.ask ? 'links.countSent' : 'links.countDone'],
       [count((v) => v.status === 'sending'), 'links.countSending'],
-      [count((v) => v.status === 'waiting' || v.status === 'connecting' || v.status === 'asking' || v.status === 'replying'), 'links.countOpen'],
+      [count((v) => v.status === 'waiting' || v.status === 'connecting' || v.status === 'asking' || v.status === 'replying' || v.status === 'interrupted'), 'links.countOpen'],
     ] as const
     const text = parts
       .filter(([n]) => n > 0)
@@ -113,6 +113,8 @@
         ]
           .filter(Boolean)
           .join(' · ')
+      case 'interrupted':
+        return [t('links.visitorInterrupted'), t('transfer.progress', { done: formatSize(v.done), total: formatSize(v.total) })].join(' · ')
       case 'replying':
         return [t('links.visitorReplying'), t('transfer.progress', { done: formatSize(v.replyDone), total: formatSize(v.replyTotal) })].join(' · ')
       case 'downloaded':

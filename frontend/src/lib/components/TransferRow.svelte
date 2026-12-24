@@ -171,6 +171,10 @@
       <button class="btn-quiet" aria-label={tr('transfer.cancelLabel', { title })} onclick={() => api.cancelTransfer(t.id)}>
         <X size={16} /> {tr('common.cancel')}
       </button>
+    {:else if t.status === 'failed' && t.canResume}
+      <button class="btn-quiet" disabled={asking} onclick={resume}>
+        <Play size={16} /> {tr('transfer.resume')}
+      </button>
     {:else if !sending && (t.status === 'done' || t.fromLink) && t.saved?.length}
       {#if t.saved.length === 1}
         <button class="btn-quiet" onclick={() => showFile(t.saved[0]!)}>

@@ -38,7 +38,7 @@ type LinkDTO struct {
 type VisitorDTO struct {
 	Session string  `json:"session"`
 	Name    string  `json:"name"`   // generated, e.g. "Orchid Tiger"
-	Status  string  `json:"status"` // connecting, waiting, sending, downloaded, asking, replying, done, cancelled, failed, refused
+	Status  string  `json:"status"` // connecting, waiting, sending, downloaded, asking, replying, done, cancelled, failed, refused, interrupted
 	Done    int64   `json:"done"`
 	Total   int64   `json:"total"`
 	Speed   float64 `json:"speed"`

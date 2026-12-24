@@ -101,7 +101,13 @@ func openLink(t *testing.T, wsURL, link, secretB64 string) *browser {
 	secret, _ := base64.RawURLEncoding.DecodeString(secretB64)
 	hm := hmac.New(sha256.New, secret)
 	hm.Write([]byte(strings.Join([]string{authContext, "hello", link, opened.Session}, "\n")))
-	sendWS(map[string]any{"type": "signal", "data": map[string]string{"hello": base64.RawURLEncoding.EncodeToString(hm.Sum(nil))}})
+	first := map[string]any{"hello": base64.RawURLEncoding.EncodeToString(hm.Sum(nil))}
+	if helloExtra != nil {
+		for k, v := range helloExtra(opened.Session) {
+			first[k] = v
+		}
+	}
+	sendWS(map[string]any{"type": "signal", "data": first})
 
 	var admitted struct {
 		Type, Error string
@@ -202,6 +208,9 @@ var (
 	offerCert  *webrtc.Certificate
 	mungeOffer func(sdp string) string
 )
+
+// More fields for the page's first message (see resume_test.go).
+var helloExtra func(session string) map[string]any
 
 func (b *browser) next(want string) pageMsg {
 	b.t.Helper()

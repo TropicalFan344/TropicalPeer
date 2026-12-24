@@ -53,7 +53,13 @@ async function serviceWorkerSink(name: string, size: number): Promise<Sink | und
   frame.hidden = true
   frame.src = './dl/' + id
   document.body.appendChild(frame)
-  const cleanup = () => setTimeout(() => frame.remove(), 60_000)
+  // Browsers stop a service worker that hears nothing for a while, and the
+  // download with it: keep it going while a lost connection comes back.
+  const alive = setInterval(() => reg.active?.postMessage({ type: 'ping' }), 10_000)
+  const cleanup = () => {
+    clearInterval(alive)
+    setTimeout(() => frame.remove(), 60_000)
+  }
   return {
     async write(c) {
       if (cancelled) throw new Error('The download was cancelled in the browser.')

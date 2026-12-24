@@ -351,6 +351,7 @@ export namespace appcore {
 	    note: string;
 	    noteLost: boolean;
 	    fromLink: boolean;
+	    canResume: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new TransferDTO(source);
@@ -380,6 +381,7 @@ export namespace appcore {
 	        this.note = source["note"];
 	        this.noteLost = source["noteLost"];
 	        this.fromLink = source["fromLink"];
+	        this.canResume = source["canResume"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

@@ -99,6 +99,7 @@ export interface Transfer {
   note: string // a few words that go with the files
   noteLost: boolean // send: the other device is too old to show the note
   fromLink: boolean // receive: sent back through a share link; can't be paused
+  canResume: boolean // receive: it broke off; the other device can be asked for the rest
 }
 
 /** What changes while bytes flow; the rest of the row arrives as 'transfer:update'. */
@@ -144,7 +145,7 @@ export const textBytes = (s: string) => new TextEncoder().encode(s).length
 export interface Visitor {
   session: string
   name: string // generated, e.g. "Orchid Tiger"
-  status: 'connecting' | 'waiting' | 'sending' | 'downloaded' | 'asking' | 'replying' | 'done' | 'cancelled' | 'failed' | 'refused'
+  status: 'connecting' | 'waiting' | 'sending' | 'downloaded' | 'asking' | 'replying' | 'done' | 'cancelled' | 'failed' | 'refused' | 'interrupted'
   done: number
   total: number
   speed: number

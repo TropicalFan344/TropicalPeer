@@ -64,6 +64,9 @@ type TransferDTO struct {
 	// FromLink: receive: files someone sent back through a share link. It
 	// can't be paused or resumed.
 	FromLink bool `json:"fromLink"`
+	// CanResume: receive: it broke off with part of it kept, so the other
+	// device can be asked for the rest.
+	CanResume bool `json:"canResume"`
 }
 
 // TransferProgress is pushed as "transfer:progress" while bytes flow: the
@@ -446,7 +449,7 @@ func (c *Core) onCancelNotice(peer peers.Peer, transferID string) {
 	}
 	receive := st.dto.Direction == string(transfer.Receiving)
 	d := &st.dto
-	d.Status, d.PausedByPeer, d.Resuming = StatusFailed, false, false
+	d.Status, d.PausedByPeer, d.Resuming, d.CanResume = StatusFailed, false, false, false
 	d.Error = c.T("transfer.peerCancelled", "name", peer.Name)
 	c.mu.Unlock()
 	if receive {

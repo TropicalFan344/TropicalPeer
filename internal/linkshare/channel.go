@@ -124,6 +124,8 @@ func (c *channel) sendBinary(ctx context.Context, b []byte) error {
 	select {
 	case <-c.cancelled:
 		return errCancelled
+	case <-ctx.Done():
+		return ctx.Err()
 	default:
 	}
 	if err := c.dc.Send(b); err != nil {

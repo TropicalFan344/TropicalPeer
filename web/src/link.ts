@@ -7,13 +7,15 @@
 //     signature, made with the key the link ID is a hash of; both bound to
 //     the DTLS fingerprints.
 import { ed25519 } from '@noble/curves/ed25519'
+import { hmac as hmacOf } from '@noble/hashes/hmac'
 import { sha256 } from '@noble/hashes/sha2'
 
 export type FileInfo = { name: string; size: number }
+// ticket: for coming back after a lost connection (internal/linkshare/resume.go).
 // ask: the link only asks for files, for purpose; reply: files may be offered.
-export type Hello = { name: string; from: string; files: FileInfo[]; total: number; reply?: boolean; ask?: boolean; purpose?: string }
-// error is a code: 'cancel' (the sender cancelled), 'lost', 'cancelled'
-// (here), or the browser's own message when saving failed (savingFailed).
+export type Hello = { name: string; from: string; files: FileInfo[]; total: number; reply?: boolean; ask?: boolean; purpose?: string; ticket?: string }
+// error is a code: 'cancel' (the sender cancelled), 'lost', 'unreadable',
+// 'changed' (the file isn't the one we have part of), 'cancelled' (here), or the browser's own message when saving failed (savingFailed).
 export type GetResult = { sha256?: string; error?: string; savingFailed?: boolean }
 
 type Handlers = {
@@ -102,7 +104,9 @@ function linkIDFor(pub: Uint8Array): string {
   return out
 }
 
-export async function connect(link: string, secret: string, h: Handlers) {
+// With the ticket of a lost connection, the sender takes us for the same
+// person and the download can go on.
+export async function connect(link: string, secret: string, h: Handlers, ticket?: string) {
   const key = await crypto.subtle.importKey('raw', b64urlDecode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify'])
   const payload = (role: string, session: string, senderFP: string, browserFP: string) =>
     new TextEncoder().encode([authContext, role, link, session, senderFP, browserFP].join('\n'))
@@ -128,8 +132,10 @@ export async function connect(link: string, secret: string, h: Handlers) {
   const failOnce = (code: string) => {
     if (finished) return
     finished = true
-    current?.resolve({ error: code === 'cancel' || code === 'unreadable' ? code : 'lost' })
+    const c = current
     current = undefined
+    // What arrived is saved first, so whoever resumes knows where it ends.
+    c?.writes.then(() => c.resolve({ error: ['cancel', 'unreadable', 'changed'].includes(code) ? code : 'lost' }))
     replying?.push({ type: 'stop', code: 'lost' })
     h.onError(code)
     pc?.close()
@@ -151,7 +157,9 @@ export async function connect(link: string, secret: string, h: Handlers) {
       // Prove we have the secret; the sender admits us only then.
       session = m.session
       const hello = await hmac(new TextEncoder().encode([authContext, 'hello', link, session].join('\n')))
-      signal({ hello })
+      const proof = [authContext, 'resume', link, session].join('\n')
+      const resume = ticket && b64urlEncode(hmacOf(sha256, b64urlDecode(ticket), new TextEncoder().encode(proof)))
+      signal({ hello, resumes: true, resume })
       return
     }
     if (m.type === 'admitted') {
@@ -393,11 +401,19 @@ export async function connect(link: string, secret: string, h: Handlers) {
   }
 
   return {
-    get(index: number, onChunk: (b: Uint8Array) => Promise<void>): Promise<GetResult> {
+    // from: the part of the file we have already, and its hash.
+    get(index: number, onChunk: (b: Uint8Array) => Promise<void>, from?: { offset: number; prefix: string }): Promise<GetResult> {
       return new Promise((resolve) => {
+        if (finished || dc?.readyState !== 'open') return resolve({ error: 'lost' })
         current = { onChunk, writes: Promise.resolve(), resolve, broken: false }
-        dc!.send(JSON.stringify({ type: 'get', index }))
+        dc.send(JSON.stringify({ type: 'get', index, ...from }))
       })
+    },
+    // Drops a connection that isn't getting anywhere, without a word.
+    abandon() {
+      finished = true
+      pc?.close()
+      ws.close()
     },
     cancel() {
       current?.resolve({ error: 'cancelled' })

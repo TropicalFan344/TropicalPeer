@@ -141,7 +141,7 @@ func (c *Core) onAccepted(peer peers.Peer, offer protocol.Offer, saveDir string,
 		delete(c.stopped, key)
 		d := &st.dto
 		d.PeerName, d.SaveDir, d.Relayed, d.Upgraded = peer.Name, saveDir, relayed, false
-		d.Status, d.Error, d.EndedAt, d.Speed, d.Saved, d.PausedByPeer = StatusReceiving, "", 0, 0, nil, false
+		d.Status, d.Error, d.EndedAt, d.Speed, d.Saved, d.PausedByPeer, d.CanResume = StatusReceiving, "", 0, 0, nil, false, false
 		st.cancel, st.pause, st.lastAt = cancel, pause, time.Time{}
 		c.transfers[d.ID] = st
 		c.incoming[key] = st
@@ -218,7 +218,7 @@ func (c *Core) onReceived(peer peers.Peer, offer protocol.Offer, files []transfe
 		case transfer.IsCancelledByPeer(err):
 			d.Status, d.Error = StatusFailed, c.T("transfer.peerCancelled", "name", d.PeerName)
 		case interrupted:
-			d.Status, d.Error = StatusFailed, c.T("transfer.willResume", "name", d.PeerName)
+			d.Status, d.Error, d.CanResume = StatusFailed, c.T("transfer.willResume", "name", d.PeerName), true
 		default:
 			d.Status, d.Error = StatusFailed, c.friendlyTransferError(err)
 		}
