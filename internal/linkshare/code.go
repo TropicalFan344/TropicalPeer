@@ -122,6 +122,16 @@ func (s *Share) NewCode(ctx context.Context) (text string, expires time.Time, er
 	}
 }
 
+// Code is the link's code that works now, "" when it has none.
+func (s *Share) Code() (text string, expires time.Time) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.code == nil {
+		return "", time.Time{}
+	}
+	return s.code.text, s.code.expires
+}
+
 // StopCode ends the link's code; the link itself carries on.
 func (s *Share) StopCode() { s.dropCode(s.currentHost(), nil) }
 

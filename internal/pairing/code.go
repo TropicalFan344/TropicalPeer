@@ -46,6 +46,8 @@ func ParseCode(input string) (nameplate, code string, err error) {
 	return fields[0], strings.Join(fields, "-"), nil
 }
 
+// The link page has a copy (web/src/words.ts) and refuses other words. A server
+// may be older than the app, so its page must know a new word before codes use it.
 var words = strings.Fields(`
 	acorn agave almond amber anchor apple apricot arch aspen atlas aurora autumn
 	badger bamboo banana banyan basil bay beach beacon bear berry birch bison

@@ -8,18 +8,30 @@ import { ed25519, RistrettoPoint } from '@noble/curves/ed25519'
 import { hkdf } from '@noble/hashes/hkdf'
 import { hmac } from '@noble/hashes/hmac'
 import { sha256 } from '@noble/hashes/sha2'
+import { words } from './words'
 
 export type Code = { number: string; text: string }
-// error: codeWrong, codeGone, codePair, codeLimit, busy or unreachable
+// error: the message for it, from the page's texts
 export type CodeResult = { link: string; secret: string } | { error: string }
 
-const errors = ['codeWrong', 'codeGone', 'codePair', 'codeLimit', 'busy']
+const errors = ['codeWrong', 'codeGone', 'codePair', 'codeLimit']
 const answerLimit = 20_000
 
-/** Reads a typed code ("7 Orchid tiger"), or undefined if it isn't one. */
-export function parseCode(input: string): Code | undefined {
-  const parts = input.toLowerCase().split(/[\s\-_.]+/).filter(Boolean)
-  if (parts.length !== 3 || !/^\d{1,5}$/.test(parts[0]) || !parts.slice(1).every((w) => /^[a-z]+$/.test(w))) return
+/**
+ * Reads a typed code ("7 Orchid tiger"). A word no code has is a typo: saying
+ * so here (unknown) saves one of the code's tries. Undefined: not a code at all.
+ */
+export function parseCode(input: string): Code | { unknown: string } | undefined {
+  // NFKC: full-width letters and digits, from Chinese or Japanese keyboards.
+  // Keyboards also turn - into other dashes, and ー sits on its key in Japanese.
+  const parts = input
+    .normalize('NFKC')
+    .toLowerCase()
+    .split(/[\s\p{Pd}\u2212\u30fc_.]+/u)
+    .filter(Boolean)
+  if (parts.length !== 3 || !/^\d{1,5}$/.test(parts[0]) || !parts.slice(1).every((w) => /^\p{L}+$/u.test(w))) return
+  const unknown = parts.slice(1).find((w) => !words.has(w))
+  if (unknown) return { unknown }
   return { number: parts[0], text: parts.join('-') }
 }
 
@@ -74,17 +86,22 @@ export function redeem(code: Code): Promise<CodeResult> {
       resolve(r) // only the first counts
       ws.close()
     }
-    const timer = setTimeout(() => finish({ error: 'unreachable' }), answerLimit)
-    ws.onopen = () => ws.send(JSON.stringify({ type: 'code', number: code.number }))
+    // Once connected, the server answers at once: silence is the owner's app.
+    let connected = false
+    const timer = setTimeout(() => finish({ error: connected ? 'codeSilent' : 'codeOffline' }), answerLimit)
+    ws.onopen = () => {
+      connected = true
+      ws.send(JSON.stringify({ type: 'code', number: code.number }))
+    }
     ws.onclose = ws.onerror = () => {
-      if (!opening) finish({ error: 'unreachable' })
+      if (!opening) finish({ error: 'codeOffline' })
     }
     ws.onmessage = (ev) => {
       try {
         const m = JSON.parse(ev.data)
         if (m.type === 'error') {
           // An older server doesn't know codes and calls the link gone.
-          finish({ error: errors.includes(m.error) ? m.error : 'codeGone' })
+          finish({ error: m.error === 'busy' ? 'codeBusy' : errors.includes(m.error) ? m.error : 'codeGone' })
         } else if (m.type === 'ended') {
           if (!opening) finish({ error: 'codeGone' })
         } else if (m.type === 'signal' && m.data.pake && !key) {
@@ -96,7 +113,7 @@ export function redeem(code: Code): Promise<CodeResult> {
           open(key, fromB64(m.data.box)).then(finish, () => finish({ error: 'codeWrong' }))
         }
       } catch {
-        finish({ error: 'unreachable' })
+        finish({ error: 'codeOffline' })
       }
     }
   })

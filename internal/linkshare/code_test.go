@@ -199,6 +199,9 @@ func TestCodeExpiresAndStops(t *testing.T) {
 	s, _, wsURL, ended := codeShare(t)
 	text := newCode(t, s)
 	wantEnd(t, ended, CodeExpired)
+	if now, _ := s.Code(); now != "" {
+		t.Fatalf("still has %q after it expired", now)
+	}
 	if _, code := redeemCode(t, wsURL, text); code != "codeGone" {
 		t.Fatalf("expired code: %q", code)
 	}
@@ -208,6 +211,9 @@ func TestCodeExpiresAndStops(t *testing.T) {
 	second := newCode(t, s) // replaces it
 	if first == second {
 		t.Skip("drew the same code twice")
+	}
+	if now, ends := s.Code(); now != second || time.Until(ends) <= 0 {
+		t.Fatalf("has %q until %v, want %q", now, ends, second)
 	}
 	if _, code := redeemCode(t, wsURL, second); code != "" {
 		t.Fatalf("second code: %q", code)

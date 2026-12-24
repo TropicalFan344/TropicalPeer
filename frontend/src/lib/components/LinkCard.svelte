@@ -4,6 +4,7 @@
   // the handover for someone in the room, so it stays beside the card on a
   // computer and opens on demand on a phone, where Share is the usual way.
   import { Copy, Check, X, User, Users, Share2, QrCode as QrIcon, Keyboard, Unlock, Route, FolderOpen } from '@lucide/svelte'
+  import { tick } from 'svelte'
   import { slide } from 'svelte/transition'
   import QrCode from './QrCode.svelte'
   import Bed from './Bed.svelte'
@@ -68,18 +69,44 @@
 
   let showQr = $state(false)
 
+  // While someone has a one-person link open, a code would lead nowhere: it
+  // steps aside, and comes back if they leave.
+  const codes = $derived(live && link.codes && !holder)
+  const offerCode = $derived(codes && !link.code && !link.codeEnded)
+
+  // The button pressed goes away with the change it makes, so focus moves on:
+  // to the new code, or back to Show a code.
   let makingCode = $state(false)
+  let focusCode = $state(false)
+  let focusShow = $state(false)
+  let showCode: HTMLButtonElement | undefined = $state()
   async function newCode() {
     if (makingCode) return
+    const from = document.activeElement
     makingCode = true
+    focusCode = focusShow = false
     try {
       await api.newLinkCode(link.id)
+      focusCode = true
     } catch (e) {
       toast(errorText(e), 'error')
     } finally {
       makingCode = false
     }
+    if (focusCode) return
+    await tick()
+    if (from instanceof HTMLElement && from.isConnected) from.focus()
+    else focusShow = true
   }
+  async function stopCode() {
+    focusShow = true
+    await api.stopLinkCode(link.id)
+  }
+  $effect(() => {
+    if (!focusShow || !showCode) return
+    showCode.focus()
+    focusShow = false
+  })
 
   // Stopping cuts off anyone mid-download, so that case asks first.
   let confirmStop = $state(false)
@@ -158,6 +185,12 @@
   const shown = $derived(hidden ? link.visitors.filter((v) => visitorActive(v) || finished.indexOf(v) >= hidden) : link.visitors)
 </script>
 
+{#snippet codeButton(look: string)}
+  <button bind:this={showCode} class={look} disabled={makingCode || link.offline} onclick={newCode}>
+    <Keyboard size={16} /> {t('links.codeShow')}
+  </button>
+{/snippet}
+
 <article class="overflow-hidden rounded-lg border border-line bg-surface">
   <div class="flex gap-5 p-4">
     {#if !isAndroid}
@@ -200,7 +233,7 @@
       </p>
 
       {#if live}
-        <div class="mt-auto flex items-center gap-2 pt-4">
+        <div class="mt-auto flex items-center gap-2 pt-4 {link.ask ? 'max-sm:flex-wrap' : ''}">
           {#if isAndroid}
             <button class="btn-primary flex-1" onclick={share}><Share2 size={16} /> {t('links.share')}</button>
             <button class="btn-secondary" aria-expanded={showQr} onclick={() => (showQr = !showQr)}>
@@ -215,6 +248,9 @@
               <QrIcon size={15} /> {t('links.qrShow')}
             </button>
           {/if}
+          {#if link.ask && offerCode}
+            {@render codeButton('btn-secondary shrink-0 !px-3 !py-1.5 text-sm max-sm:w-full')}
+          {/if}
         </div>
       {:else if used}
         <!-- Spent: the way forward is to open it up, not to copy a dead link. -->
@@ -225,23 +261,16 @@
         </div>
       {/if}
 
-      {#if !link.ended}
-        {@const offerCode = live && link.codes && !link.code && !link.codeEnded}
-        {#if !link.ask || offerCode}
-          <div class="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-            {#if !link.ask}
-              <label class="flex w-fit cursor-pointer items-center gap-2 text-sm text-muted">
-                <input type="checkbox" class="check" checked={link.replies} onchange={toggleReplies} />
-                {t('links.allowReplies')}
-              </label>
-            {/if}
-            {#if offerCode}
-              <button class="btn-quiet -mr-1.5 ml-auto text-sm" disabled={makingCode || link.offline} onclick={newCode}>
-                <Keyboard size={16} /> {t('links.codeShow')}
-              </button>
-            {/if}
-          </div>
-        {/if}
+      {#if !link.ended && !link.ask}
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <label class="flex w-fit cursor-pointer items-center gap-2 text-sm text-muted">
+            <input type="checkbox" class="check" checked={link.replies} onchange={toggleReplies} />
+            {t('links.allowReplies')}
+          </label>
+          {#if offerCode}
+            {@render codeButton('btn-quiet -mr-1.5 ml-auto text-sm')}
+          {/if}
+        </div>
       {/if}
     </div>
   </div>
@@ -254,9 +283,9 @@
     </div>
   {/if}
 
-  {#if live && link.codes && (link.code || link.codeEnded)}
+  {#if codes && (link.code || link.codeEnded)}
     <div transition:slide={{ duration: dur(220), easing: easeOutExpo }}>
-      <LinkCode {link} busy={makingCode || link.offline} onnew={newCode} />
+      <LinkCode {link} busy={makingCode || link.offline} bind:takeFocus={focusCode} onnew={newCode} onstop={stopCode} />
     </div>
   {/if}
 

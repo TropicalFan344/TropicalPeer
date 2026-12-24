@@ -34,7 +34,7 @@ type LinkDTO struct {
 	Offline   bool         `json:"offline"`   // lost the server for now; trying to get back
 	CreatedAt int64        `json:"createdAt"` // unix ms
 	Codes     bool         `json:"codes"`     // the server can give it a short code
-	CodePage  string       `json:"codePage"`  // the address to type the code at, e.g. "link.example.com"
+	CodePage  string       `json:"codePage"`  // the address to type the code at, e.g. "link.example.com/r/"
 	Code      string       `json:"code"`      // the short code that works now, "" = none
 	CodeEnds  int64        `json:"codeEnds"`  // unix ms
 	CodeEnded string       `json:"codeEnded"` // why the last code stopped working by itself
@@ -368,17 +368,15 @@ func (c *Core) SetLinkReplies(id string, on bool) {
 	c.emitLink(ls, true)
 }
 
-// codePage is the address people type to enter a link's code, as short as a
-// browser takes it: the server sends / on to /r/.
+// codePage is the address people type to enter a link's code: the page's own,
+// without what a browser fills in. Not just the host, though our server sends
+// / on to /r/: a proxy in front of it may only forward /r/.
 func codePage(linkURL string) string {
 	u, err := url.Parse(linkURL)
 	if err != nil {
 		return ""
 	}
-	page := u.Host
-	if dir := path.Dir(u.Path); dir != "/r" {
-		page += dir + "/" // the page is hosted somewhere of its own
-	}
+	page := u.Host + strings.TrimSuffix(path.Dir(u.Path), "/") + "/"
 	if u.Scheme != "https" || u.Port() != "" {
 		page = u.Scheme + "://" + page // a browser would guess wrong
 	}
@@ -394,17 +392,22 @@ func (c *Core) NewLinkCode(id string) error {
 	if ls == nil {
 		return nil
 	}
-	code, ends, err := ls.share.NewCode(c.ctx)
+	_, _, err := ls.share.NewCode(c.ctx)
+	// Shown is what the link has now: a failed request may have ended the old
+	// code, and a new one can end before we get here (OnCodeEnd says why).
+	ls.mu.Lock()
+	ls.dto.Code, ls.dto.CodeEnds = "", 0
+	if code, ends := ls.share.Code(); code != "" {
+		ls.dto.Code, ls.dto.CodeEnds, ls.dto.CodeEnded = code, ends.UnixMilli(), ""
+	}
+	ls.mu.Unlock()
+	c.emitLink(ls, true)
 	if errors.Is(err, linkshare.ErrNoCodes) {
 		return c.errT("links.codeUnsupported")
 	}
 	if err != nil {
 		return c.errT("links.codeFailed")
 	}
-	ls.mu.Lock()
-	ls.dto.Code, ls.dto.CodeEnds, ls.dto.CodeEnded = code, ends.UnixMilli(), ""
-	ls.mu.Unlock()
-	c.emitLink(ls, true)
 	return nil
 }
 

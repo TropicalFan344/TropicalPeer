@@ -176,7 +176,11 @@ app    → page     {box}                            AES-GCM of {link, secret}
   number goes with the connection.
 - Numbers are shared with pairing codes, so each side can say when a code was
   meant for the other.
-- `/` leads to `/r/`, which without a link asks for the code. A code works only
+- The page knows the word list (`web/src/words.ts`), so a misspelt word is
+  caught before it uses up a try.
+- While someone has a one-person link open, the app hides its code.
+- `/` leads to `/r/`, which without a link asks for the code. The app shows
+  the `/r/` address, since a proxy may forward only that. A code works only
   on the page of the server that gave its number.
 - The server says it supports codes with `caps: ["linkCodes"]` in `link_hosted`.
 

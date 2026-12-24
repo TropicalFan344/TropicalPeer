@@ -230,7 +230,7 @@
                   {invite?.code ?? '·····'}
                 </div>
                 <button
-                  class="rounded-md p-2 text-muted hover:bg-surface-2 hover:text-ink disabled:opacity-40"
+                  class="rounded-md p-2 text-muted hover:bg-surface-2 hover:text-ink disabled:opacity-40 pointer-coarse:p-[13px]"
                   aria-label={t('pair.copyCode')}
                   disabled={!invite}
                   onclick={copyCode}

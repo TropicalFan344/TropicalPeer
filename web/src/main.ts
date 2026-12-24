@@ -78,12 +78,13 @@ function openPage() {
 function enterCode() {
   render(`
     <h1>${esc(t('codeTitle'))}</h1>
-    <p class="muted" id="code-hint">${esc(t('codeBody'))}</p>
+    <p class="muted">${esc(t('codeBody'))}</p>
     <form id="code-form" novalidate>
       <label class="field">${esc(t('codeLabel'))}
-        <input id="code" class="code" type="text" placeholder="7-orchid-tiger" autocomplete="off" autocapitalize="none"
+        <input id="code" class="code" type="text" autocomplete="off" autocapitalize="none"
           autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="60" aria-describedby="code-hint code-error" />
       </label>
+      <p class="muted small" id="code-hint">${esc(t('codeShape'))}</p>
       <p class="bad small" id="code-error" role="alert"></p>
       <button id="code-go">${esc(t('codeGo'))}</button>
     </form>
@@ -91,8 +92,10 @@ function enterCode() {
   const input = document.getElementById('code') as HTMLInputElement
   const go = document.getElementById('code-go') as HTMLButtonElement
   const error = document.getElementById('code-error')!
-  const say = (key: string) => {
-    error.textContent = key && t(key)
+  const hint = document.getElementById('code-hint')!
+  const say = (key: string, params = {}) => {
+    error.textContent = key && t(key, params)
+    hint.hidden = key === 'codeShape' // the error says the same
     input.setAttribute('aria-invalid', String(!!key))
   }
   input.focus()
@@ -106,6 +109,11 @@ function enterCode() {
       input.focus()
       return
     }
+    if ('unknown' in code) {
+      say('codeWord', { word: code.unknown })
+      input.focus()
+      return
+    }
     say('')
     go.disabled = input.readOnly = true
     go.textContent = t('codeChecking')
@@ -113,7 +121,7 @@ function enterCode() {
     if ('error' in r) {
       go.disabled = input.readOnly = false
       go.textContent = t('codeGo')
-      say(r.error === 'busy' ? 'codeLimit' : r.error === 'unreachable' ? 'codeOffline' : r.error)
+      say(r.error)
       input.focus()
       return
     }
