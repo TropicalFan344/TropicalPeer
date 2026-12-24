@@ -186,7 +186,7 @@
   data-peer-id={peer.id}
   {onpaste}
   {oncontextmenu}
-  class="group relative rounded-lg border bg-surface {menuOpen ? 'z-20' : ''} transition-[transform,scale,border-color,box-shadow] duration-300 ease-out-expo
+  class="group relative flex h-full flex-col justify-center rounded-lg border bg-surface {menuOpen ? 'z-20' : ''} transition-[transform,scale,border-color,box-shadow] duration-300 ease-out-expo
     motion-reduce:transition-[border-color,box-shadow] motion-reduce:has-[>button:active]:scale-100 has-[>button:active]:scale-[0.985]
     {dropHere
     ? 'z-10 scale-[1.03] border-primary shadow-float motion-reduce:scale-100'
@@ -197,7 +197,7 @@
   <!-- Whole-card click target: choose files to send -->
   <button class="absolute inset-0" aria-label={t('peer.sendTo', { name: peer.name })} aria-describedby={statusId} onclick={send}></button>
 
-  <div class="pointer-events-none flex items-center gap-4 p-4 pr-12 sm:pr-20">
+  <div class="pointer-events-none flex items-center gap-4 p-4">
     <!-- Blocked or offline fades the bed alone: the words stay readable. -->
     <div class="relative shrink-0">
       <div class="transition-[opacity,filter] duration-300 {(peer.policy === 'block' || offline) && !drag.active ? 'opacity-45 grayscale-[0.6]' : ''}">
@@ -213,7 +213,8 @@
     </div>
     <div class="min-w-0 flex-1" id={statusId}>
       {#if peer.presence === 'online' && !peer.removedUs}<span class="sr-only">{t('peer.online')}.</span>{/if}
-      <div class="display line-clamp-2 text-[17px] leading-tight font-medium [overflow-wrap:anywhere]" title={peer.name}>{peer.name}</div>
+      <!-- Only the name sits beside the corner buttons; the lines under it run the full width. -->
+      <div class="display mr-8 sm:mr-16 line-clamp-2 text-[17px] leading-tight font-medium [overflow-wrap:anywhere]" title={peer.name}>{peer.name}</div>
       <div class="font-mono text-[11px] text-muted">{peer.id}</div>
       {#if dropHere}
         <div class="mt-1.5 text-sm font-medium text-primary">

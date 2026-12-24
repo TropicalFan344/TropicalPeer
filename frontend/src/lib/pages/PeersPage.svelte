@@ -104,8 +104,9 @@
       </div>
     </section>
   {:else}
+    <!-- Cards in a row share one height, except while one is open to write in. -->
     <section
-      class="relative grid grid-cols-[repeat(auto-fill,minmax(min(19rem,100%),1fr))] gap-3"
+      class="relative grid grid-cols-[repeat(auto-fill,minmax(min(19rem,100%),1fr))] gap-3 {app.compose.peerId ? 'items-start' : ''}"
       aria-label={t('peers.list')}
       use:sortable={{
         ids: () => shown.map((p) => p.id),
