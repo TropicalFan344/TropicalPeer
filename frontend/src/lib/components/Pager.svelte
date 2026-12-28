@@ -90,7 +90,6 @@
 
   function onpointerdown(e: PointerEvent) {
     if (e.pointerType !== 'touch' || touch) return
-    cancelAnimationFrame(anim) // catch a page mid-settle
     touch = { id: e.pointerId, x0: e.clientX, y0: e.clientY, base: strip.scrollLeft, axis: '', trail: [{ x: e.clientX, t: e.timeStamp }] }
   }
 
@@ -103,12 +102,24 @@
     if (!touch.axis) {
       if (Math.hypot(dx, dy) < SLOP) return
       touch.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
+      // Only a sideways drag catches a page mid-settle. Stopping it for a
+      // scroll or a tap would leave the strip between two pages.
+      if (touch.axis === 'x') {
+        cancelAnimationFrame(anim)
+        touch.base = strip.scrollLeft
+      }
     }
     if (touch.axis !== 'x') return
     const max = (pages.length - 1) * width()
     showSoon(Math.max(0, Math.min(max, touch.base - dx)) / width())
     touch.trail.push({ x: e.clientX, t: e.timeStamp })
     if (touch.trail.length > 6) touch.trail.shift()
+  }
+
+  // A sideways drag is ours alone. Left to the browser, a quick one also counts
+  // as a fling, and the next tap is spent stopping it instead of clicking.
+  function ontouchmove(e: TouchEvent) {
+    if (touch?.axis === 'x' && e.cancelable) e.preventDefault()
   }
 
   let swiped = false
@@ -156,9 +167,11 @@
       show(navIndex(app.page))
     })
     ro.observe(strip)
+    strip.addEventListener('touchmove', ontouchmove, { passive: false })
     const undrive = drivePages({ follow, settle })
     return () => {
       ro.disconnect()
+      strip.removeEventListener('touchmove', ontouchmove)
       undrive()
       cancelAnimationFrame(anim)
       cancelAnimationFrame(scrub.frame)
