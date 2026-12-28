@@ -579,7 +579,7 @@ html.rounded-window #app {
   .form-row {
     display: grid;
     grid-template-columns: minmax(10rem, 1fr) minmax(0, 20rem);
-    align-items: start;
+    align-items: center;
     gap: 1.5rem;
     padding-block: 12px;
   }

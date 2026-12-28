@@ -335,7 +335,7 @@
           detail={t('settings.readyDetail')}
         />
         <div class="flex flex-col gap-2">
-          <label class="flex cursor-pointer items-start gap-3 pointer-coarse:min-h-11 pointer-coarse:items-center sm:flex-row-reverse sm:text-right">
+          <label class="flex cursor-pointer items-start gap-3 pointer-coarse:min-h-11 pointer-coarse:items-center sm:flex-row-reverse sm:items-center sm:text-right">
             <input
               type="checkbox"
               class="switch"
@@ -436,7 +436,7 @@
         detail={t('settings.forwardingDetail')}
       />
       <div class="flex flex-col gap-2 sm:items-end">
-        <label class="flex cursor-pointer items-start gap-3 pointer-coarse:min-h-11 pointer-coarse:items-center sm:flex-row-reverse sm:text-right">
+        <label class="flex cursor-pointer items-start gap-3 pointer-coarse:min-h-11 pointer-coarse:items-center sm:flex-row-reverse sm:items-center sm:text-right">
           <input
             type="checkbox"
             class="switch"
@@ -521,7 +521,7 @@
           <p class="text-sm {up.state === 'failed' ? 'text-bad' : up.state === 'ready' ? 'text-ok' : 'text-muted'}">
             {updateStatus(up)}
           </p>
-          <label class="flex cursor-pointer items-start gap-3 pointer-coarse:min-h-11 pointer-coarse:items-center sm:flex-row-reverse sm:text-right">
+          <label class="flex cursor-pointer items-start gap-3 pointer-coarse:min-h-11 pointer-coarse:items-center sm:flex-row-reverse sm:items-center sm:text-right">
             <input
               type="checkbox"
               class="switch"
