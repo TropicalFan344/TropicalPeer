@@ -19,7 +19,7 @@
     'M28 3C37 3 41 11 48 14C55 18 54 29 49 35C44 41 46 49 38 52C29 55 22 47 15 46C7 44 2 37 4 28C6 20 12 19 15 12C18 6 22 3 28 3Z',
     'M7 22C8 10 20 3 31 5C42 7 46 15 52 21C56 27 54 37 47 43C40 49 31 47 24 50C15 53 6 46 5 37C4 31 6 27 7 22Z',
   ]
-  // Jungle, moss, ochre, heliconia, iresine, sea, silver-leaf: dark enough
+  // System colours, dark enough
   // for white initials (large text, 3:1+) in both themes.
   const colours = [1, 2, 3, 4, 5, 6, 7].map((i) => `var(--bed-${i})`)
 
@@ -52,8 +52,8 @@
     text-anchor="middle"
     dominant-baseline="central"
     fill="#fff"
-    font-family="Jost Variable, sans-serif"
-    font-weight="560"
+    style:font-family="var(--font-display)"
+    font-weight="600"
     font-size={initials.length > 1 ? 19 : 22}
   >
     {initials}

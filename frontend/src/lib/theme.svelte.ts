@@ -3,10 +3,15 @@
 import { SystemBars, SystemBarsStyle, SystemBarType } from '@capacitor/core'
 import { isAndroid } from './backend'
 import { reducedMotion } from './motion'
+import { WindowSetDarkTheme, WindowSetLightTheme, WindowSetSystemDefaultTheme } from '../../wailsjs/runtime/runtime'
 
 export type Theme = 'system' | 'light' | 'dark'
 
+export const accents = ['blue', 'purple', 'pink', 'red', 'orange', 'yellow', 'green', 'graphite'] as const
+export type Accent = (typeof accents)[number]
+
 const KEY = 'tropicalpeer.theme'
+const ACCENT_KEY = 'tropicalpeer.accent'
 
 function read(): Theme {
   try {
@@ -18,13 +23,28 @@ function read(): Theme {
   return 'system'
 }
 
+function readAccent(): Accent {
+  try {
+    const v = localStorage.getItem(ACCENT_KEY) as Accent | null
+    if (v && accents.includes(v)) return v
+  } catch {
+    // Storage unavailable: blue.
+  }
+  return 'blue'
+}
+
 export const theme = $state({ value: read() })
+export const accent = $state({ value: readAccent() })
 
 const systemDark = typeof matchMedia !== 'undefined' ? matchMedia('(prefers-color-scheme: dark)') : null
 
-function apply(t: Theme) {
-  if (t === 'system') delete document.documentElement.dataset.theme
-  else document.documentElement.dataset.theme = t
+const isDark = () => theme.value === 'dark' || (theme.value === 'system' && !!systemDark?.matches)
+
+// The page is told the theme in effect, so app.css has one dark palette.
+function apply() {
+  const root = document.documentElement
+  root.dataset.theme = isDark() ? 'dark' : 'light'
+  root.dataset.accent = accent.value
   styleSystemBars()
 }
 
@@ -32,27 +52,50 @@ function apply(t: Theme) {
 // the ground colour, which follows the in-app choice, not the phone's.
 function styleSystemBars() {
   if (!isAndroid) return
-  const dark = theme.value === 'dark' || (theme.value === 'system' && !!systemDark?.matches)
-  SystemBars.setStyle({ bar: SystemBarType.StatusBar, style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {})
-  // The navigation bar always sits on the jungle-green tab bar: light icons.
-  SystemBars.setStyle({ bar: SystemBarType.NavigationBar, style: SystemBarsStyle.Dark }).catch(() => {})
+  const style = isDark() ? SystemBarsStyle.Dark : SystemBarsStyle.Light
+  SystemBars.setStyle({ bar: SystemBarType.StatusBar, style }).catch(() => {})
+  SystemBars.setStyle({ bar: SystemBarType.NavigationBar, style }).catch(() => {})
 }
 
-export function setTheme(t: Theme) {
-  theme.value = t
-  // The garden changes light as a short crossfade, not a hard cut.
-  if (document.startViewTransition && !reducedMotion()) document.startViewTransition(() => apply(t))
-  else apply(t)
+// Colours change as a short crossfade, not a hard cut.
+function crossfade() {
+  if (document.startViewTransition && !reducedMotion()) document.startViewTransition(apply)
+  else apply()
+}
+
+function store(key: string, value: string | null) {
   try {
-    if (t === 'system') localStorage.removeItem(KEY)
-    else localStorage.setItem(KEY, t)
+    if (value === null) localStorage.removeItem(key)
+    else localStorage.setItem(key, value)
   } catch {
     // Not persisted; still applied for this session.
   }
 }
 
-/** Applies the saved choice before the first paint. */
+// Windows draws its own menus and scrollbars in the window's theme.
+function themeWindow() {
+  if (isAndroid || !('runtime' in window)) return
+  if (theme.value === 'light') WindowSetLightTheme()
+  else if (theme.value === 'dark') WindowSetDarkTheme()
+  else WindowSetSystemDefaultTheme()
+}
+
+export function setTheme(t: Theme) {
+  theme.value = t
+  crossfade()
+  themeWindow()
+  store(KEY, t === 'system' ? null : t)
+}
+
+export function setAccent(a: Accent) {
+  accent.value = a
+  crossfade()
+  store(ACCENT_KEY, a === 'blue' ? null : a)
+}
+
+/** Applies the saved choices before the first paint. */
 export function initTheme() {
-  apply(theme.value)
-  systemDark?.addEventListener('change', styleSystemBars)
+  apply()
+  themeWindow()
+  systemDark?.addEventListener('change', apply)
 }

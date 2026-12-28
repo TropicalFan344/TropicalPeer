@@ -1,186 +1,261 @@
 @import "tailwindcss";
-@import "@fontsource-variable/jost";
 
-/* Burle Marx Garden: limestone pavement ground, a jungle-green rail, basalt
-   ink, flat garden-bed colours. Every neutral is tinted from jungle or stone.
-   Components use the Tailwind names in @theme below; only this file knows
-   the values, so light and night-garden (dark) switch here. */
+/* macOS 27 look (docs/macos-kit-tokens.md). Components use the Tailwind names
+   in @theme below; only this file knows the values. theme.svelte.ts sets
+   data-theme to the theme in effect and data-accent to the chosen accent. */
 :root {
-  --ground: #eef0ea;
-  --surface: #fbfcf9;
-  --surface-2: #e3e8df;
-  --line: #d3dacf;
-  /* Edges that show where a control is (fields, the theme tray): 3:1 on
-     surface and ground (WCAG 1.4.11). Hairline dividers stay --line. */
-  --line-strong: #7a8a80;
-  --ink: #17211c;
-  --muted: #536259;
+  --ground: #ffffff;
+  --surface: #f7f7f7; /* group box */
+  --surface-2: rgb(0 0 0 / 0.06);
+  --raised: #ffffff; /* fields, sheets */
+  --sidebar: #f6f6f6;
+  --line: rgb(0 0 0 / 0.08);
+  --line-strong: rgb(0 0 0 / 0.14);
+  --ink: rgb(0 0 0 / 0.85);
+  --muted: #6e6e6e;
+  --faint: #b2b2b2;
+  --select: rgb(0 0 0 / 0.055);
 
-  --rail: #0f3b2d;
-  --rail-raised: #185040;
-  --rail-ink: #e8f0ea;
-  --rail-muted: #a3bdb0;
-  /* The rail is the same jungle green in both themes, so its state colours are too. */
-  --rail-ok: #6fdba6;
-  --rail-info: #8fb6f7;
-  --rail-alert: #f2826a;
-  --rail-alert-ink: #2a0f09;
+  --fill: rgb(0 0 0 / 0.08);
+  --fill-pressed: rgb(0 0 0 / 0.16);
+  --fill-off: rgb(0 0 0 / 0.1);
 
-  --primary: #146c4c;
-  --primary-hover: #0f5a3e;
-  --primary-ink: #ffffff;
-  --primary-soft: #d6eadf;
+  --accent: #0088ff;
+  --accent-text: #0067c2;
+  --accent-ink: #ffffff;
+  --select-strong: #0069f9; /* menu highlight */
 
-  --sea: #2357c4;
-  --sea-soft: #dbe5f7;
-  --heliconia: #c2412a;
-  --heliconia-soft: #f8e6e0; /* bad text on it stays above 4.5:1 */
-  /* The incoming-offer field: full heliconia, the one loud surface in the app. */
-  --offer: #a8331d;
-  --offer-ink: #ffffff;
-  --offer-muted: #ffd9ce;
+  --red: #ff383c;
+  --orange: #ff8d28;
+  --yellow: #ffcc00;
+  --green: #34c759;
+  --blue: #0088ff;
 
-  --ok: #16774b;
-  --warn: #8a5e00;
-  --bad: #bf3229;
-  --bad-ink: #ffffff; /* text on bad */
+  --ok: #1a7f37;
+  --warn: #9a5b00;
+  --bad: #d70015;
+  --bad-ink: #ffffff;
+  --bad-soft: rgb(255 56 60 / 0.12);
+  --info: #0067c2;
+  --info-soft: rgb(0 136 255 / 0.12);
 
-  /* Garden beds (peer marks): jungle, moss, ochre, heliconia, iresine, sea,
-     silver-leaf. Dark enough for white initials in both themes. */
-  --bed-1: #1f5e44;
-  --bed-2: #55732f;
-  --bed-3: #9a6c0d;
-  --bed-4: #b23d27;
-  --bed-5: #7a2e52;
-  --bed-6: #2357c4;
-  --bed-7: #5f776c;
-  /* Behind dialogs: shade tinted from the jungle, never plain black. */
-  --scrim: rgb(9 32 24 / 0.42);
+  /* Peer marks: system colours, dark enough for white initials. */
+  --bed-1: #0078f0;
+  --bed-2: #248a3d;
+  --bed-3: #b86a00;
+  --bed-4: #d70015;
+  --bed-5: #a23bbd;
+  --bed-6: #5c50e6;
+  --bed-7: #6c6c70;
 
-  /* The Copacabana pavement: basalt waves laid on white stone. */
-  --wave-ink: #17211c;
-  --wave-ground: #fbfcf9;
+  --scrim: rgb(171 171 171 / 0.6);
+  --material: rgb(250 250 250 / 0.82);
+  --material-solid: #f9f9f9;
 
-  --shadow: 0 1px 2px rgb(23 33 28 / 0.06), 0 6px 20px -8px rgb(23 33 28 / 0.18);
-  --shadow-float: 0 2px 4px rgb(23 33 28 / 0.08), 0 18px 40px -12px rgb(23 33 28 / 0.35);
+  --shadow: 0 0 0 0.5px rgb(0 0 0 / 0.04);
+  --shadow-float: 0 18px 46px rgb(0 0 0 / 0.25), 0 0 0 0.5px rgb(0 0 0 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.9);
   color-scheme: light;
 }
 
-/* Night garden: when the OS is dark (unless Light was picked in Settings),
-   or when Dark was picked. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --ground: #111c18;
-    --surface: #172520;
-    --surface-2: #1f3029;
-    --line: #2b4137;
-    --line-strong: #668073;
-    --ink: #e2ebe5;
-    --muted: #95a99f;
-
-    --rail: #0f3b2d;
-    --rail-raised: #1a5442;
-    --rail-ink: #e8f0ea;
-    --rail-muted: #9fbcae;
-
-    --primary: #3cb483;
-    --primary-hover: #52c595;
-    --primary-ink: #04221a;
-    --primary-soft: #143a2c;
-
-    --sea: #7aa4f2;
-    --sea-soft: #182a4b;
-    --heliconia: #f2826a;
-    --heliconia-soft: #4a2218;
-
-    --ok: #4cc38a;
-    --warn: #e2b341;
-    --bad: #f06a60;
-    --bad-ink: #2a0f09;
-
-    --wave-ink: #e2ebe5;
-    --wave-ground: #1f3029;
-
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 6px 20px -8px rgb(0 0 0 / 0.5);
-    --shadow-float: 0 2px 4px rgb(0 0 0 / 0.4), 0 18px 40px -12px rgb(0 0 0 / 0.7);
-    color-scheme: dark;
-  }
-}
 :root[data-theme="dark"] {
-  --ground: #111c18;
-  --surface: #172520;
-  --surface-2: #1f3029;
-  --line: #2b4137;
-  --line-strong: #668073;
-  --ink: #e2ebe5;
-  --muted: #95a99f;
+  --ground: #1e1e1e;
+  --surface: #262626;
+  --surface-2: rgb(255 255 255 / 0.08);
+  --raised: #1e1e1e;
+  --sidebar: #161616;
+  --line: rgb(255 255 255 / 0.1);
+  --line-strong: rgb(255 255 255 / 0.18);
+  --ink: #ffffff;
+  --muted: #9a9a9a;
+  --faint: #5c5c5c;
+  --select: rgb(255 255 255 / 0.08);
 
-  --rail: #0f3b2d;
-  --rail-raised: #1a5442;
-  --rail-ink: #e8f0ea;
-  --rail-muted: #9fbcae;
+  --fill: rgb(255 255 255 / 0.08);
+  --fill-pressed: rgb(255 255 255 / 0.16);
+  --fill-off: rgb(255 255 255 / 0.12);
 
-  --primary: #3cb483;
-  --primary-hover: #52c595;
-  --primary-ink: #04221a;
-  --primary-soft: #143a2c;
+  --accent: #0091ff;
+  --accent-text: #3aa9ff;
 
-  --sea: #7aa4f2;
-  --sea-soft: #182a4b;
-  --heliconia: #f2826a;
-  --heliconia-soft: #4a2218;
+  --red: #ff4245;
+  --orange: #ff9230;
+  --yellow: #ffd600;
+  --green: #30d158;
+  --blue: #0091ff;
 
-  --ok: #4cc38a;
-  --warn: #e2b341;
-  --bad: #f06a60;
-  --bad-ink: #2a0f09;
+  --ok: #30d158;
+  --warn: #ffb340;
+  --bad: #ff6b6e;
+  --bad-ink: #1e1e1e;
+  --bad-soft: rgb(255 66 69 / 0.2);
+  --info: #3aa9ff;
+  --info-soft: rgb(0 145 255 / 0.2);
 
-  --wave-ink: #e2ebe5;
-  --wave-ground: #1f3029;
+  --scrim: rgb(23 23 23 / 0.62);
+  --material: rgb(40 40 40 / 0.82);
+  --material-solid: #2a2a2a;
 
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 6px 20px -8px rgb(0 0 0 / 0.5);
-  --shadow-float: 0 2px 4px rgb(0 0 0 / 0.4), 0 18px 40px -12px rgb(0 0 0 / 0.7);
+  --shadow: 0 0 0 0.5px rgb(255 255 255 / 0.06);
+  --shadow-float: 0 18px 48px rgb(0 0 0 / 0.45), 0 0 0 0.5px rgb(166 166 166 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.2);
   color-scheme: dark;
 }
 
+/* Accents. Blue is the default above. */
+:root[data-accent="purple"] {
+  --accent: #cb30e0;
+  --accent-text: #9b1cae;
+  --accent-ink: #ffffff;
+  --select-strong: #b400c9;
+}
+:root[data-theme="dark"][data-accent="purple"] {
+  --accent: #db34f2;
+  --accent-text: #e86bf8;
+}
+:root[data-accent="pink"] {
+  --accent: #ff2d55;
+  --accent-text: #c50034;
+  --accent-ink: #ffffff;
+  --select-strong: #e60041;
+}
+:root[data-theme="dark"][data-accent="pink"] {
+  --accent: #ff375f;
+  --accent-text: #ff6b88;
+}
+:root[data-accent="red"] {
+  --accent: #ff383c;
+  --accent-text: #c4000f;
+  --accent-ink: #ffffff;
+  --select-strong: #e60f25;
+}
+:root[data-theme="dark"][data-accent="red"] {
+  --accent: #ff4245;
+  --accent-text: #ff6b6e;
+}
+:root[data-accent="orange"] {
+  --accent: #ff8d28;
+  --accent-text: #9a4f00;
+  --accent-ink: #ffffff;
+  --select-strong: #e77700;
+}
+:root[data-theme="dark"][data-accent="orange"] {
+  --accent: #ff9230;
+  --accent-text: #ffa857;
+}
+:root[data-accent="yellow"] {
+  --accent: #ffcc00;
+  --accent-text: #7a5c00;
+  --accent-ink: rgb(0 0 0 / 0.85);
+  --select-strong: #e8b600;
+}
+:root[data-theme="dark"][data-accent="yellow"] {
+  --accent: #ffd600;
+  --accent-text: #ffd600;
+}
+:root[data-accent="green"] {
+  --accent: #34c759;
+  --accent-text: #1a7f37;
+  --accent-ink: #ffffff;
+  --select-strong: #01a03c;
+}
+:root[data-theme="dark"][data-accent="green"] {
+  --accent: #30d158;
+  --accent-text: #4cd96f;
+}
+:root[data-accent="graphite"] {
+  --accent: #8e8e93;
+  --accent-text: #57575c;
+  --accent-ink: #ffffff;
+  --select-strong: #7a7a7f;
+}
+:root[data-theme="dark"][data-accent="graphite"] {
+  --accent: #98989d;
+  --accent-text: #b4b4b9;
+}
+
+/* Old names, until the sidebar, tab bar and offer strip are rebuilt. */
+:root {
+  --rail: var(--sidebar);
+  --rail-raised: var(--select);
+}
+
 @theme inline {
+  --color-rail: var(--rail);
+  --color-rail-raised: var(--rail-raised);
+  --color-rail-ink: var(--ink);
+  --color-rail-muted: var(--muted);
+  --color-rail-ok: var(--ok);
+  --color-rail-info: var(--info);
+  --color-rail-alert: var(--bad);
+  --color-rail-alert-ink: var(--bad-ink);
+  --color-offer: var(--surface);
+  --color-offer-ink: var(--ink);
+  --color-offer-muted: var(--muted);
   --color-ground: var(--ground);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-raised: var(--raised);
+  --color-sidebar: var(--sidebar);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
-  --color-rail: var(--rail);
-  --color-rail-raised: var(--rail-raised);
-  --color-rail-ink: var(--rail-ink);
-  --color-rail-muted: var(--rail-muted);
-  --color-rail-ok: var(--rail-ok);
-  --color-rail-info: var(--rail-info);
-  --color-rail-alert: var(--rail-alert);
-  --color-rail-alert-ink: var(--rail-alert-ink);
-  --color-primary: var(--primary);
-  --color-primary-hover: var(--primary-hover);
-  --color-primary-ink: var(--primary-ink);
-  --color-primary-soft: var(--primary-soft);
-  --color-sea: var(--sea);
-  --color-sea-soft: var(--sea-soft);
-  --color-heliconia: var(--heliconia);
-  --color-heliconia-soft: var(--heliconia-soft);
-  --color-scrim: var(--scrim);
-  --color-offer: var(--offer);
-  --color-offer-ink: var(--offer-ink);
-  --color-offer-muted: var(--offer-muted);
+  --color-faint: var(--faint);
+  --color-select: var(--select);
+  --color-fill: var(--fill);
+  --color-fill-pressed: var(--fill-pressed);
+  --color-fill-off: var(--fill-off);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-select-strong: var(--select-strong);
+  --color-red: var(--red);
+  --color-orange: var(--orange);
+  --color-yellow: var(--yellow);
+  --color-green: var(--green);
+  --color-blue: var(--blue);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-bad: var(--bad);
   --color-bad-ink: var(--bad-ink);
+  --color-bad-soft: var(--bad-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-scrim: var(--scrim);
+  --color-material: var(--material);
+  --color-material-solid: var(--material-solid);
+  --color-primary: var(--accent);
+  --color-primary-hover: color-mix(in srgb, var(--accent), black 12%);
+  --color-primary-ink: var(--accent-ink);
+  --color-primary-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  /* Accent-coloured text needs more contrast than accent fills. */
+  --text-color-primary: var(--accent-text);
+  --color-sea: var(--info);
+  --color-sea-soft: var(--info-soft);
+  --color-heliconia: var(--bad);
+  --color-heliconia-soft: var(--bad-soft);
   --shadow-card: var(--shadow);
   --shadow-float: var(--shadow-float);
-  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-display: "Jost Variable", "Segoe UI Variable Display", "Segoe UI", sans-serif;
-  --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --font-sans: -apple-system, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
+  --font-display: -apple-system, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  --ease-out-expo: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* The kit's type is 13px with 16px leading. A phone keeps its larger text. */
+@theme {
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.34;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.38;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.34;
+  --text-lg: 1.0625rem;
+  --text-lg--line-height: 1.3;
+}
+@media (max-width: 639.98px) {
+  :root {
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+  }
 }
 
 html,
@@ -205,15 +280,20 @@ body {
   background: var(--ground);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: 13px;
+  line-height: 1.38;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   /* A desktop app, not a web page. Opt back in with .selectable. */
   user-select: none;
   cursor: default;
-  caret-color: var(--primary);
+  caret-color: var(--accent);
   -webkit-tap-highlight-color: transparent;
+}
+@media (max-width: 639.98px) {
+  body {
+    font-size: 14px;
+  }
 }
 
 /* Touch: every control a fingertip can hit without aiming (44px). */
@@ -237,7 +317,6 @@ h1,
 h2,
 .display {
   font-family: var(--font-display);
-  letter-spacing: -0.01em;
   /* Not the text-wrap shorthand, which would undo truncate's nowrap. */
   text-wrap-style: balance;
 }
@@ -246,33 +325,14 @@ h2,
   user-select: text;
 }
 
-/* Touch has no hover, so presses answer instead. */
-@media (hover: none) {
-  .btn-primary:active {
-    background: var(--primary-hover);
-  }
-  .btn-secondary:active,
-  .btn-quiet:active {
-    background: var(--surface-2);
-  }
-}
-
 ::selection {
-  background: var(--primary-soft);
-  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
+/* The kit's focus ring: a soft accent halo. */
 :focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-/* Jungle-leaf barely shows on the jungle rail; the rail's own green does. */
-.rail :focus-visible {
-  outline-color: var(--rail-ok);
-}
-/* Nor does it on the offer strip's heliconia; its own ink does. */
-.on-offer :focus-visible {
-  outline-color: var(--offer-ink);
+  outline: 3.5px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  outline-offset: 0;
 }
 /* A dialog (or the page, after the skip link) takes focus only so Tab
    starts inside it; no ring for that. */
@@ -281,55 +341,122 @@ h2,
   outline: none;
 }
 
-/* Scrollbars carry the palette too. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--line) transparent;
+  scrollbar-color: color-mix(in srgb, var(--ink) 30%, transparent) transparent;
+}
+
+/* Translucent surfaces: sheets, menus, banners. Opaque where the engine
+   can't blur or the person asks for less transparency. */
+.material {
+  background: var(--material-solid);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .material {
+    background: var(--material);
+    -webkit-backdrop-filter: blur(30px) saturate(1.6);
+    backdrop-filter: blur(30px) saturate(1.6);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .material {
+    background: var(--material-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 @layer components {
   .field {
-    @apply rounded-md border border-line-strong bg-surface px-3 py-2 text-ink outline-none transition-colors
-      placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/25;
+    @apply rounded-[6px] bg-raised px-2 py-1 text-ink outline-none placeholder:text-muted;
+    min-height: 28px;
+    border: 0;
+    box-shadow: 0 0 0 1px var(--line-strong);
     user-select: text;
   }
-  .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 font-medium
-      text-primary-ink transition-[color,background-color,scale] hover:bg-primary-hover active:scale-[0.97]
-      disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-primary disabled:active:scale-100;
+  .field:focus {
+    box-shadow:
+      0 0 0 3.5px color-mix(in srgb, var(--accent) 50%, transparent),
+      inset 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent);
   }
-  .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-md border border-line bg-surface px-4 py-2
-      font-medium text-ink transition-[color,background-color,border-color,scale] hover:border-muted/50 hover:bg-surface-2
-      active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-surface disabled:active:scale-100;
+  .field.border-bad {
+    box-shadow: 0 0 0 1.5px var(--bad);
   }
-  .btn-quiet {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium text-muted
-      transition-[color,background-color,scale] hover:bg-surface-2 hover:text-ink active:scale-[0.97]
-      disabled:opacity-45 disabled:active:scale-100;
+  select.field {
+    appearance: none;
+    -webkit-appearance: none;
+    border-radius: 999px;
+    background: var(--fill)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5l3-3 3 3M2 9l3 3 3-3'/%3E%3C/svg%3E")
+      no-repeat right 10px center;
+    box-shadow: none;
+    padding-inline: 14px 28px;
+    user-select: none;
   }
-  .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-md bg-bad px-4 py-2 font-medium text-bad-ink
-      transition-[opacity,scale] hover:opacity-90 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45
-      disabled:active:scale-100;
+  select.field:focus {
+    box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--accent) 50%, transparent);
   }
-  /* Press feedback: a quick press-in, the same on every button. */
   .btn-primary,
   .btn-secondary,
-  .btn-quiet,
+  .btn-danger,
+  .btn-quiet {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full px-4 font-medium whitespace-nowrap;
+    min-height: 28px;
+    transition:
+      background-color 120ms,
+      color 120ms,
+      opacity 120ms;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .btn-primary:active {
+    background: color-mix(in srgb, var(--accent), black 20%);
+  }
+  .btn-secondary {
+    background: var(--fill);
+    color: var(--ink);
+  }
+  .btn-secondary:active {
+    background: var(--fill-pressed);
+  }
   .btn-danger {
-    transition-duration: 160ms;
-    transition-timing-function: var(--ease-out-expo);
+    background: var(--bad-soft);
+    color: var(--bad);
+  }
+  .btn-danger:active {
+    background: color-mix(in srgb, var(--red) 30%, transparent);
+  }
+  .btn-quiet {
+    @apply px-2.5 text-muted;
+  }
+  .btn-quiet:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+  .btn-quiet:active {
+    background: var(--fill-pressed);
+  }
+  .btn-primary:disabled,
+  .btn-secondary:disabled,
+  .btn-danger:disabled,
+  .btn-quiet:disabled {
+    cursor: default;
+    opacity: 0.4;
   }
   .page {
-    @apply mx-auto flex w-full max-w-[1040px] flex-col gap-8 px-10 pt-9 pb-12;
+    @apply mx-auto flex w-full max-w-[760px] flex-col gap-5 px-5 pt-4 pb-10;
     @apply max-sm:gap-6 max-sm:px-4 max-sm:pt-5 max-sm:pb-8;
   }
   .page-title {
-    @apply text-[28px] leading-tight font-medium;
+    @apply text-[22px] leading-tight font-bold;
   }
   .section-title {
-    @apply text-base font-medium;
+    @apply text-sm font-bold;
+  }
+  .group-box {
+    @apply rounded-xl bg-surface;
   }
 }
 
@@ -337,18 +464,18 @@ h2,
    One tile of the promenade's black-and-white wave, used as a mask so the
    same shape takes the right ink in light and dark. */
 .wave-fill {
-  background-color: var(--wave-ink);
+  background-color: var(--accent);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 12' preserveAspectRatio='none'%3E%3Cpath d='M0 3c7 0 7 7 14 7s7-7 14-7v9H0z'/%3E%3C/svg%3E")
     repeat-x 0 0 / 28px 100%;
 }
 .wave-track {
-  background: var(--wave-ground);
+  background: var(--fill-off);
   box-shadow: inset 0 0 0 1px var(--line);
 }
 /* Laid pavement ends square at its leading edge, like the last row of stones. */
 .wave-laid {
   width: 2px;
-  background: var(--wave-ink);
+  background: var(--accent);
 }
 /* Waves that move: the pattern sits one tile wider than its box and slides
    by one tile, forever (transform only, so it stays off the paint path).
@@ -387,13 +514,6 @@ h2,
   .wave-edge {
     transition: none;
   }
-  /* Buttons answer with their colour alone. */
-  .btn-primary:active,
-  .btn-secondary:active,
-  .btn-quiet:active,
-  .btn-danger:active {
-    scale: none;
-  }
   /* Busy still shows, breathing instead of turning. */
   .animate-spin {
     animation: breathe 2s ease-in-out infinite;
@@ -418,9 +538,9 @@ h2,
   width: 1rem;
   height: 1rem;
   margin: 0;
-  border: 1.5px solid var(--muted);
-  border-radius: 4px;
-  background: var(--surface);
+  border: 0;
+  border-radius: 5.5px;
+  background: var(--fill-off);
   cursor: pointer;
   transition:
     background-color 120ms,
@@ -430,14 +550,13 @@ h2,
   content: "";
   width: 0.625rem;
   height: 0.625rem;
-  background: var(--primary-ink);
+  background: var(--accent-ink);
   clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
   transform: scale(0);
   transition: transform 120ms var(--ease-out-expo);
 }
 .check:checked {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--accent);
 }
 .check:checked::before {
   transform: scale(1);
@@ -466,23 +585,23 @@ h2,
   width: 1rem;
   height: 1rem;
   margin: 0;
-  border: 1.5px solid var(--muted);
+  border: 0;
   border-radius: 9999px;
-  background: var(--surface);
+  background: var(--fill-off);
   cursor: pointer;
   transition: border-color 120ms;
 }
 .radio::before {
   content: "";
-  width: 0.5rem;
-  height: 0.5rem;
+  width: 0.3rem;
+  height: 0.3rem;
   border-radius: 9999px;
-  background: var(--primary);
+  background: var(--accent-ink);
   transform: scale(0);
   transition: transform 120ms var(--ease-out-expo);
 }
 .radio:checked {
-  border-color: var(--primary);
+  background: var(--accent);
 }
 .radio:checked::before {
   transform: scale(1);
@@ -508,7 +627,7 @@ input[type="number"]::-webkit-outer-spin-button {
 [data-slot][data-lifted] > article {
   scale: 1.03;
   box-shadow: var(--shadow-float);
-  border-color: var(--primary);
+  border-color: var(--accent);
 }
 @media (prefers-reduced-motion: reduce) {
   [data-slot] > article {
