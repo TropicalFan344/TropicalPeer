@@ -56,7 +56,7 @@ func main() {
 		background = &options.RGBA{}
 	}
 
-	err := wails.Run(&options.App{
+	opts := &options.App{
 		// One copy per profile: opening the app again brings the running
 		// window forward. (Two copies with one identity would keep taking
 		// the server registration from each other.) A different
@@ -91,7 +91,9 @@ func main() {
 			TitleBar: mac.TitleBarHiddenInset(),
 			About:    &mac.AboutInfo{Title: "TropicalPeer", Message: "Peer-to-peer file drop"},
 		},
-	})
+	}
+	addBackdrop(opts)
+	err := wails.Run(opts)
 	if err != nil {
 		log.Fatal(err)
 	}
