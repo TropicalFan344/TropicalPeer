@@ -18,6 +18,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/menu"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
+	"github.com/wailsapp/wails/v2/pkg/options/linux"
 	"github.com/wailsapp/wails/v2/pkg/options/mac"
 	"github.com/wailsapp/wails/v2/pkg/options/windows"
 
@@ -47,6 +48,14 @@ func main() {
 		appMenu.Append(menu.WindowMenu())
 	}
 
+	// The window is drawn like a Mac's. On Windows and Linux it has no system
+	// frame and the page draws the window buttons; a Mac keeps its own, set
+	// into the page. Linux shows the page's rounded corners through.
+	background := &options.RGBA{R: 255, G: 255, B: 255, A: 255}
+	if runtime.GOOS == "linux" {
+		background = &options.RGBA{}
+	}
+
 	err := wails.Run(&options.App{
 		// One copy per profile: opening the app again brings the running
 		// window forward. (Two copies with one identity would keep taking
@@ -62,7 +71,8 @@ func main() {
 		MinWidth:         760,
 		MinHeight:        520,
 		AssetServer:      &assetserver.Options{Assets: assets},
-		BackgroundColour: &options.RGBA{R: 14, G: 22, B: 19, A: 255},
+		Frameless:        runtime.GOOS != "darwin",
+		BackgroundColour: background,
 		OnStartup:        hooks.OnStartup,
 		OnShutdown:       hooks.OnShutdown,
 		// Closing the window keeps the app running in the tray (the menu
@@ -76,8 +86,10 @@ func main() {
 		Windows: &windows.Options{
 			Theme: windows.SystemDefault,
 		},
+		Linux: &linux.Options{WindowIsTranslucent: true},
 		Mac: &mac.Options{
-			About: &mac.AboutInfo{Title: "TropicalPeer", Message: "Peer-to-peer file drop"},
+			TitleBar: mac.TitleBarHiddenInset(),
+			About:    &mac.AboutInfo{Title: "TropicalPeer", Message: "Peer-to-peer file drop"},
 		},
 	})
 	if err != nil {

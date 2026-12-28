@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageHeader from '../components/PageHeader.svelte'
   import { onDestroy } from 'svelte'
   import { RefreshCw, LoaderCircle, ChevronLeft } from '@lucide/svelte'
   import { api } from '../api'
@@ -106,24 +107,25 @@
   const relayTone = $derived<Tone>(!online ? 'muted' : net.relay ? 'ok' : strictUnforwarded ? 'bad' : 'warn')
 </script>
 
+{#snippet back()}
+  <!-- Phone: reached from Settings (the tab bar has no Network), so lead back there. -->
+  <button class="btn-quiet -ml-2.5 basis-full !justify-start sm:hidden" onclick={() => (app.page = 'settings')}>
+    <ChevronLeft size={18} /> {t('network.back')}
+  </button>
+{/snippet}
+
+<PageHeader title={t('network.title')} leading={back}>
+  <button class="btn-secondary" disabled={net.checking} onclick={() => api.recheckNetwork()}>
+    {#if net.checking}
+      <LoaderCircle size={16} class="animate-spin" /> {t('network.checking')}
+    {:else}
+      <RefreshCw size={16} /> {t('network.checkAgain')}
+    {/if}
+  </button>
+</PageHeader>
+
 <div class="page">
-  <header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-    <div>
-      <!-- Phone: reached from Settings (the tab bar has no Network), so lead back there. -->
-      <button class="btn-quiet mb-1 -ml-2.5 sm:hidden" onclick={() => (app.page = 'settings')}>
-        <ChevronLeft size={18} /> {t('network.back')}
-      </button>
-      <h1 class="page-title">{t('network.title')}</h1>
-      <p class="mt-1 text-muted">{t('network.subtitle', { checked: checkedText })}</p>
-    </div>
-    <button class="btn-secondary whitespace-nowrap" disabled={net.checking} onclick={() => api.recheckNetwork()}>
-      {#if net.checking}
-        <LoaderCircle size={16} class="animate-spin" /> {t('network.checking')}
-      {:else}
-        <RefreshCw size={16} /> {t('network.checkAgain')}
-      {/if}
-    </button>
-  </header>
+  <p class="text-muted">{t('network.subtitle', { checked: checkedText })}</p>
 
   <section class="flex items-start gap-3" aria-live="polite">
     <span class="mt-2 size-2.5 shrink-0 rounded-full {dot[verdict.tone]}" aria-hidden="true"></span>

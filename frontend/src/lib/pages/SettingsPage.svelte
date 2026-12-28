@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+  import PageHeader from '../components/PageHeader.svelte'
   import { onMount, tick } from 'svelte'
   import { fly } from 'svelte/transition'
   import { dur, easeOutExpo } from '../motion'
@@ -261,11 +262,10 @@
   {/if}
 {/snippet}
 
+<PageHeader title={t('settings.title')} />
+
 <div class="page">
-  <header>
-    <h1 class="page-title">{t('settings.title')}</h1>
-    <p class="mt-1 text-muted">{t('settings.subtitle')}</p>
-  </header>
+  <p class="text-muted">{t('settings.subtitle')}</p>
 
   <form id="settings-form" class="flex flex-col {barShown ? 'over-bar' : ''}" onsubmit={save} oninput={() => (error = '')} novalidate>
     <section class="row">
@@ -555,7 +555,7 @@
     <!-- The bar rises only when there is something to save. -->
     {#if barShown}
     <div
-      class="sticky bottom-0 -mx-10 mt-2 flex items-center justify-end gap-3 border-t border-line bg-ground px-10 py-4
+      class="sticky bottom-0 -mx-5 mt-2 flex items-center justify-end gap-3 border-t border-line bg-ground px-5 py-3
         max-sm:-mx-4 max-sm:flex-wrap max-sm:px-4 max-sm:py-3"
       transition:fly={{ y: 24, duration: dur(220), easing: easeOutExpo }}
     >

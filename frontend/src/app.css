@@ -321,6 +321,27 @@ h2,
   text-wrap-style: balance;
 }
 
+/* The frameless window is moved by its bars; controls on them stay controls. */
+.drag {
+  --wails-draggable: drag;
+}
+.drag :is(button, a, input, select, label) {
+  --wails-draggable: no-drag;
+}
+/* Frameless on Windows and Linux: the app rounds its own window. Fixed
+   children (sheets, banners) are clipped with it. */
+html.rounded-window,
+html.rounded-window body {
+  background: transparent;
+}
+html.rounded-window #app {
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--ground);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transform: translateZ(0);
+}
+
 .selectable {
   user-select: text;
 }
@@ -445,6 +466,7 @@ h2,
     cursor: default;
     opacity: 0.4;
   }
+  /* The header above holds the title; content starts under it. */
   .page {
     @apply mx-auto flex w-full max-w-[760px] flex-col gap-5 px-5 pt-4 pb-10;
     @apply max-sm:gap-6 max-sm:px-4 max-sm:pt-5 max-sm:pb-8;

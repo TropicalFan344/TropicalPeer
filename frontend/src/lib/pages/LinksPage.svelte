@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageHeader from '../components/PageHeader.svelte'
   import { Link2, Upload } from '@lucide/svelte'
   import { flip } from 'svelte/animate'
   import { slide } from 'svelte/transition'
@@ -10,17 +11,15 @@
   import { dur, easeOutExpo } from '../motion'
 </script>
 
+<PageHeader title={t('links.title')}>
+  <!-- The empty block below carries its own New link button. -->
+  {#if app.linksAvailable && app.links.length}
+    <button class="btn-primary" data-new-link onclick={pickAndShareLink}><Link2 size={16} /> {t('links.new')}</button>
+  {/if}
+</PageHeader>
+
 <div class="page">
-  <header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-    <div>
-      <h1 class="page-title">{t('links.title')}</h1>
-      <p class="mt-1 max-w-[60ch] text-muted">{t('links.subtitle')}</p>
-    </div>
-    <!-- The empty block below carries its own New link button. -->
-    {#if app.linksAvailable && app.links.length}
-      <button class="btn-primary whitespace-nowrap" data-new-link onclick={pickAndShareLink}><Link2 size={16} /> {t('links.new')}</button>
-    {/if}
-  </header>
+  <p class="max-w-[60ch] text-muted">{t('links.subtitle')}</p>
 
   {#if !app.linksAvailable}
     <section class="border-t border-line pt-8">

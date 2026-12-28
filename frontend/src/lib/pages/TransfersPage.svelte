@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageHeader from '../components/PageHeader.svelte'
   import TransferRow from '../components/TransferRow.svelte'
   import TextRow from '../components/TextRow.svelte'
   import { api, isActive, isAndroid, type TextMsg, type Transfer } from '../api'
@@ -23,16 +24,14 @@
   const clearable = $derived(finished.some((i) => i.transfer || !i.text?.unread))
 </script>
 
+<PageHeader title={t('transfers.title')}>
+  {#if clearable}
+    <button class="btn-secondary" onclick={() => api.clearFinishedTransfers()}>{t('transfers.clear')}</button>
+  {/if}
+</PageHeader>
+
 <div class="page">
-  <header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-    <div>
-      <h1 class="page-title">{t('transfers.title')}</h1>
-      <p class="mt-1 text-muted">{t('transfers.subtitle')}</p>
-    </div>
-    {#if clearable}
-      <button class="btn-secondary" onclick={() => api.clearFinishedTransfers()}>{t('transfers.clear')}</button>
-    {/if}
-  </header>
+  <p class="text-muted">{t('transfers.subtitle')}</p>
 
   {#if app.transfers.length === 0 && app.texts.length === 0}
     <section class="border-t border-line pt-8">

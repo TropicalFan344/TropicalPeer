@@ -15,6 +15,9 @@
   import NetworkPage from './lib/pages/NetworkPage.svelte'
   import LinksPage from './lib/pages/LinksPage.svelte'
   import Pager from './lib/components/Pager.svelte'
+  import TrafficLights from './lib/components/TrafficLights.svelte'
+  import { ownWindowButtons } from './lib/window'
+  import { WindowIsMaximised } from '../wailsjs/runtime/runtime'
   import { app, initState } from './lib/state.svelte'
   import { initDrop } from './lib/drop.svelte'
   import { isAndroid } from './lib/api'
@@ -34,6 +37,12 @@
     initBack()
   })
 
+  // The window draws its own rounded corners, square again when maximised.
+  function corners() {
+    if (ownWindowButtons) WindowIsMaximised().then((max) => document.documentElement.classList.toggle('rounded-window', !max))
+  }
+  onMount(corners)
+
   // Desktop: the nav indicator follows the page (the pager drives it on Android).
   $effect(() => {
     if (!swipePages) setNavPos(navIndex(app.page))
@@ -47,9 +56,15 @@
   })
 </script>
 
-<!-- Desktop: the jungle rail on the left. Phone: the same garden turned on
-     its side, content above and the tab bar along the bottom. -->
-<!-- The keyboard's way past the rail, straight to the page. -->
+<!-- Desktop: the sidebar on the left. Phone: content above and the tab bar
+     along the bottom. -->
+<svelte:window onresize={corners} />
+
+{#if ownWindowButtons}
+  <TrafficLights />
+{/if}
+
+<!-- The keyboard's way past the sidebar, straight to the page. -->
 <a
   href="#content"
   class="sr-only rounded-md bg-surface text-sm font-medium text-ink shadow-float focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2.5"

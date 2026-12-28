@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageHeader from '../components/PageHeader.svelte'
   import { CloudOff, Plus } from '@lucide/svelte'
   import { flip } from 'svelte/animate'
   import { fade, scale } from 'svelte/transition'
@@ -44,44 +45,45 @@
   }
 </script>
 
+<PageHeader title={t('peers.title')}>
+  {#if app.peers.length}
+    <button class="btn-primary" onclick={() => (adding = true)}>
+      <Plus size={16} /> {t('peers.add')}
+    </button>
+  {/if}
+</PageHeader>
+
 <div class="page">
-  <header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-    <div>
-      <h1 class="page-title">{t('peers.title')}</h1>
-      <!-- With nothing paired the empty state below does the explaining. -->
-      {#if app.peers.length}
-        <p class="mt-1 text-muted">
-          {#if drag.active}
-            {t('peers.dropHint')}
-          {:else if isAndroid}
-            {t('peers.subtitleTouch')}
-          {:else}
-            {t(isMac ? 'peers.subtitleMac' : 'peers.subtitle')}
-          {/if}
+  <!-- Nothing to say leaves no gap. -->
+  <div class={app.peers.length || (!app.server.online && app.server.error) ? '' : 'hidden'}>
+    <!-- With nothing paired the empty state below does the explaining. -->
+    {#if app.peers.length}
+      <p class="text-muted">
+        {#if drag.active}
+          {t('peers.dropHint')}
+        {:else if isAndroid}
+          {t('peers.subtitleTouch')}
+        {:else}
+          {t(isMac ? 'peers.subtitleMac' : 'peers.subtitle')}
+        {/if}
+      </p>
+    {/if}
+    <!-- Quiet: it usually comes back by itself, but sending can't work meanwhile. -->
+    <div aria-live="polite">
+      {#if !app.server.online && app.server.error}
+        <p class="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-warn">
+          <CloudOff size={15} strokeWidth={1.75} class="shrink-0" aria-hidden="true" />
+          <span>{t('peers.notConnected')}</span>
+          <button
+            class="font-medium text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary pointer-coarse:py-3"
+            onclick={() => (app.page = 'network')}
+          >
+            {t('peers.seeWhy')}
+          </button>
         </p>
       {/if}
-      <!-- Quiet: it usually comes back by itself, but sending can't work meanwhile. -->
-      <div aria-live="polite">
-        {#if !app.server.online && app.server.error}
-          <p class="mt-2 flex flex-wrap items-center gap-x-2 text-sm text-warn">
-            <CloudOff size={15} strokeWidth={1.75} class="shrink-0" aria-hidden="true" />
-            <span>{t('peers.notConnected')}</span>
-            <button
-              class="font-medium text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary pointer-coarse:py-3"
-              onclick={() => (app.page = 'network')}
-            >
-              {t('peers.seeWhy')}
-            </button>
-          </p>
-        {/if}
-      </div>
     </div>
-    {#if app.peers.length}
-      <button class="btn-primary whitespace-nowrap" onclick={() => (adding = true)}>
-        <Plus size={18} /> {t('peers.add')}
-      </button>
-    {/if}
-  </header>
+  </div>
 
   {#if app.peers.length === 0}
     <section class="flex items-start gap-8 border-t border-line pt-8 max-sm:flex-col max-sm:gap-6">
