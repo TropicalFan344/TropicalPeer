@@ -20,21 +20,36 @@
   --raised: #ffffff; /* fields, sheets */
   --sidebar: #fbfbfb;
   --line: rgb(0 0 0 / 0.08);
+  --bar-line: rgb(0 0 0 / 0.05); /* under the toolbar */
+  --form-line: rgb(0 0 0 / 0.05); /* between form rows */
+  --field-border: rgb(0 0 0 / 0.05);
+  --menu-line: rgb(0 0 0 / 0.07);
   --line-strong: rgb(0 0 0 / 0.14);
   --ink: rgb(0 0 0 / 0.85);
-  --muted: #6e6e6e;
+  --muted: rgb(0 0 0 / 0.5);
   --faint: #b2b2b2;
   --select: rgb(0 0 0 / 0.055);
 
   --fill: rgb(0 0 0 / 0.08);
+  --fill-2: rgb(0 0 0 / 0.08); /* segmented */
+  --track: rgb(0 0 0 / 0.06);
+  --track-ring: rgb(0 0 0 / 0.07);
   --fill-pressed: rgb(0 0 0 / 0.16);
   --fill-off: rgb(0 0 0 / 0.1);
 
   --accent: #0088ff;
   --accent-vibrant: #0078f0; /* sidebar icons */
-  --accent-text: #0067c2;
   --accent-ink: #ffffff;
   --select-strong: #0069f9; /* menu highlight */
+  --accent-fill: #0080f7; /* default buttons */
+  --accent-pressed: #005ed7;
+  --accent-on: var(--accent); /* switches, checks */
+  --quiet-pressed: #005ad1;
+  --danger-fill: rgb(230 50 54 / 0.2);
+  --alert-danger: #f52f32;
+  --alert-danger-fill: rgb(245 47 50 / 0.23);
+  --knob: #ffffff;
+  --thumb: rgb(0 0 0 / 0.5);
 
   --red: #ff383c;
   --orange: #ff8d28;
@@ -62,6 +77,17 @@
   --scrim: rgb(171 171 171 / 0.6);
   --material: rgb(250 250 250 / 0.82);
   --material-solid: #f9f9f9;
+  --alert-material: rgb(250 250 250 / 0.75);
+  --note-material: rgb(245 245 245 / 0.65);
+  --note-solid: #f2f2f2;
+  --note-rim: rgb(255 255 255 / 0.6);
+  --tip-material: rgb(231 231 231 / 0.85);
+  --tip-ink: #4c4c4c;
+  --glass: #f8f8f8; /* toolbar capsules */
+  --glass-ink: #363636;
+  --glass-rim: 0 0 0 0.5px #dbdbdb, 0 8px 15px rgb(0 0 0 / 0.02);
+  --title-ink: #363636;
+  --sheet-shadow: 0 36px 100px rgb(0 0 0 / 0.4), 0 0 1px rgb(0 0 0 / 0.8);
 
   --shadow: 0 0 0 0.5px rgb(0 0 0 / 0.04);
   --shadow-float: 0 18px 46px rgb(0 0 0 / 0.25), 0 0 0 0.5px rgb(0 0 0 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.9);
@@ -75,19 +101,34 @@
   --raised: #1e1e1e;
   --sidebar: #0a0a0a;
   --line: rgb(255 255 255 / 0.1);
+  --bar-line: rgb(255 255 255 / 0.1);
+  --form-line: rgb(255 255 255 / 0.05);
+  --field-border: rgb(255 255 255 / 0.04);
+  --menu-line: rgb(255 255 255 / 0.08);
   --line-strong: rgb(255 255 255 / 0.18);
   --ink: #ffffff;
-  --muted: #9a9a9a;
+  --muted: rgb(255 255 255 / 0.55);
   --faint: #5c5c5c;
   --select: rgb(255 255 255 / 0.055);
 
-  --fill: rgb(255 255 255 / 0.08);
+  --fill: rgb(255 255 255 / 0.07);
+  --fill-2: rgb(255 255 255 / 0.08);
+  --track: rgb(255 255 255 / 0.08);
+  --track-ring: rgb(255 255 255 / 0.04);
   --fill-pressed: rgb(255 255 255 / 0.16);
-  --fill-off: rgb(255 255 255 / 0.12);
+  --fill-off: rgb(255 255 255 / 0.1);
 
   --accent: #0091ff;
   --accent-vibrant: #0a99ff;
-  --accent-text: #3aa9ff;
+  --accent-fill: #0091ff;
+  --accent-pressed: #24b3ff;
+  --accent-on: color-mix(in srgb, var(--accent), white 5%);
+  --quiet-pressed: #0063d1;
+  --danger-fill: rgb(255 102 105 / 0.2);
+  --alert-danger: #ff4747;
+  --alert-danger-fill: rgb(255 71 71 / 0.25);
+  --knob: rgb(255 255 255 / 0.85);
+  --thumb: rgb(255 255 255 / 0.55);
 
   --red: #ff4245;
   --orange: #ff9230;
@@ -106,6 +147,17 @@
   --scrim: rgb(23 23 23 / 0.62);
   --material: rgb(40 40 40 / 0.82);
   --material-solid: #2a2a2a;
+  --alert-material: rgb(30 30 30 / 0.82);
+  --note-material: rgb(45 45 45 / 0.65);
+  --note-solid: #2a2a2a;
+  --note-rim: rgb(171 171 171 / 0.4);
+  --tip-material: rgb(38 38 38 / 0.8);
+  --tip-ink: rgb(255 255 255 / 0.96);
+  --glass: rgb(255 255 255 / 0.08);
+  --glass-ink: rgb(255 255 255 / 0.96);
+  --glass-rim: inset 0 0 0 0.5px rgb(255 255 255 / 0.12), 0 8px 15px rgb(0 0 0 / 0.04);
+  --title-ink: rgb(255 255 255 / 0.96);
+  --sheet-shadow: 0 16px 33px rgb(0 0 0 / 0.4), 0 0 1px rgb(0 0 0 / 0.8), inset 0 0 0 1px rgb(255 255 255 / 0.2);
 
   --shadow: 0 0 0 0.5px rgb(255 255 255 / 0.06);
   --shadow-float: 0 18px 48px rgb(0 0 0 / 0.45), 0 0 0 0.5px rgb(166 166 166 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.2);
@@ -116,86 +168,83 @@
 :root[data-accent="purple"] {
   --accent: #cb30e0;
   --accent-vibrant: #b72bc9;
-  --accent-text: #9b1cae;
   --accent-ink: #ffffff;
   --select-strong: #b400c9;
 }
 :root[data-theme="dark"][data-accent="purple"] {
   --accent: #db34f2;
   --accent-vibrant: #e647fc;
-  --accent-text: #e86bf8;
 }
 :root[data-accent="pink"] {
   --accent: #ff2d55;
   --accent-vibrant: #f5234b;
-  --accent-text: #c50034;
   --accent-ink: #ffffff;
   --select-strong: #e60041;
 }
 :root[data-theme="dark"][data-accent="pink"] {
   --accent: #ff375f;
   --accent-vibrant: #ff4169;
-  --accent-text: #ff6b88;
 }
 :root[data-accent="red"] {
   --accent: #ff383c;
   --accent-vibrant: #f52f32;
-  --accent-text: #c4000f;
   --accent-ink: #ffffff;
   --select-strong: #e60f25;
 }
 :root[data-theme="dark"][data-accent="red"] {
   --accent: #ff4245;
   --accent-vibrant: #ff4747;
-  --accent-text: #ff6b6e;
 }
 :root[data-accent="orange"] {
   --accent: #ff8d28;
   --accent-vibrant: #f58625;
-  --accent-text: #9a4f00;
   --accent-ink: #ffffff;
   --select-strong: #e77700;
 }
 :root[data-theme="dark"][data-accent="orange"] {
   --accent: #ff9230;
   --accent-vibrant: #ff9e33;
-  --accent-text: #ffa857;
 }
 :root[data-accent="yellow"] {
   --accent: #ffcc00;
   --accent-vibrant: #f5c200;
-  --accent-text: #7a5c00;
   --accent-ink: rgb(0 0 0 / 0.85);
   --select-strong: #e8b600;
 }
 :root[data-theme="dark"][data-accent="yellow"] {
   --accent: #ffd600;
   --accent-vibrant: #ffe014;
-  --accent-text: #ffd600;
 }
 :root[data-accent="green"] {
   --accent: #34c759;
   --accent-vibrant: #26bf4d;
-  --accent-text: #1a7f37;
   --accent-ink: #ffffff;
   --select-strong: #01a03c;
 }
 :root[data-theme="dark"][data-accent="green"] {
   --accent: #30d158;
   --accent-vibrant: #3bdb63;
-  --accent-text: #4cd96f;
 }
 :root[data-accent="graphite"] {
   --accent: #8e8e93;
   --accent-vibrant: #848489;
-  --accent-text: #57575c;
   --accent-ink: #ffffff;
   --select-strong: #7a7a7f;
 }
 :root[data-theme="dark"][data-accent="graphite"] {
   --accent: #98989d;
   --accent-vibrant: #a2a2a7;
-  --accent-text: #b4b4b9;
+}
+
+/* The kit only draws blue; the rest follow its steps. */
+:root[data-accent]:not([data-accent="blue"]) {
+  --accent-fill: color-mix(in srgb, var(--accent), black 3%);
+  --accent-pressed: color-mix(in srgb, var(--accent), black 22%);
+  --quiet-pressed: color-mix(in srgb, var(--accent), black 30%);
+}
+:root[data-theme="dark"][data-accent]:not([data-accent="blue"]) {
+  --accent-fill: var(--accent);
+  --accent-pressed: color-mix(in srgb, var(--accent), white 16%);
 }
 
 @theme inline {
@@ -206,6 +255,11 @@
   --color-sidebar: var(--sidebar);
   --color-accent-vibrant: var(--accent-vibrant);
   --color-line: var(--line);
+  --color-bar-line: var(--bar-line);
+  --color-form-line: var(--form-line);
+  --color-title-ink: var(--title-ink);
+  --color-accent-fill: var(--accent-fill);
+  --color-fill-2: var(--fill-2);
   --color-line-strong: var(--line-strong);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
@@ -215,7 +269,6 @@
   --color-fill-pressed: var(--fill-pressed);
   --color-fill-off: var(--fill-off);
   --color-accent: var(--accent);
-  --color-accent-text: var(--accent-text);
   --color-select-strong: var(--select-strong);
   --color-red: var(--red);
   --color-orange: var(--orange);
@@ -236,8 +289,6 @@
   --color-primary-hover: color-mix(in srgb, var(--accent), black 12%);
   --color-primary-ink: var(--accent-ink);
   --color-primary-soft: color-mix(in srgb, var(--accent) 14%, transparent);
-  /* Accent-coloured text needs more contrast than accent fills. */
-  --text-color-primary: var(--accent-text);
   --color-sea: var(--info);
   --color-sea-soft: var(--info-soft);
   --color-heliconia: var(--bad);
@@ -246,7 +297,7 @@
   --shadow-float: var(--shadow-float);
   --font-sans: -apple-system, "SF Pro", "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
   --font-display: -apple-system, "SF Pro", "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  --font-mono: -apple-system, "SF Pro", "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
   --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
@@ -346,7 +397,7 @@ html.rounded-window body {
 }
 html.rounded-window #app {
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--ground);
   box-shadow: inset 0 0 0 1px var(--line-strong);
   transform: translateZ(0);
@@ -357,12 +408,19 @@ html.rounded-window #app {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent) 35%, transparent);
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+[data-theme="dark"] ::selection {
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
 }
 
 /* The kit's focus ring: a soft accent halo. */
 :focus-visible {
-  outline: 3.5px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  outline: 3.5px solid color-mix(in srgb, var(--accent) 25%, transparent);
   outline-offset: 0;
 }
 /* A dialog (or the page, after the skip link) takes focus only so Tab
@@ -373,9 +431,14 @@ html.rounded-window #app {
   outline: none;
 }
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--ink) 30%, transparent) transparent;
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: var(--thumb) padding-box;
 }
 
 /* Translucent surfaces: sheets, menus, banners. Opaque where the engine
@@ -400,10 +463,10 @@ html.rounded-window #app {
 
 @layer components {
   .field {
-    @apply rounded-[6px] bg-raised px-2 py-1 text-ink outline-none placeholder:text-muted;
+    @apply rounded-[7px] bg-raised px-2 py-1 text-ink outline-none placeholder:text-muted;
     min-height: 28px;
     border: 0;
-    box-shadow: 0 0 0 1px var(--line-strong);
+    box-shadow: 0 0 0 1px var(--field-border);
     user-select: text;
   }
   .field:focus {
@@ -420,13 +483,13 @@ html.rounded-window #app {
     border-radius: 999px;
     background: var(--fill)
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5l3-3 3 3M2 9l3 3 3-3'/%3E%3C/svg%3E")
-      no-repeat right 10px center;
+      no-repeat right 7px center;
     box-shadow: none;
-    padding-inline: 14px 28px;
+    padding-inline: 12px 28px;
     user-select: none;
   }
   select.field:focus {
-    box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--accent) 50%, transparent);
+    box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--accent) 25%, transparent);
   }
   .btn-primary,
   .btn-secondary,
@@ -440,11 +503,11 @@ html.rounded-window #app {
       opacity 120ms;
   }
   .btn-primary {
-    background: var(--accent);
+    background: var(--accent-fill);
     color: var(--accent-ink);
   }
   .btn-primary:active {
-    background: color-mix(in srgb, var(--accent), black 20%);
+    background: var(--accent-pressed);
   }
   .btn-secondary {
     background: var(--fill);
@@ -454,21 +517,19 @@ html.rounded-window #app {
     background: var(--fill-pressed);
   }
   .btn-danger {
-    background: var(--bad-soft);
-    color: var(--bad);
+    background: var(--danger-fill);
+    color: var(--red);
   }
   .btn-danger:active {
-    background: color-mix(in srgb, var(--red) 30%, transparent);
+    background: color-mix(in srgb, var(--red) 28%, transparent);
   }
+  /* The kit's borderless button: accent words, no fill. */
   .btn-quiet {
-    @apply px-2.5 text-muted;
-  }
-  .btn-quiet:hover {
-    background: var(--surface-2);
-    color: var(--ink);
+    @apply px-2.5;
+    color: var(--accent);
   }
   .btn-quiet:active {
-    background: var(--fill-pressed);
+    color: var(--quiet-pressed);
   }
   .btn-primary:disabled,
   .btn-secondary:disabled,
@@ -476,6 +537,25 @@ html.rounded-window #app {
   .btn-quiet:disabled {
     cursor: default;
     opacity: 0.4;
+  }
+  /* A mouse gets the kit's regular size: 24px with 6px corners. */
+  @media (min-width: 640px) and (pointer: fine) {
+    .btn-primary,
+    .btn-secondary,
+    .btn-danger,
+    .btn-quiet {
+      border-radius: 6px;
+      min-height: 24px;
+    }
+    .field {
+      border-radius: 6px;
+      min-height: 24px;
+      padding: 3px 6px;
+    }
+    select.field {
+      border-radius: 6px;
+      padding: 0 28px 0 12px;
+    }
   }
   /* The header above holds the title; content starts under it. */
   .page {
@@ -491,9 +571,41 @@ html.rounded-window #app {
   .group-box {
     @apply rounded-xl bg-surface;
   }
+  /* Grouped form: label on the left, control at the right edge. */
+  .form-group {
+    @apply flex flex-col rounded-xl bg-surface px-2.5;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: minmax(10rem, 1fr) minmax(0, 20rem);
+    align-items: start;
+    gap: 1.5rem;
+    padding-block: 12px;
+  }
+  .form-row > :nth-child(2) {
+    justify-self: end;
+    max-width: 100%;
+  }
+  .form-row + .form-row {
+    border-top: 1px solid var(--form-line);
+  }
+  /* An explanatory line under a title or in a sheet. */
+  .note {
+    @apply text-[11px] leading-[14px] text-muted max-sm:text-sm;
+  }
+  @media (max-width: 639.98px) {
+    .form-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+    .form-row > :nth-child(2) {
+      justify-self: stretch;
+    }
+  }
   /* The kit's menu: 24px rows, the accent under the one in hand. */
   .menu {
     @apply rounded-xl p-[5px] text-left shadow-float;
+    letter-spacing: -0.2px;
   }
   .menu-item {
     @apply flex min-h-6 w-full items-center gap-2 rounded-lg px-2.5 py-0.5 text-sm font-medium pointer-coarse:min-h-11;
@@ -501,31 +613,120 @@ html.rounded-window #app {
   .menu-item:hover,
   .menu-item:focus-visible {
     background: var(--select-strong);
-    color: var(--accent-ink);
+    color: var(--accent-ink) !important; /* over a red "Remove" too */
     outline: none;
   }
-  .menu-item.text-bad:hover,
-  .menu-item.text-bad:focus-visible {
-    background: var(--bad);
-    color: var(--bad-ink);
-  }
   .tooltip {
-    @apply pointer-events-none fixed z-[70] max-w-72 rounded-md px-1.5 py-[3px] text-[11px] font-medium break-words shadow-float;
+    @apply pointer-events-none fixed z-[70] max-w-72 rounded-md px-1.5 py-[3px] text-[11px] font-medium break-words;
+    background: var(--tip-material);
+    color: var(--tip-ink);
+    backdrop-filter: blur(22px) saturate(1.8);
+    box-shadow:
+      0 2px 8px rgb(0 0 0 / 0.2),
+      0 0 2px rgb(0 0 0 / 0.4);
   }
   /* A notification banner: offers, texts, passing messages. */
   .banner {
     @apply rounded-[20px];
+    background: var(--note-solid);
     box-shadow:
       0 4px 16px rgb(0 0 0 / 0.1),
-      0 0 0 0.5px var(--line-strong);
+      inset 0 0 0 0.5px var(--note-rim);
   }
-  /* An alert's answers share its width, side by side while they fit. */
+  @supports (backdrop-filter: blur(1px)) {
+    .banner {
+      background: var(--note-material);
+      backdrop-filter: blur(15px);
+    }
+  }
+  .banner .btn-primary,
+  .banner .btn-secondary {
+    border-radius: 999px;
+    min-height: 28px;
+  }
+  /* A sheet's buttons stay put while what is above them scrolls. */
+  .sheet-actions {
+    @apply sticky bottom-0 -mx-5 mt-3 flex justify-end gap-2 bg-ground px-5 pt-2 pb-5 max-sm:static max-sm:mx-0 max-sm:flex-col-reverse max-sm:bg-transparent max-sm:px-0 max-sm:pb-0;
+  }
+  /* An alert's answers: 28px capsules sharing its width, side by side while they fit. */
   .alert-actions {
-    @apply mt-4 flex flex-wrap-reverse gap-2;
+    @apply mt-4 flex flex-wrap-reverse gap-2 px-0;
   }
   .alert-actions > * {
     flex: 1 0 auto;
+    border-radius: 999px !important;
+    min-height: 28px !important;
   }
+  .alert-actions > .btn-danger {
+    background: var(--alert-danger-fill);
+    color: var(--alert-danger);
+  }
+}
+
+/* Sheets are opaque; alerts are the lighter glass. */
+.alert-material {
+  background: var(--material-solid);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .alert-material {
+    background: var(--alert-material);
+    backdrop-filter: blur(30px) saturate(1.2);
+  }
+}
+
+/* The toolbar's actions are glass capsules, 36px, not accent buttons. */
+@media (min-width: 640px) {
+  .toolbar .btn-primary,
+  .toolbar .btn-secondary {
+    min-height: 36px;
+    border-radius: 999px;
+    background: var(--glass);
+    color: var(--glass-ink);
+    box-shadow: var(--glass-rim);
+  }
+  .toolbar .btn-primary:active,
+  .toolbar .btn-secondary:active {
+    background: var(--fill-pressed);
+  }
+}
+
+/* A window in the background goes quiet: grey sidebar, title and controls. */
+@media (min-width: 640px) {
+  :root[data-inactive] {
+    --sidebar: #f4f4f4;
+    --title-ink: #b2b2b2;
+    --accent-fill: var(--fill);
+    --accent-pressed: var(--fill-pressed);
+    --accent-ink: var(--ink);
+    --accent-on: rgb(0 0 0 / 0.14);
+  }
+  :root[data-inactive][data-theme="dark"] {
+    --sidebar: #282828;
+    --title-ink: #4c4c4c;
+    --accent-on: rgb(255 255 255 / 0.1);
+  }
+}
+
+/* Windows 11 Acrylic behind the sidebar (set by the Go side when it applies). */
+:root[data-backdrop],
+:root[data-backdrop] body,
+:root[data-backdrop] #app {
+  background: transparent;
+}
+:root[data-backdrop] #content {
+  background: var(--ground);
+}
+:root[data-backdrop] {
+  --sidebar: rgb(250 250 250 / 0.8);
+}
+:root[data-backdrop][data-theme="dark"] {
+  --sidebar: rgb(12 12 12 / 0.85);
+}
+:root[data-backdrop][data-inactive] {
+  --sidebar: #f4f4f4;
+}
+:root[data-backdrop][data-inactive][data-theme="dark"] {
+  --sidebar: rgb(46 46 46 / 0.85);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -571,7 +772,7 @@ html.rounded-window #app {
   transition: transform 120ms var(--ease-spring);
 }
 .check:checked {
-  background: var(--accent);
+  background: var(--accent-on);
 }
 .check:checked::before {
   transform: scale(1);
@@ -616,7 +817,7 @@ html.rounded-window #app {
   transition: transform 120ms var(--ease-spring);
 }
 .radio:checked {
-  background: var(--accent);
+  background: var(--accent-on);
 }
 .radio:checked::before {
   transform: scale(1);
@@ -644,12 +845,12 @@ html.rounded-window #app {
   width: 26px;
   height: 16px;
   border-radius: 9999px;
-  background: #fff;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+  background: var(--knob);
+  box-shadow: 0 3px 36px rgb(0 0 0 / 0.05);
   transition: translate 220ms var(--ease-spring);
 }
 .switch:checked {
-  background: var(--accent);
+  background: var(--accent-on);
 }
 .switch:checked::before {
   translate: 14px 0;
