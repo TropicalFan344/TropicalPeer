@@ -99,6 +99,9 @@
         </button>
       </div>
     {/if}
+    <div class="sheet-actions max-sm:hidden">
+      <button type="button" class="btn-secondary" onclick={close}>{t('common.cancel')}</button>
+    </div>
   </Dialog>
 {/if}
 

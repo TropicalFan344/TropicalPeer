@@ -252,15 +252,15 @@
             </button>
           {:else}
             <span class="selectable min-w-0 flex-1 truncate rounded-md border border-line bg-raised px-3 py-1.5 font-mono text-xs max-sm:hidden" title={link.url}>{link.url}</span>
-            <button class="btn-secondary shrink-0 !px-3 !py-1.5 text-sm max-sm:flex-1" onclick={copy}>
+            <button class="btn-secondary shrink-0 max-sm:!px-3 max-sm:!py-1.5 max-sm:text-sm max-sm:flex-1" onclick={copy}>
               {#if copied}<Check size={15} /> {t('common.copied')}{:else}<Copy size={15} /> {t('links.copy')}{/if}
             </button>
-            <button class="btn-secondary shrink-0 !px-3 !py-1.5 text-sm sm:hidden" aria-expanded={showQr} onclick={() => (showQr = !showQr)}>
+            <button class="btn-secondary shrink-0 max-sm:!px-3 max-sm:!py-1.5 max-sm:text-sm sm:hidden" aria-expanded={showQr} onclick={() => (showQr = !showQr)}>
               <QrIcon size={15} /> {t('links.qrShow')}
             </button>
           {/if}
           {#if link.ask && offerCode}
-            {@render codeButton('btn-secondary shrink-0 !px-3 !py-1.5 text-sm max-sm:w-full')}
+            {@render codeButton('btn-secondary shrink-0 max-sm:!px-3 max-sm:!py-1.5 max-sm:text-sm max-sm:w-full')}
           {/if}
         </div>
       {:else if used}

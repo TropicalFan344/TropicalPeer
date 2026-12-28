@@ -70,7 +70,7 @@
   }
 </script>
 
-<Dialog title={t('peerSettings.title')} {onclose} width="max-w-lg">
+<Dialog title={t('peerSettings.title')} {onclose}>
   <form class="flex flex-col gap-5" onsubmit={save}>
     <!-- Identity -->
     <div class="flex items-center gap-4">
@@ -85,15 +85,15 @@
     <!-- Policy -->
     <fieldset>
       <legend class="mb-2 text-sm font-medium">{t('peerSettings.when', { name: name || peer.name })}</legend>
-      <div class="divide-y divide-line overflow-hidden rounded-xl bg-surface">
+      <div class="divide-y divide-[var(--form-line)] overflow-hidden rounded-xl bg-surface">
         {#each options as opt (opt)}
           {@const selected = policy === opt}
-          <div class="transition-colors {selected ? 'bg-primary-soft/45' : 'hover:bg-surface-2'}">
+          <div class="transition-colors {selected ? 'max-sm:bg-primary-soft/45' : 'max-sm:hover:bg-surface-2'}">
             <label class="flex cursor-pointer items-start gap-3 px-4 py-3">
               <input class="radio mt-1 shrink-0" type="radio" name="policy" value={opt} bind:group={policy} />
               <span>
                 <span class="block font-medium {opt === 'block' ? 'text-bad' : ''}">{t(`peerSettings.${opt}Title`)}</span>
-                <span class="block text-sm text-muted">{t(`peerSettings.${opt}Desc`)}</span>
+                <span class="note block">{t(`peerSettings.${opt}Desc`)}</span>
               </span>
             </label>
             {#if opt === 'auto' && selected}
@@ -103,7 +103,7 @@
                   {t('peerSettings.onlyUpTo')}
                 </label>
                 <input
-                  class="field w-24 py-1.5 disabled:opacity-50"
+                  class="field w-24 max-sm:py-1.5 disabled:opacity-50"
                   type="number"
                   min="1"
                   step="any"
@@ -111,7 +111,7 @@
                   disabled={!limitOn}
                   aria-label={t('peerSettings.sizeLimit')}
                 />
-                <select class="field py-1.5 disabled:opacity-50" bind:value={limitUnit} disabled={!limitOn} aria-label={t('peerSettings.sizeUnit')}>
+                <select class="field max-sm:py-1.5 disabled:opacity-50" bind:value={limitUnit} disabled={!limitOn} aria-label={t('peerSettings.sizeUnit')}>
                   <option>MB</option>
                   <option>GB</option>
                 </select>
@@ -136,7 +136,7 @@
         {#if saveDir}
           <button type="button" class="text-sm text-muted hover:text-ink" onclick={() => (saveDir = '')}>{t('peerSettings.useDefault')}</button>
         {/if}
-        <button type="button" class="btn-secondary px-3 py-1.5 text-sm" onclick={chooseFolder}>{t('peerSettings.change')}</button>
+        <button type="button" class="btn-secondary max-sm:px-3 max-sm:py-1.5 max-sm:text-sm" onclick={chooseFolder}>{t('peerSettings.change')}</button>
       </div>
     </div>
     {/if}
@@ -146,9 +146,9 @@
     {/if}
 
     <!-- Footer -->
-    <div class="flex items-center gap-3 border-t border-line pt-4">
-      <button type="button" class="mr-auto flex items-center gap-1.5 text-sm text-bad hover:underline" onclick={onremove}>
-        <Trash2 size={15} /> {t('peer.remove')}
+    <div class="sheet-actions max-sm:flex-row max-sm:items-center max-sm:gap-3 max-sm:border-t max-sm:border-line max-sm:pt-4">
+      <button type="button" class="btn-danger mr-auto max-sm:gap-1.5 max-sm:bg-transparent max-sm:px-0 max-sm:text-sm" onclick={onremove}>
+        <Trash2 size={15} class="sm:hidden" /> {t('peer.remove')}
       </button>
       <button type="button" class="btn-secondary" onclick={onclose}>{t('common.cancel')}</button>
       <button type="submit" class="btn-primary" disabled={saving || !name.trim()}>

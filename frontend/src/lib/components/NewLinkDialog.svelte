@@ -50,10 +50,12 @@
     { ask: false, icon: Download, title: 'links.modeShare', hint: 'links.modeShareHint' },
     { ask: true, icon: Upload, title: 'links.modeAsk', hint: 'links.modeAskHint' },
   ]
+  // Radio buttons on a desktop, cards to tap on a phone.
   const optionClass = (on: boolean) =>
-    `flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 transition-colors duration-150
-     has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary
-     ${on ? 'border-primary bg-primary-soft' : 'border-transparent bg-surface hover:bg-surface-2'}`
+    `flex cursor-pointer items-start gap-2 max-sm:gap-3 max-sm:rounded-xl max-sm:border max-sm:px-3.5 max-sm:py-3
+     transition-colors duration-150 max-sm:has-[:focus-visible]:outline-2 max-sm:has-[:focus-visible]:outline-offset-2
+     max-sm:has-[:focus-visible]:outline-primary
+     ${on ? 'max-sm:border-primary max-sm:bg-primary-soft' : 'max-sm:border-transparent max-sm:bg-surface'}`
 </script>
 
 {#if app.linkDraft}
@@ -69,15 +71,17 @@
       <!-- Files already chosen answer this one: they are to be shared. -->
       <fieldset class="mb-5">
         <legend class="mb-2 text-sm font-medium">{t('links.whatFor')}</legend>
-        <div class="grid grid-cols-2 gap-2 max-sm:grid-cols-1">
+        <div class="flex flex-col gap-3 max-sm:gap-2">
           {#each modes as m (m.title)}
             {@const Icon = m.icon}
             <label class={optionClass(asking === m.ask)}>
-              <input type="radio" name="link-mode" class="sr-only" checked={asking === m.ask} onchange={() => (asking = m.ask)} />
-              <Icon size={18} strokeWidth={1.75} class="mt-0.5 shrink-0 {asking === m.ask ? 'text-primary' : 'text-muted'}" />
+              <span class="flex max-sm:sr-only sm:mt-0.5">
+                <input type="radio" name="link-mode" class="radio" checked={asking === m.ask} onchange={() => (asking = m.ask)} />
+              </span>
+              <Icon size={18} strokeWidth={1.75} class="mt-0.5 shrink-0 sm:hidden {asking === m.ask ? 'text-primary' : 'text-muted'}" />
               <span class="min-w-0">
                 <span class="block font-medium">{t(m.title)}</span>
-                <span class="block text-sm text-muted">{t(m.hint)}</span>
+                <span class="note block">{t(m.hint)}</span>
               </span>
             </label>
           {/each}
@@ -93,15 +97,17 @@
 
     <fieldset>
       <legend class="mb-2 text-sm font-medium">{t('links.whoCan')}</legend>
-      <div class="flex flex-col gap-2">
+      <div class="flex flex-col gap-3 max-sm:gap-2">
         {#each options as o (o.title)}
           {@const Icon = o.icon}
           <label class={optionClass(unlimited === o.anyone)}>
-            <input type="radio" name="link-scope" class="sr-only" checked={unlimited === o.anyone} onchange={() => (unlimited = o.anyone)} />
-            <Icon size={18} strokeWidth={1.75} class="mt-0.5 shrink-0 {unlimited === o.anyone ? 'text-primary' : 'text-muted'}" />
+            <span class="flex max-sm:sr-only sm:mt-0.5">
+              <input type="radio" name="link-scope" class="radio" checked={unlimited === o.anyone} onchange={() => (unlimited = o.anyone)} />
+            </span>
+            <Icon size={18} strokeWidth={1.75} class="mt-0.5 shrink-0 sm:hidden {unlimited === o.anyone ? 'text-primary' : 'text-muted'}" />
             <span class="min-w-0">
               <span class="block font-medium">{t(o.title)}</span>
-              <span class="block text-sm text-muted">{t(asking ? (o.anyone ? 'links.askAnyoneHint' : 'links.askOneHint') : o.hint)}</span>
+              <span class="note block">{t(asking ? (o.anyone ? 'links.askAnyoneHint' : 'links.askOneHint') : o.hint)}</span>
             </span>
           </label>
         {/each}
@@ -113,18 +119,18 @@
         <input type="checkbox" class="check mt-0.5" bind:checked={replies} />
         <span class="min-w-0">
           <span class="block font-medium">{t('links.allowReplies')}</span>
-          <span class="block text-sm text-muted">{t(unlimited ? 'links.allowRepliesHintAnyone' : 'links.allowRepliesHintOne')}</span>
+          <span class="note block">{t(unlimited ? 'links.allowRepliesHintAnyone' : 'links.allowRepliesHintOne')}</span>
         </span>
       </label>
     {:else}
-      <p class="mt-4 text-sm text-muted">{t('links.askApproval')}</p>
+      <p class="note mt-4">{t('links.askApproval')}</p>
     {/if}
 
     {#if app.device}
-      <p class="mt-4 text-sm text-muted">{t('links.seenAs', { name: app.device.name })}</p>
+      <p class="note mt-4">{t('links.seenAs', { name: app.device.name })}</p>
     {/if}
 
-    <div class="mt-6 flex justify-end gap-3 max-sm:flex-col-reverse max-sm:items-stretch">
+    <div class="sheet-actions max-sm:mt-6">
       <button class="btn-secondary" onclick={close}>{t('common.cancel')}</button>
       <button class="btn-primary" onclick={go}>
         {#if files.length || asking}

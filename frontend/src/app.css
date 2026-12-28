@@ -157,7 +157,8 @@
   --glass-ink: rgb(255 255 255 / 0.96);
   --glass-rim: inset 0 0 0 0.5px rgb(255 255 255 / 0.12), 0 8px 15px rgb(0 0 0 / 0.04);
   --title-ink: rgb(255 255 255 / 0.96);
-  --sheet-shadow: 0 16px 33px rgb(0 0 0 / 0.4), 0 0 1px rgb(0 0 0 / 0.8), inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  --sheet-shadow: 0 16px 33px rgb(0 0 0 / 0.4), 0 0 1px rgb(0 0 0 / 0.8);
+  --sheet-rim: inset 0 0 0 1px rgb(255 255 255 / 0.2);
 
   --shadow: 0 0 0 0.5px rgb(255 255 255 / 0.06);
   --shadow-float: 0 18px 48px rgb(0 0 0 / 0.45), 0 0 0 0.5px rgb(166 166 166 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.2);
@@ -650,7 +651,7 @@ html.rounded-window #app {
   }
   /* An alert's answers: 28px capsules sharing its width, side by side while they fit. */
   .alert-actions {
-    @apply mt-4 flex flex-wrap-reverse gap-2 px-0;
+    @apply mt-3.5 flex flex-wrap-reverse gap-2 px-0;
   }
   .alert-actions > * {
     flex: 1 0 auto;
@@ -663,7 +664,29 @@ html.rounded-window #app {
   }
 }
 
+.alert-content > p {
+  padding-inline: 6px;
+  color: var(--title-ink);
+}
+
 /* Sheets are opaque; alerts are the lighter glass. */
+@media (min-width: 640px) {
+  .sheet-panel.material {
+    background: var(--ground);
+    box-shadow: var(--sheet-shadow);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* Drawn over the content: the pinned buttons would cover an inset shadow. */
+  .sheet-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--sheet-rim, none);
+    pointer-events: none;
+  }
+}
 .alert-material {
   background: var(--material-solid);
 }

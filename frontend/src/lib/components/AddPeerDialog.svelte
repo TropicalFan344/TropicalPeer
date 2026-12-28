@@ -189,10 +189,13 @@
         </button>
       {/each}
     </div>
+    <div class="sheet-actions max-sm:hidden">
+      <button type="button" class="btn-secondary" onclick={onclose}>{t('common.cancel')}</button>
+    </div>
   {:else}
     <!-- Tabs -->
     <div
-      class="relative mb-5 grid grid-cols-2 rounded-full bg-fill"
+      class="relative mb-5 grid grid-cols-2 rounded-[6px] bg-fill-2 max-sm:rounded-full"
       role="tablist"
       aria-label={t('pair.tabs')}
       tabindex="-1"
@@ -200,7 +203,7 @@
     >
       <!-- The raised tab slides across rather than jumping. -->
       <span
-        class="tab-fill pointer-events-none absolute inset-y-0 left-0 w-1/2 rounded-full bg-primary"
+        class="tab-fill pointer-events-none absolute inset-y-0 left-0 w-1/2 rounded-[6px] bg-accent-fill max-sm:rounded-full"
         style:transform={tab === 'enter' ? 'translateX(100%)' : 'none'}
         aria-hidden="true"
       ></span>
@@ -212,7 +215,7 @@
           aria-selected={tab === id}
           aria-controls="pair-panel"
           tabindex={tab === id ? 0 : -1}
-          class="relative flex items-center justify-center gap-2 rounded-full py-1.5 text-sm font-medium transition-colors duration-200
+          class="relative flex items-center justify-center gap-2 rounded-[6px] py-1 text-sm font-medium transition-colors duration-200 max-sm:rounded-full max-sm:py-1.5
             {tab === id ? 'text-primary-ink' : 'text-ink'}"
           onclick={() => selectTab(id)}
         >
@@ -261,10 +264,13 @@
               </div>
             </div>
 
-            <p class="w-full border-t border-line pt-4 text-left text-sm text-muted">
+            <p class="note w-full border-t border-line pt-4 text-left">
               {t('pair.otherDevice', { add: t('peers.add'), enter: t('pair.chooseEnter') })}
             </p>
           {/if}
+          <div class="sheet-actions self-stretch max-sm:hidden">
+      <button type="button" class="btn-secondary" onclick={onclose}>{t('common.cancel')}</button>
+    </div>
         </div>
       {:else}
         <form class="flex flex-col gap-4" onsubmit={join}>
@@ -287,12 +293,15 @@
             <p id="pair-code-hint" class="text-muted">{t('pair.codeShape')}</p>
             <p id="pair-code-error" class="text-bad empty:hidden" role="alert">{joinError}</p>
           </div>
-          <button class="btn-primary" type="submit" disabled={!codeInput.trim() || joining}>
-            {#if joining}<Spinner size={16} /> {t('pair.pairing')}{:else}{t('pair.pair')}{/if}
-          </button>
-          <p class="border-t border-line pt-4 text-sm text-muted">
+          <p class="note border-t border-line pt-4 max-sm:order-last">
             {t('pair.noCode', { add: t('peers.add'), show: t('pair.chooseShow') })}
           </p>
+          <div class="sheet-actions !mt-0">
+            <button type="button" class="btn-secondary max-sm:hidden" onclick={onclose}>{t('common.cancel')}</button>
+            <button class="btn-primary" type="submit" disabled={!codeInput.trim() || joining}>
+              {#if joining}<Spinner size={16} /> {t('pair.pairing')}{:else}{t('pair.pair')}{/if}
+            </button>
+          </div>
         </form>
       {/if}
     </div>

@@ -20,7 +20,8 @@
     title,
     onclose,
     children,
-    width = 'max-w-md',
+    // 390px is the kit's window sheet, 260px its alert.
+    width = 'sm:max-w-[390px]',
     alert = false,
   }: { title: string; onclose: () => void; children: Snippet; width?: string; alert?: boolean } = $props()
 
@@ -216,8 +217,8 @@
     transition:fade={{ duration: dur(180) }}
   ></button>
   <div
-    class="material relative flex max-h-[calc(100vh-4.5rem)] w-full flex-col rounded-[26px] shadow-float outline-none
-      {alert ? 'sm:max-w-[280px]' : width}
+    class="relative flex max-h-[calc(100vh-4.75rem)] w-full flex-col rounded-[26px] shadow-float outline-none sm:overflow-hidden
+      {alert ? 'alert-material sm:max-w-[260px]' : `material sheet-panel ${width}`}
       max-sm:max-h-[calc(100dvh-var(--sat)-1.5rem)] max-sm:max-w-none max-sm:rounded-b-none"
     bind:this={panel}
     role={alert ? 'alertdialog' : 'dialog'}
@@ -228,12 +229,13 @@
   >
     <!-- The grip says "this is a sheet" before anyone reads it. -->
     <div class="mx-auto mt-2 h-1 w-9 rounded-full bg-fill-off sm:hidden" aria-hidden="true"></div>
-    <header class="flex shrink-0 items-center justify-between gap-3 px-5 pt-5 max-sm:pt-3">
-      <h2 class="font-bold max-sm:text-lg {alert ? '' : 'text-base'}">{title}</h2>
-      <!-- An alert is answered with its buttons (or Escape). -->
+    <header class="flex shrink-0 items-center justify-between gap-3 pt-5 max-sm:pt-3 {alert ? 'px-[22px]' : 'px-5'}">
+      <h2 class="font-bold max-sm:text-lg {alert ? 'text-[13px] leading-4' : 'text-[14px]'}">{title}</h2>
+      <!-- An alert is answered with its buttons (or Escape). On a desktop a
+           sheet has a Cancel button, so ✕ is the phone's. -->
       {#if !alert}
         <button
-          class="-mr-1 rounded-full bg-fill p-1 text-muted hover:text-ink max-sm:-mr-2 max-sm:p-[13px]"
+          class="-mr-2 rounded-full bg-fill p-[13px] text-muted hover:text-ink sm:hidden"
           aria-label={t('common.close')}
           onclick={onclose}
         >
@@ -242,7 +244,8 @@
       {/if}
     </header>
     <div
-      class="min-h-0 overflow-y-auto overscroll-contain px-5 max-sm:pb-[calc(var(--sab)+1.5rem)] {alert ? 'pt-2.5 pb-4' : 'pt-4 pb-5'}"
+      class="min-h-0 overflow-y-auto overscroll-contain max-sm:pb-[calc(var(--sab)+1.5rem)]
+        {alert ? 'alert-content px-4 pt-2.5 pb-4' : 'px-5 pt-4 pb-5 sm:has-[.sheet-actions]:pb-0'}"
       bind:this={content}
     >
       {@render children()}

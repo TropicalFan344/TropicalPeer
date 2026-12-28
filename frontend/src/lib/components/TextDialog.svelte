@@ -78,6 +78,9 @@
         <Plus size={18} /> {t('peers.add')}
       </button>
     {/if}
+    <div class="sheet-actions max-sm:hidden">
+      <button type="button" class="btn-secondary" onclick={close}>{t('common.cancel')}</button>
+    </div>
   </Dialog>
 {/if}
 

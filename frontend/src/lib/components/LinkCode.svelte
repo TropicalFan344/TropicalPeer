@@ -77,7 +77,7 @@
   {:else}
     <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
       <span class="min-w-0 text-muted">{link.codeEnded}</span>
-      <button class="btn-secondary !px-3 !py-1.5 text-sm" disabled={busy} onclick={onnew}><RefreshCw size={15} /> {t('pair.newCode')}</button>
+      <button class="btn-secondary max-sm:!px-3 max-sm:!py-1.5 max-sm:text-sm" disabled={busy} onclick={onnew}><RefreshCw size={15} /> {t('pair.newCode')}</button>
     </div>
   {/if}
 </div>
