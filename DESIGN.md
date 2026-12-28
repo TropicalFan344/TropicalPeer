@@ -4,8 +4,8 @@ description: Peer-to-peer file sending for everyday people, looking and behaving
 colors:
   ground: "#ffffff"
   ground-dark: "#1e1e1e"
-  sidebar: "#f6f6f6"
-  sidebar-dark: "#161616"
+  sidebar: "#fbfbfb"
+  sidebar-dark: "#0a0a0a"
   group: "#f7f7f7"
   group-dark: "#262626"
   ink: "rgba(0,0,0,0.85)"
@@ -54,7 +54,7 @@ The name, logo and app icon are TropicalPeer's own and don't change.
 ## Colors
 
 - Neutral window: white content, a faint grey sidebar, grey group boxes. Dark is
-  `#1e1e1e` with a darker sidebar.
+  `#1e1e1e` with a near-black sidebar.
 - One accent, chosen in Settings: blue (default), purple, pink, red, orange,
   yellow, green or graphite. It marks default buttons, selection in controls,
   switches, progress and sidebar icons. Yellow takes dark text.

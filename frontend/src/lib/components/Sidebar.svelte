@@ -54,7 +54,7 @@
         aria-current={current ? 'page' : undefined}
         onclick={() => (app.page = item.page)}
       >
-        <span class="flex w-5 justify-center text-primary"><item.icon size={16} strokeWidth={2} /></span>
+        <span class="flex w-5 justify-center text-accent-vibrant"><item.icon size={16} strokeWidth={2} /></span>
         <span class="min-w-0 flex-1 truncate">{t(item.label)}</span>
         {#if count}
           <span class="pr-1 font-medium text-muted" in:fade={{ duration: dur(150) }}>{count}</span>

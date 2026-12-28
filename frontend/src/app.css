@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* Apple's SF Pro. Its licence doesn't let us ship it in the repo, so the file
+   is git-ignored: a build has it only if it's copied into public/fonts, and
+   falls back to the system's own font otherwise. */
+@font-face {
+  font-family: "SF Pro";
+  src: local("SF Pro"), url("/fonts/SF-Pro.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: block;
+}
+
 /* macOS 27 look (docs/macos-kit-tokens.md). Components use the Tailwind names
    in @theme below; only this file knows the values. theme.svelte.ts sets
    data-theme to the theme in effect and data-accent to the chosen accent. */
@@ -8,7 +18,7 @@
   --surface: #f7f7f7; /* group box */
   --surface-2: rgb(0 0 0 / 0.06);
   --raised: #ffffff; /* fields, sheets */
-  --sidebar: #f6f6f6;
+  --sidebar: #fbfbfb;
   --line: rgb(0 0 0 / 0.08);
   --line-strong: rgb(0 0 0 / 0.14);
   --ink: rgb(0 0 0 / 0.85);
@@ -21,6 +31,7 @@
   --fill-off: rgb(0 0 0 / 0.1);
 
   --accent: #0088ff;
+  --accent-vibrant: #0078f0; /* sidebar icons */
   --accent-text: #0067c2;
   --accent-ink: #ffffff;
   --select-strong: #0069f9; /* menu highlight */
@@ -62,19 +73,20 @@
   --surface: #262626;
   --surface-2: rgb(255 255 255 / 0.08);
   --raised: #1e1e1e;
-  --sidebar: #161616;
+  --sidebar: #0a0a0a;
   --line: rgb(255 255 255 / 0.1);
   --line-strong: rgb(255 255 255 / 0.18);
   --ink: #ffffff;
   --muted: #9a9a9a;
   --faint: #5c5c5c;
-  --select: rgb(255 255 255 / 0.08);
+  --select: rgb(255 255 255 / 0.055);
 
   --fill: rgb(255 255 255 / 0.08);
   --fill-pressed: rgb(255 255 255 / 0.16);
   --fill-off: rgb(255 255 255 / 0.12);
 
   --accent: #0091ff;
+  --accent-vibrant: #0a99ff;
   --accent-text: #3aa9ff;
 
   --red: #ff4245;
@@ -103,72 +115,86 @@
 /* Accents. Blue is the default above. */
 :root[data-accent="purple"] {
   --accent: #cb30e0;
+  --accent-vibrant: #b72bc9;
   --accent-text: #9b1cae;
   --accent-ink: #ffffff;
   --select-strong: #b400c9;
 }
 :root[data-theme="dark"][data-accent="purple"] {
   --accent: #db34f2;
+  --accent-vibrant: #e647fc;
   --accent-text: #e86bf8;
 }
 :root[data-accent="pink"] {
   --accent: #ff2d55;
+  --accent-vibrant: #f5234b;
   --accent-text: #c50034;
   --accent-ink: #ffffff;
   --select-strong: #e60041;
 }
 :root[data-theme="dark"][data-accent="pink"] {
   --accent: #ff375f;
+  --accent-vibrant: #ff4169;
   --accent-text: #ff6b88;
 }
 :root[data-accent="red"] {
   --accent: #ff383c;
+  --accent-vibrant: #f52f32;
   --accent-text: #c4000f;
   --accent-ink: #ffffff;
   --select-strong: #e60f25;
 }
 :root[data-theme="dark"][data-accent="red"] {
   --accent: #ff4245;
+  --accent-vibrant: #ff4747;
   --accent-text: #ff6b6e;
 }
 :root[data-accent="orange"] {
   --accent: #ff8d28;
+  --accent-vibrant: #f58625;
   --accent-text: #9a4f00;
   --accent-ink: #ffffff;
   --select-strong: #e77700;
 }
 :root[data-theme="dark"][data-accent="orange"] {
   --accent: #ff9230;
+  --accent-vibrant: #ff9e33;
   --accent-text: #ffa857;
 }
 :root[data-accent="yellow"] {
   --accent: #ffcc00;
+  --accent-vibrant: #f5c200;
   --accent-text: #7a5c00;
   --accent-ink: rgb(0 0 0 / 0.85);
   --select-strong: #e8b600;
 }
 :root[data-theme="dark"][data-accent="yellow"] {
   --accent: #ffd600;
+  --accent-vibrant: #ffe014;
   --accent-text: #ffd600;
 }
 :root[data-accent="green"] {
   --accent: #34c759;
+  --accent-vibrant: #26bf4d;
   --accent-text: #1a7f37;
   --accent-ink: #ffffff;
   --select-strong: #01a03c;
 }
 :root[data-theme="dark"][data-accent="green"] {
   --accent: #30d158;
+  --accent-vibrant: #3bdb63;
   --accent-text: #4cd96f;
 }
 :root[data-accent="graphite"] {
   --accent: #8e8e93;
+  --accent-vibrant: #848489;
   --accent-text: #57575c;
   --accent-ink: #ffffff;
   --select-strong: #7a7a7f;
 }
 :root[data-theme="dark"][data-accent="graphite"] {
   --accent: #98989d;
+  --accent-vibrant: #a2a2a7;
   --accent-text: #b4b4b9;
 }
 
@@ -178,6 +204,7 @@
   --color-surface-2: var(--surface-2);
   --color-raised: var(--raised);
   --color-sidebar: var(--sidebar);
+  --color-accent-vibrant: var(--accent-vibrant);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-ink: var(--ink);
@@ -217,8 +244,8 @@
   --color-heliconia-soft: var(--bad-soft);
   --shadow-card: var(--shadow);
   --shadow-float: var(--shadow-float);
-  --font-sans: -apple-system, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
-  --font-display: -apple-system, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, sans-serif;
+  --font-sans: -apple-system, "SF Pro", "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
+  --font-display: -apple-system, "SF Pro", "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
   --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
 }

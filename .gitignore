@@ -41,3 +41,6 @@ mobile/android-probe/.kotlin/
 .impeccable/review/
 .impeccable/questions/
 .impeccable/hook.cache.json
+
+# Apple's SF fonts: licensed for local use only, never committed.
+frontend/public/fonts/

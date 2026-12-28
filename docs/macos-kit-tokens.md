@@ -18,6 +18,9 @@ why.
 | | Light | Dark |
 |---|---|---|
 | Content | #ffffff | #1e1e1e |
+| Sidebar (opaque) | #fbfbfb | #0a0a0a |
+| Sidebar selection | black .055 | white .055 |
+| Sidebar icons, blue | #0078f0 | #0a99ff |
 | Blue accent | #0088ff | #0091ff |
 | Labels 1, 2 | black .85, .5 | white 1, .55 |
 | Fills 1–5 | black .1 .08 .05 .03 .02 | white, same |
