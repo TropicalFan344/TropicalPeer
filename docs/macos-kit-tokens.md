@@ -38,21 +38,32 @@ title3; alert title 13 bold, message 13 regular.
 ## Controls
 | | Value |
 |---|---|
-| Button, field, select | 24 high (radius 6) or 28 (capsule) |
-| Switch | 44x20 small, 54x24 regular |
+| Button, field, select | 24 high, radius 6; 28 capsule in alerts and banners |
+| Toolbar action | 36 high neutral glass capsule |
+| Field border | black .05, dark white .04; focus ring accent .5 |
+| Button focus ring | accent .25 |
+| Switch | 44x20 |
 | Checkbox, radio | 16 |
-| Segmented | accent fill, white text |
-| Group box | radius 12, fill .03 |
-| Alert | 260 wide, radius 26, 28px pill buttons |
+| Segmented | 24 high, radius 6, dividers between unselected; accent fill |
+| Group box | radius 12, fill .03; rows 12 apart, divider .05 |
+| Spinner | 8 spokes turned into a stepped arc |
+| Sheet | 390 wide, radius 26, opaque; title 14 bold; buttons 24 high, destructive far left |
+| Alert | 260 wide, radius 26, padding 20 16 16, 28px pill buttons |
 | Menu | radius 12, 24px rows, highlight #0069f9 radius 8 |
-| Notification | 344 wide, radius 20, shadow 0 4px 16px black .1 |
-| Popover, sheet | radius 20–26 |
+| Notification | 344 wide, padding 12 14 12 10, 16 apart, radius 20 |
+| Unfocused window | grey traffic lights, sidebar, title and accent controls |
 
 ## Where the app differs, and why
-- Secondary text is #6e6e6e, not black .5, which is under 4.5:1 on white.
-- Accent-coloured text is darker than accent fills, for the same reason.
-- Buttons are the 28px capsule size and switches the 44x20 size.
-- The window corner is 12, and the frameless window draws no drop shadow.
+- Icons are Lucide, not SF Symbols.
+- IDs and codes use SF Pro with fixed-width digits; the kit has no monospace.
+- The sidebar is see-through only on Windows 11 22H2 or newer (Acrylic).
+  Elsewhere it is solid.
+- Accept/Decline and Copy sit inside banners; the kit's banners have no buttons.
+- The frameless window draws no drop shadow.
 - Liquid Glass is approximated with a blur and saturation; refraction has no CSS
   equivalent.
 - The kit has no hover or pressed traffic lights; their glyphs follow macOS.
+- Below 640px (Android) the phone layout stays; it takes the colours and fonts.
+
+The kit's secondary text (black .5) is under 4.5:1 contrast on white, and so is
+the accent used as text. Both are kept as the kit has them.
