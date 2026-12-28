@@ -39,9 +39,11 @@
     initBack()
   })
 
-  // The window draws its own rounded corners, square again when maximised.
+  // On Linux the window draws its own rounded corners, square again when
+  // maximised. (Windows rounds a frameless window itself; a Mac keeps its frame.)
+  const ownCorners = ownWindowButtons && /Linux/.test(navigator.userAgent)
   function corners() {
-    if (ownWindowButtons) WindowIsMaximised().then((max) => document.documentElement.classList.toggle('rounded-window', !max))
+    if (ownCorners) WindowIsMaximised().then((max) => document.documentElement.classList.toggle('rounded-window', !max))
   }
   onMount(corners)
 
