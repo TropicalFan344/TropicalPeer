@@ -46,7 +46,7 @@ title3; alert title 13 bold, message 13 regular.
 | Checkbox, radio | 16 |
 | Segmented | 24 high, radius 6, dividers between unselected; accent fill |
 | Group box | radius 12, fill .03; rows 12 apart, divider .05 |
-| Spinner | 8 spokes turned into a stepped arc |
+| Spinner | 8 spokes, stepping round |
 | Sheet | 390 wide, radius 26, opaque; title 14 bold; buttons 24 high, destructive far left |
 | Alert | 260 wide, radius 26, padding 20 16 16, 28px pill buttons |
 | Menu | radius 12, 24px rows, highlight #0069f9 radius 8 |
