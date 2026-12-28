@@ -16,7 +16,7 @@
   import { app, openFolder, respondOffer, stopLink, stopLinkWithUndo, toast, visitorActive, visitorGotFiles } from '../state.svelte'
   import { formatSize } from '../format'
   import { t, what } from '../i18n.svelte'
-  import { dur, easeOutExpo } from '../motion'
+  import { dur, easeSpring } from '../motion'
 
   let { link }: { link: Link } = $props()
 
@@ -287,7 +287,7 @@
   </div>
 
   {#if showQr && live}
-    <div class="flex justify-center px-4 pb-4 {isAndroid ? '' : 'sm:hidden'}" transition:slide={{ duration: dur(220), easing: easeOutExpo }}>
+    <div class="flex justify-center px-4 pb-4 {isAndroid ? '' : 'sm:hidden'}" transition:slide={{ duration: dur(220), easing: easeSpring }}>
       <div class="w-full max-w-[300px] rounded-md bg-[#fbfcf9] p-2 ring-1 ring-line">
         <QrCode rows={link.qr} label={t('links.qrLabel', { what: title })} />
       </div>
@@ -295,7 +295,7 @@
   {/if}
 
   {#if codes && (link.code || link.codeEnded)}
-    <div transition:slide={{ duration: dur(220), easing: easeOutExpo }}>
+    <div transition:slide={{ duration: dur(220), easing: easeSpring }}>
       <LinkCode {link} busy={makingCode || link.offline} bind:takeFocus={focusCode} onnew={newCode} onstop={stopCode} />
     </div>
   {/if}
@@ -304,7 +304,7 @@
     <ul class="divide-y divide-line border-t border-line">
       {#each shown as v (v.session)}
         {@const offer = offerFrom(v)}
-        <li class="flex items-center gap-3.5 px-4 py-3 max-sm:flex-wrap" transition:slide={{ duration: dur(220), easing: easeOutExpo }}>
+        <li class="flex items-center gap-3.5 px-4 py-3 max-sm:flex-wrap" transition:slide={{ duration: dur(220), easing: easeSpring }}>
           <Bed name={v.name || '?'} id={v.session} size={32} />
           <div class="min-w-0 flex-1">
             <div class="truncate font-medium">{v.name || t('links.someone')}</div>

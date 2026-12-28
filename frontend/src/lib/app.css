@@ -3,5 +3,5 @@
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 260ms;
-  animation-timing-function: var(--ease-out-expo);
+  animation-timing-function: var(--ease-spring);
 }

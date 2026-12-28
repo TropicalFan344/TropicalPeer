@@ -14,7 +14,7 @@
   import { closeOnBack } from '../back'
   import { i18n, t } from '../i18n.svelte'
   import { fade, scale, slide } from 'svelte/transition'
-  import { dur, easeOutExpo } from '../motion'
+  import { dur, easeSpring } from '../motion'
 
   let { peer }: { peer: Peer } = $props()
 
@@ -186,7 +186,7 @@
   data-peer-id={peer.id}
   {onpaste}
   {oncontextmenu}
-  class="group relative flex h-full flex-col justify-center rounded-xl border bg-surface {menuOpen ? 'z-20' : ''} transition-[transform,scale,border-color,box-shadow] duration-300 ease-out-expo
+  class="group relative flex h-full flex-col justify-center rounded-xl border bg-surface {menuOpen ? 'z-20' : ''} transition-[transform,scale,border-color,box-shadow] duration-300 ease-spring
     motion-reduce:transition-[border-color,box-shadow] motion-reduce:has-[>button:active]:scale-100 has-[>button:active]:scale-[0.985]
     {dropHere
     ? 'z-10 scale-[1.03] border-primary shadow-float motion-reduce:scale-100'
@@ -207,7 +207,7 @@
         <span
           class="absolute -right-0.5 -bottom-0.5 size-3 rounded-full bg-ok ring-[2.5px] ring-surface"
           aria-hidden="true"
-          in:scale={{ start: 0.4, duration: dur(200), easing: easeOutExpo }}
+          in:scale={{ start: 0.4, duration: dur(200), easing: easeSpring }}
         ></span>
       {/if}
     </div>
@@ -249,7 +249,7 @@
   </div>
 
   {#if sending.length}
-    <div class="pointer-events-none px-4 pb-3.5" transition:slide={{ duration: dur(220), easing: easeOutExpo }}>
+    <div class="pointer-events-none px-4 pb-3.5" transition:slide={{ duration: dur(220), easing: easeSpring }}>
       <Progress value={sendingShare} waiting={sendingWaiting} height={6} label={t('peer.sendingTo', { name: peer.name })} />
     </div>
   {/if}
@@ -294,7 +294,7 @@
         aria-label={t('peer.moreOptions', { name: peer.name })}
         onkeydown={onMenuKey}
         class="material menu absolute right-0 mt-1 w-max min-w-44 origin-top-right"
-        in:scale={{ start: 0.95, duration: dur(160), easing: easeOutExpo }}
+        in:scale={{ start: 0.95, duration: dur(160), easing: easeSpring }}
         out:fade={{ duration: dur(100) }}
       >
         <button

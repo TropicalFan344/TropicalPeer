@@ -26,7 +26,7 @@
   import { initPaste } from './lib/paste.svelte'
   import { t, applyLanguage } from './lib/i18n.svelte'
   import { swipePages, navIndex, setNavPos } from './lib/nav.svelte'
-  import { dur, easeOutExpo } from './lib/motion'
+  import { dur, easeSpring } from './lib/motion'
 
   onMount(() => {
     applyLanguage()
@@ -94,7 +94,7 @@
     {:else}
       <div bind:this={scroller} class="min-h-0 flex-1 overflow-y-auto">
         {#key app.page}
-          <div in:fly={{ y: 6, duration: dur(220), easing: easeOutExpo }}>
+          <div in:fly={{ y: 6, duration: dur(220), easing: easeSpring }}>
             {#if app.page === 'peers'}
               <PeersPage />
             {:else if app.page === 'transfers'}

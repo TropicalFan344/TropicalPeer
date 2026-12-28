@@ -13,7 +13,7 @@
   import { fade, fly, scale } from 'svelte/transition'
   import { X } from '@lucide/svelte'
   import { closeOnBack } from '../back'
-  import { dur, easeOutExpo } from '../motion'
+  import { dur, easeSpring } from '../motion'
   import { t } from '../i18n.svelte'
 
   let {
@@ -89,10 +89,10 @@
   // the toolbar.
   const enter = (node: Element) =>
     phone
-      ? fly(node, { y: 48, duration: dur(280), easing: easeOutExpo })
+      ? fly(node, { y: 48, duration: dur(280), easing: easeSpring })
       : alert
-        ? scale(node, { start: 0.92, duration: dur(220), easing: easeOutExpo })
-        : fly(node, { y: -24, duration: dur(300), easing: easeOutExpo })
+        ? scale(node, { start: 0.92, duration: dur(220), easing: easeSpring })
+        : fly(node, { y: -24, duration: dur(300), easing: easeSpring })
 
   // A finger pulls the sheet down, and letting go far enough or with a flick
   // closes it. Only with its content scrolled to the top: until then the same
@@ -116,7 +116,7 @@
       if (scrim) scrim.style.opacity = String(Math.max(0, 1 - offset / sheet.offsetHeight))
     }
     const animate = (ms: number) => {
-      sheet.style.transition = `transform ${ms}ms var(--ease-out-expo)`
+      sheet.style.transition = `transform ${ms}ms var(--ease-spring)`
       if (scrim) scrim.style.transition = `opacity ${ms}ms linear`
     }
     const clear = () => {

@@ -5,6 +5,9 @@ primary_target: "frontend/src/App.svelte"
 related_targets: []
 ---
 
+> Superseded: the desktop app now follows the macOS 27 UI Kit (see DESIGN.md). Kept as history.
+
+
 # Surface: TropicalPeer app shell (all screens)
 
 Scope: the desktop app window: Peers, Transfers, Settings, dialogs, incoming-offer prompts, toasts.

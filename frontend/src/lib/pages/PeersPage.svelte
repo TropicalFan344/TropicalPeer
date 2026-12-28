@@ -10,7 +10,7 @@
   import { drag } from '../drop.svelte'
   import { api, errorText, isAndroid, isMac, type Peer } from '../api'
   import { sortable } from '../sortable'
-  import { dur, easeOutExpo } from '../motion'
+  import { dur, easeSpring } from '../motion'
   import { t, tSplit } from '../i18n.svelte'
 
   const [emptyBefore, emptyAfter] = $derived(tSplit('peers.emptyBody', 'code'))
@@ -29,7 +29,7 @@
 
   // The held card follows the pointer itself; only the others glide.
   const glide = (node: HTMLElement, rects: { from: DOMRect; to: DOMRect }) =>
-    'lifted' in node.dataset ? { duration: 0 } : flip(node, rects, { duration: dur(300), easing: easeOutExpo })
+    'lifted' in node.dataset ? { duration: 0 } : flip(node, rects, { duration: dur(300), easing: easeSpring })
 
   async function saveOrder(ids: string[]) {
     held = null
@@ -124,7 +124,7 @@
           class="slot relative"
           data-slot={peer.id}
           animate:glide
-          in:scale={{ start: 0.96, duration: dur(240), easing: easeOutExpo }}
+          in:scale={{ start: 0.96, duration: dur(240), easing: easeSpring }}
           out:fade={{ duration: dur(140) }}
         >
           <PeerCard {peer} />

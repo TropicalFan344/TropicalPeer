@@ -12,7 +12,7 @@
   import PageHeader from '../components/PageHeader.svelte'
   import { onMount, tick } from 'svelte'
   import { fly } from 'svelte/transition'
-  import { dur, easeOutExpo } from '../motion'
+  import { dur, easeSpring } from '../motion'
   import { LoaderCircle, Copy, Check, RotateCw } from '@lucide/svelte'
   import { api, errorText, isAndroid, isMac, type Settings, type Update } from '../api'
   import { app, toast, restartEngine, activeTransfers } from '../state.svelte'
@@ -562,7 +562,7 @@
     <div
       class="sticky bottom-0 -mx-5 mt-2 flex items-center justify-end gap-3 border-t border-line bg-ground px-5 py-3
         max-sm:-mx-4 max-sm:flex-wrap max-sm:px-4 max-sm:py-3"
-      transition:fly={{ y: 24, duration: dur(220), easing: easeOutExpo }}
+      transition:fly={{ y: 24, duration: dur(220), easing: easeSpring }}
     >
       {#if error && !errorField}
         <p class="mr-auto text-sm text-bad max-sm:w-full" role="alert">{error}</p>

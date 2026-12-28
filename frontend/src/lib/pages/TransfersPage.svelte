@@ -7,7 +7,7 @@
   import { t } from '../i18n.svelte'
   import { flip } from 'svelte/animate'
   import { slide } from 'svelte/transition'
-  import { dur, easeOutExpo } from '../motion'
+  import { dur, easeSpring } from '../motion'
 
   // Paused transfers aren't finished: they stay with the running ones.
   const current = (t: Transfer) => isActive(t) || t.status === 'paused'
@@ -44,7 +44,7 @@
         <h2 class="section-title">{t('transfers.inProgress')}</h2>
         <ul class="divide-y divide-line overflow-hidden rounded-xl bg-surface">
           {#each active as t (t.id)}
-            <li animate:flip={{ duration: dur(260), easing: easeOutExpo }} transition:slide={{ duration: dur(220), easing: easeOutExpo }}>
+            <li animate:flip={{ duration: dur(260), easing: easeSpring }} transition:slide={{ duration: dur(220), easing: easeSpring }}>
               <TransferRow transfer={t} />
             </li>
           {/each}
@@ -56,7 +56,7 @@
         <h2 class="section-title">{t('transfers.finished')}</h2>
         <ul class="divide-y divide-line overflow-hidden rounded-xl bg-surface">
           {#each finished as item (item.key)}
-            <li animate:flip={{ duration: dur(260), easing: easeOutExpo }} transition:slide={{ duration: dur(220), easing: easeOutExpo }}>
+            <li animate:flip={{ duration: dur(260), easing: easeSpring }} transition:slide={{ duration: dur(220), easing: easeSpring }}>
               {#if item.transfer}
                 <TransferRow transfer={item.transfer} />
               {:else if item.text}

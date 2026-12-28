@@ -53,7 +53,7 @@
 
 <style>
   .glide {
-    transition: clip-path 250ms var(--ease-out-expo);
+    transition: clip-path 250ms var(--ease-spring);
   }
   @media (prefers-reduced-motion: reduce) {
     .glide {

@@ -300,7 +300,7 @@
 
 <style>
   .tab-fill {
-    transition: transform 300ms var(--ease-out-expo);
+    transition: transform 300ms var(--ease-spring);
   }
   @media (prefers-reduced-motion: reduce) {
     .tab-fill {

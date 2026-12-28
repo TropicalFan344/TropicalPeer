@@ -220,7 +220,7 @@
   --font-sans: -apple-system, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
   --font-display: -apple-system, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
-  --ease-out-expo: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /* The kit's type is 13px with 16px leading. A phone keeps its larger text. */
@@ -541,7 +541,7 @@ html.rounded-window #app {
   background: var(--accent-ink);
   clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
   transform: scale(0);
-  transition: transform 120ms var(--ease-out-expo);
+  transition: transform 120ms var(--ease-spring);
 }
 .check:checked {
   background: var(--accent);
@@ -586,7 +586,7 @@ html.rounded-window #app {
   border-radius: 9999px;
   background: var(--accent-ink);
   transform: scale(0);
-  transition: transform 120ms var(--ease-out-expo);
+  transition: transform 120ms var(--ease-spring);
 }
 .radio:checked {
   background: var(--accent);
@@ -619,7 +619,7 @@ html.rounded-window #app {
   border-radius: 9999px;
   background: #fff;
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
-  transition: translate 220ms var(--ease-out-expo);
+  transition: translate 220ms var(--ease-spring);
 }
 .switch:checked {
   background: var(--accent);
@@ -650,9 +650,9 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 [data-slot] > article {
   transition:
-    scale 200ms var(--ease-out-expo),
-    box-shadow 200ms var(--ease-out-expo),
-    border-color 300ms var(--ease-out-expo);
+    scale 200ms var(--ease-spring),
+    box-shadow 200ms var(--ease-spring),
+    border-color 300ms var(--ease-spring);
 }
 [data-slot][data-lifted] > article {
   scale: 1.03;

@@ -14,7 +14,7 @@
   import LinksPage from '../pages/LinksPage.svelte'
   import { app } from '../state.svelte'
   import { pages, navIndex, nav, setNavPos, drivePages } from '../nav.svelte'
-  import { easeOutExpo, dur, reducedMotion } from '../motion'
+  import { easeSpring, dur, reducedMotion } from '../motion'
 
   const SLOP = 8 // px of movement before a gesture picks an axis
   const FLICK = 0.35 // px/ms: a release this fast turns the page even if short
@@ -52,7 +52,7 @@
     const t0 = performance.now()
     const step = (now: number) => {
       const p = ms ? Math.min(1, (now - t0) / ms) : 1
-      show(from + (i - from) * easeOutExpo(p))
+      show(from + (i - from) * easeSpring(p))
       if (p < 1) anim = requestAnimationFrame(step)
       else if (navIndex(app.page) !== i) app.page = pages[i]
     }

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { dur, easeOutExpo } from '../motion'
+  import { dur, easeSpring } from '../motion'
   import { fly } from 'svelte/transition'
   import { CircleCheck, CircleAlert, Info, X } from '@lucide/svelte'
   import { toasts, dismissToast } from '../state.svelte'
@@ -25,7 +25,7 @@
     <div
       role={t.kind === 'error' ? 'alert' : undefined}
       class="material banner pointer-events-auto flex items-start gap-3 p-3.5"
-      transition:fly={{ x: phone ? 0 : 40, y: phone ? -12 : 0, duration: dur(300), easing: easeOutExpo }}
+      transition:fly={{ x: phone ? 0 : 40, y: phone ? -12 : 0, duration: dur(300), easing: easeSpring }}
     >
       <Icon size={18} class="mt-px shrink-0 {tones[t.kind]}" />
       <div class="min-w-0 flex-1 text-sm">

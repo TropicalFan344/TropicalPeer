@@ -160,7 +160,7 @@ export function sortable(grid: HTMLElement, opts: SortableOptions) {
     if (lifted) {
       const { slot, start, order } = lifted
       // Settle into the slot.
-      slot.style.transition = `transform ${dur(260)}ms var(--ease-out-expo)`
+      slot.style.transition = `transform ${dur(260)}ms var(--ease-spring)`
       slot.style.transform = ''
       delete slot.dataset.lifted
       setTimeout(() => (slot.style.transition = ''), dur(260))

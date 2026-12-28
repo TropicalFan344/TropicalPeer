@@ -5,7 +5,7 @@
   import { t } from '../i18n.svelte'
   import { fade, scale } from 'svelte/transition'
   import { zoomFromTitleBar } from '../window'
-  import { dur, easeOutExpo } from '../motion'
+  import { dur, easeSpring } from '../motion'
   import { swipePages, navIndicator } from '../nav.svelte'
 
   const items: { page: Page; label: string; icon: typeof Users }[] = [
@@ -61,7 +61,7 @@
         {/if}
         <!-- Someone is waiting for an answer: worth more than a plain count. -->
         {#if offers}
-          <span class="min-w-5 rounded-full bg-bad px-1.5 text-center text-xs font-semibold text-bad-ink" in:scale={{ start: 0.6, duration: dur(180), easing: easeOutExpo }}>
+          <span class="min-w-5 rounded-full bg-bad px-1.5 text-center text-xs font-semibold text-bad-ink" in:scale={{ start: 0.6, duration: dur(180), easing: easeSpring }}>
             {offers}
           </span>
         {/if}
@@ -111,7 +111,7 @@
 <style>
   .glide {
     transition:
-      transform 300ms var(--ease-out-expo),
+      transform 300ms var(--ease-spring),
       opacity 200ms;
   }
   @media (prefers-reduced-motion: reduce) {

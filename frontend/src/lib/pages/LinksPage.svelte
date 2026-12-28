@@ -8,7 +8,7 @@
   import { isAndroid } from '../api'
   import { drag } from '../drop.svelte'
   import { t } from '../i18n.svelte'
-  import { dur, easeOutExpo } from '../motion'
+  import { dur, easeSpring } from '../motion'
 </script>
 
 <PageHeader title={t('links.title')}>
@@ -42,14 +42,14 @@
     {#if drag.active}
       <div
         class="rounded-xl border border-dashed border-primary bg-primary-soft px-5 py-4 text-sm font-medium"
-        transition:slide={{ duration: dur(180), easing: easeOutExpo }}
+        transition:slide={{ duration: dur(180), easing: easeSpring }}
       >
         {t('links.dropHint')}
       </div>
     {/if}
     <div class="flex flex-col gap-4">
       {#each app.links as link (link.id)}
-        <div data-link animate:flip={{ duration: dur(260), easing: easeOutExpo }} transition:slide={{ duration: dur(220), easing: easeOutExpo }}>
+        <div data-link animate:flip={{ duration: dur(260), easing: easeSpring }} transition:slide={{ duration: dur(220), easing: easeSpring }}>
           <LinkCard {link} />
         </div>
       {/each}

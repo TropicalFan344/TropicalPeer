@@ -8,7 +8,7 @@
   import { maxNoteBytes, maxTextBytes, textBytes, type Peer } from '../api'
   import { app, closeCompose, detach, pickAndSend, sendText, sendTo } from '../state.svelte'
   import { formatSize } from '../format'
-  import { dur, easeOutExpo } from '../motion'
+  import { dur, easeSpring } from '../motion'
   import { t } from '../i18n.svelte'
 
   let { peer }: { peer: Peer } = $props()
@@ -94,7 +94,7 @@
 <div
   class="relative z-10 -mt-1 px-4 pt-1 pb-4"
   data-no-drag
-  transition:slide={{ duration: dur(200), easing: easeOutExpo }}
+  transition:slide={{ duration: dur(200), easing: easeSpring }}
   onintroend={focus}
 >
   {#if withFiles}
