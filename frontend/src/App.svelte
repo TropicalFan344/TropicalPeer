@@ -62,7 +62,12 @@
 
 <!-- Desktop: the sidebar on the left. Phone: content above and the tab bar
      along the bottom. -->
-<svelte:window onresize={corners} />
+<!-- A window in the background goes quiet, as a Mac's does (app.css). -->
+<svelte:window
+  onresize={corners}
+  onfocus={() => document.documentElement.removeAttribute('data-inactive')}
+  onblur={() => !isAndroid && document.documentElement.setAttribute('data-inactive', '')}
+/>
 
 {#if ownWindowButtons}
   <TrafficLights />

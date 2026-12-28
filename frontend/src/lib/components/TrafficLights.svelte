@@ -53,8 +53,12 @@
     background: #43bd29;
   }
   .inactive:not(:hover) button {
-    background: var(--fill-off);
-    box-shadow: inset 0 0 0 0.5px var(--line-strong);
+    background: #e8e8e8;
+    box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.2);
+  }
+  :global([data-theme='dark']) .inactive:not(:hover) button {
+    background: #3a3a3a;
+    box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.25);
   }
   button:active {
     filter: brightness(0.8);

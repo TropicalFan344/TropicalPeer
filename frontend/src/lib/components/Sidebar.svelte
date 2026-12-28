@@ -3,9 +3,9 @@
   import { app, activeTransfers, activeVisitors, deviceOffers, linkOffers, type Page } from '../state.svelte'
   import Bed from './Bed.svelte'
   import { t } from '../i18n.svelte'
-  import { fade, scale } from 'svelte/transition'
+  import { fade } from 'svelte/transition'
   import { zoomFromTitleBar } from '../window'
-  import { dur, easeSpring } from '../motion'
+  import { dur } from '../motion'
   import { swipePages, navIndicator } from '../nav.svelte'
 
   const items: { page: Page; label: string; icon: typeof Users }[] = [
@@ -50,20 +50,15 @@
       {@const offers = item.page === 'peers' ? deviceOffers().length : item.page === 'links' ? linkOffers().length : 0}
       {@const count = item.page === 'transfers' ? active : item.page === 'links' && !offers ? downloading : 0}
       <button
-        class="relative flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-left"
+        class="relative flex h-8 items-center gap-1 rounded-lg pr-1.5 pl-[18px] text-left"
         aria-current={current ? 'page' : undefined}
         onclick={() => (app.page = item.page)}
       >
         <span class="flex w-5 justify-center text-accent-vibrant"><item.icon size={16} strokeWidth={2} /></span>
         <span class="min-w-0 flex-1 truncate">{t(item.label)}</span>
-        {#if count}
-          <span class="pr-1 font-medium text-muted" in:fade={{ duration: dur(150) }}>{count}</span>
-        {/if}
-        <!-- Someone is waiting for an answer: worth more than a plain count. -->
-        {#if offers}
-          <span class="min-w-5 rounded-full bg-bad px-1.5 text-center text-xs font-semibold text-bad-ink" in:scale={{ start: 0.6, duration: dur(180), easing: easeSpring }}>
-            {offers}
-          </span>
+        <!-- A plain number, as the kit counts: offers waiting come first. -->
+        {#if offers || count}
+          <span class="font-medium text-muted tabular-nums" in:fade={{ duration: dur(150) }}>{offers || count}</span>
         {/if}
       </button>
     {/each}
