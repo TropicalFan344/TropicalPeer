@@ -34,15 +34,15 @@
   <p class="text-muted">{t('transfers.subtitle')}</p>
 
   {#if app.transfers.length === 0 && app.texts.length === 0}
-    <section class="border-t border-line pt-8">
-      <h2 class="text-xl font-medium">{t('transfers.emptyTitle')}</h2>
+    <section class="pt-4">
+      <h2 class="text-[17px] font-bold">{t('transfers.emptyTitle')}</h2>
       <p class="mt-2 max-w-[60ch] text-muted">{t(isAndroid ? 'transfers.emptyBodyTouch' : 'transfers.emptyBody')}</p>
     </section>
   {:else}
     {#if active.length}
       <section class="flex flex-col gap-3">
         <h2 class="section-title">{t('transfers.inProgress')}</h2>
-        <ul class="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+        <ul class="divide-y divide-line overflow-hidden rounded-xl bg-surface">
           {#each active as t (t.id)}
             <li animate:flip={{ duration: dur(260), easing: easeOutExpo }} transition:slide={{ duration: dur(220), easing: easeOutExpo }}>
               <TransferRow transfer={t} />
@@ -54,7 +54,7 @@
     {#if finished.length}
       <section class="flex flex-col gap-3">
         <h2 class="section-title">{t('transfers.finished')}</h2>
-        <ul class="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+        <ul class="divide-y divide-line overflow-hidden rounded-xl bg-surface">
           {#each finished as item (item.key)}
             <li animate:flip={{ duration: dur(260), easing: easeOutExpo }} transition:slide={{ duration: dur(220), easing: easeOutExpo }}>
               {#if item.transfer}

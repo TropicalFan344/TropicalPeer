@@ -268,6 +268,7 @@
   <p class="text-muted">{t('settings.subtitle')}</p>
 
   <form id="settings-form" class="flex flex-col {barShown ? 'over-bar' : ''}" onsubmit={save} oninput={() => (error = '')} novalidate>
+    <div class="group-box px-4">
     <section class="row">
       <SettingLabel
         title={t('settings.deviceName')}
@@ -336,7 +337,8 @@
           <label class="flex cursor-pointer items-start gap-3 pointer-coarse:min-h-11 pointer-coarse:items-center">
             <input
               type="checkbox"
-              class="check mt-0.5 shrink-0"
+              class="switch"
+              role="switch"
               checked={ready.on}
               disabled={readyBusy}
               onchange={toggleReady}
@@ -436,7 +438,8 @@
         <label class="flex cursor-pointer items-start gap-3 pointer-coarse:min-h-11 pointer-coarse:items-center">
           <input
             type="checkbox"
-            class="check mt-0.5 shrink-0"
+            class="switch"
+              role="switch"
             checked={saved?.portMapping ?? true}
             onchange={(e) => setPortMapping(e.currentTarget)}
           />
@@ -520,7 +523,8 @@
           <label class="flex cursor-pointer items-start gap-3 pointer-coarse:min-h-11 pointer-coarse:items-center">
             <input
               type="checkbox"
-              class="check mt-0.5 shrink-0"
+              class="switch"
+              role="switch"
               checked={up.auto}
               onchange={(e) => setAutoUpdate(e.currentTarget.checked)}
             />
@@ -551,6 +555,7 @@
       <SettingLabel title={t('settings.version')} hint={t('settings.versionHint')} />
       <p class="tabular-nums text-muted select-all">TropicalPeer {app.device?.version ?? ''}</p>
     </section>
+    </div>
 
     <!-- The bar rises only when there is something to save. -->
     {#if barShown}
@@ -575,9 +580,9 @@
 </div>
 
 {#if confirmRestart}
-  <Dialog title={t('settings.restartConfirmTitle')} onclose={() => (confirmRestart = false)}>
-    <p class="text-muted">{t('settings.restartConfirmBody', { count: running })}</p>
-    <div class="mt-6 flex justify-end gap-3">
+  <Dialog alert title={t('settings.restartConfirmTitle')} onclose={() => (confirmRestart = false)}>
+    <p>{t('settings.restartConfirmBody', { count: running })}</p>
+    <div class="alert-actions">
       <button class="btn-secondary" onclick={() => (confirmRestart = false)}>{t('common.cancel')}</button>
       <button
         class="btn-primary"
@@ -599,14 +604,16 @@
   }
   .row {
     display: grid;
-    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
     align-items: start;
-    gap: 2.5rem;
-    padding-block: 1.5rem;
+    gap: 1.5rem;
+    padding-block: 0.875rem;
+  }
+  .row + .row {
     border-top: 1px solid var(--line);
   }
   /* Narrow windows: label above value instead of side by side. */
-  @media (max-width: 1000px) {
+  @media (max-width: 860px) {
     .row {
       grid-template-columns: minmax(0, 1fr);
       gap: 0.75rem;

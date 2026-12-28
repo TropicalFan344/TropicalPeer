@@ -86,7 +86,7 @@
   </div>
 
   {#if app.peers.length === 0}
-    <section class="flex items-start gap-8 border-t border-line pt-8 max-sm:flex-col max-sm:gap-6">
+    <section class="flex items-start gap-8 pt-4 max-sm:flex-col max-sm:gap-6">
       <!-- This device's own bed, and an unplanted one waiting for the other. -->
       <div class="flex shrink-0 items-center gap-2 pt-1" aria-hidden="true">
         {#if app.device?.id}
@@ -96,7 +96,7 @@
         <Bed name="" id={app.device?.id ? app.device.id + '~' : 'other'} size={52} ghost />
       </div>
       <div class="flex flex-col items-start gap-4">
-        <h2 class="text-xl font-medium">{t('peers.emptyTitle')}</h2>
+        <h2 class="text-[17px] font-bold">{t('peers.emptyTitle')}</h2>
         <p class="max-w-[60ch] text-muted">
           {emptyBefore}<span class="font-mono whitespace-nowrap text-ink">7-orchid-tiger</span>{emptyAfter}
         </p>

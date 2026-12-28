@@ -16,13 +16,13 @@
 </script>
 
 <section
-  class="flex items-start gap-5 bg-primary-soft px-10 py-4 text-ink max-sm:flex-wrap max-sm:gap-x-3.5 max-sm:gap-y-3 max-sm:px-4"
+  class="material banner flex flex-wrap items-start gap-3 p-4"
   aria-label={t('text.fromLabel', { name: text.peerName })}
   transition:slide={{ duration: dur(220) }}
 >
-  <Bed name={text.peerName} id={text.peerId} size={44} />
+  <Bed name={text.peerName} id={text.peerId} size={36} />
   <div class="min-w-0 flex-1">
-    <h2 class="flex items-baseline gap-3 text-[17px] leading-snug font-medium">
+    <h2 class="flex items-baseline gap-3 text-sm leading-snug font-bold">
       <span class="min-w-0 truncate">{t('text.fromTitle', { name: text.peerName })}</span>
       <span class="shrink-0 text-sm font-normal text-muted tabular-nums">{time}</span>
     </h2>
@@ -30,14 +30,14 @@
       <TextBody body={text.body} lines={6} />
     </div>
   </div>
-  <div class="flex gap-2 self-center max-sm:w-full max-sm:gap-3">
+  <div class="flex w-full gap-2 *:flex-1">
     <button
-      class="btn-secondary whitespace-nowrap max-sm:min-h-11 max-sm:flex-1"
+      class="btn-secondary pointer-coarse:min-h-11"
       onclick={() => markTextRead(text)}
     >
       {t('text.dismiss')}
     </button>
-    <button class="btn-primary whitespace-nowrap max-sm:min-h-11 max-sm:flex-1" onclick={() => copyText(text)}>
+    <button class="btn-primary pointer-coarse:min-h-11" onclick={() => copyText(text)}>
       <Copy size={16} />
       {t('text.copy')}
     </button>

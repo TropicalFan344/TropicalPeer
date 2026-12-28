@@ -172,24 +172,7 @@
   --accent-text: #b4b4b9;
 }
 
-/* Old names, until the sidebar, tab bar and offer strip are rebuilt. */
-:root {
-  --rail: var(--sidebar);
-  --rail-raised: var(--select);
-}
-
 @theme inline {
-  --color-rail: var(--rail);
-  --color-rail-raised: var(--rail-raised);
-  --color-rail-ink: var(--ink);
-  --color-rail-muted: var(--muted);
-  --color-rail-ok: var(--ok);
-  --color-rail-info: var(--info);
-  --color-rail-alert: var(--bad);
-  --color-rail-alert-ink: var(--bad-ink);
-  --color-offer: var(--surface);
-  --color-offer-ink: var(--ink);
-  --color-offer-muted: var(--muted);
   --color-ground: var(--ground);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -358,6 +341,7 @@ html.rounded-window #app {
 /* A dialog (or the page, after the skip link) takes focus only so Tab
    starts inside it; no ring for that. */
 [role='dialog']:focus-visible,
+[role='alertdialog']:focus-visible,
 #content:focus-visible {
   outline: none;
 }
@@ -480,62 +464,44 @@ html.rounded-window #app {
   .group-box {
     @apply rounded-xl bg-surface;
   }
+  /* The kit's menu: 24px rows, the accent under the one in hand. */
+  .menu {
+    @apply rounded-xl p-[5px] text-left shadow-float;
+  }
+  .menu-item {
+    @apply flex min-h-6 w-full items-center gap-2 rounded-lg px-2.5 py-0.5 text-sm font-medium pointer-coarse:min-h-11;
+  }
+  .menu-item:hover,
+  .menu-item:focus-visible {
+    background: var(--select-strong);
+    color: var(--accent-ink);
+    outline: none;
+  }
+  .menu-item.text-bad:hover,
+  .menu-item.text-bad:focus-visible {
+    background: var(--bad);
+    color: var(--bad-ink);
+  }
+  .tooltip {
+    @apply pointer-events-none fixed z-[70] max-w-72 rounded-md px-1.5 py-[3px] text-[11px] font-medium break-words shadow-float;
+  }
+  /* A notification banner: offers, texts, passing messages. */
+  .banner {
+    @apply rounded-[20px];
+    box-shadow:
+      0 4px 16px rgb(0 0 0 / 0.1),
+      0 0 0 0.5px var(--line-strong);
+  }
+  /* An alert's answers share its width, side by side while they fit. */
+  .alert-actions {
+    @apply mt-4 flex flex-wrap-reverse gap-2;
+  }
+  .alert-actions > * {
+    flex: 1 0 auto;
+  }
 }
 
-/* ---- The Copacabana wave pavement ----
-   One tile of the promenade's black-and-white wave, used as a mask so the
-   same shape takes the right ink in light and dark. */
-.wave-fill {
-  background-color: var(--accent);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 12' preserveAspectRatio='none'%3E%3Cpath d='M0 3c7 0 7 7 14 7s7-7 14-7v9H0z'/%3E%3C/svg%3E")
-    repeat-x 0 0 / 28px 100%;
-}
-.wave-track {
-  background: var(--fill-off);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-/* Laid pavement ends square at its leading edge, like the last row of stones. */
-.wave-laid {
-  width: 2px;
-  background: var(--accent);
-}
-/* Waves that move: the pattern sits one tile wider than its box and slides
-   by one tile, forever (transform only, so it stays off the paint path).
-   Waiting drifts the whole faint band; flowing runs the laid waves forward
-   while bytes move. Paused is the absence of either. */
-.wave-run {
-  position: absolute;
-  inset: 0 0 0 -28px;
-}
-.wave-drift {
-  animation: wave-run 1.6s linear infinite;
-}
-.wave-flow {
-  animation: wave-run 2.4s linear infinite;
-}
-@keyframes wave-run {
-  to {
-    transform: translateX(28px);
-  }
-}
-/* The laid length follows progress at a steady pace: updates come about
-   every 100 ms, and a linear glide between them reads as one motion where
-   an ease-out would lurch at each. */
-.wave-laid-length {
-  transition: clip-path 300ms linear;
-}
-.wave-edge {
-  transition: transform 300ms linear;
-}
 @media (prefers-reduced-motion: reduce) {
-  .wave-drift,
-  .wave-flow {
-    animation: none;
-  }
-  .wave-laid-length,
-  .wave-edge {
-    transition: none;
-  }
   /* Busy still shows, breathing instead of turning. */
   .animate-spin {
     animation: breathe 2s ease-in-out infinite;
@@ -627,6 +593,48 @@ html.rounded-window #app {
 }
 .radio:checked::before {
   transform: scale(1);
+}
+
+/* The kit's switch: a capsule with a pill knob. */
+.switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 20px;
+  margin: 0;
+  border-radius: 9999px;
+  background: var(--fill-off);
+  cursor: pointer;
+  transition: background-color 180ms;
+}
+.switch::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 26px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+  transition: translate 220ms var(--ease-out-expo);
+}
+.switch:checked {
+  background: var(--accent);
+}
+.switch:checked::before {
+  translate: 14px 0;
+}
+.switch:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  .switch::before {
+    transition: none;
+  }
 }
 
 input[type="number"]::-webkit-inner-spin-button,

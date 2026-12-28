@@ -8,7 +8,7 @@
   import { slide } from 'svelte/transition'
   import QrCode from './QrCode.svelte'
   import Bed from './Bed.svelte'
-  import WaveBand from './WaveBand.svelte'
+  import Progress from './ui/Progress.svelte'
   import LinkCode from './LinkCode.svelte'
   import Dialog from './Dialog.svelte'
   import OfferFiles from './OfferFiles.svelte'
@@ -201,7 +201,7 @@
   </button>
 {/snippet}
 
-<article bind:this={card} class="overflow-hidden rounded-lg border border-line bg-surface">
+<article bind:this={card} class="overflow-hidden rounded-xl bg-surface">
   <div class="flex gap-5 p-4">
     {#if !isAndroid}
       <!-- Pale stone in both themes, with room around the code: scanners need it. -->
@@ -251,7 +251,7 @@
               <QrIcon size={16} /> {t('links.qrShow')}
             </button>
           {:else}
-            <span class="selectable min-w-0 flex-1 truncate rounded-md border border-line bg-ground px-3 py-1.5 font-mono text-xs max-sm:hidden" title={link.url}>{link.url}</span>
+            <span class="selectable min-w-0 flex-1 truncate rounded-md border border-line bg-raised px-3 py-1.5 font-mono text-xs max-sm:hidden" title={link.url}>{link.url}</span>
             <button class="btn-secondary shrink-0 !px-3 !py-1.5 text-sm max-sm:flex-1" onclick={copy}>
               {#if copied}<Check size={15} /> {t('common.copied')}{:else}<Copy size={15} /> {t('links.copy')}{/if}
             </button>
@@ -310,11 +310,11 @@
             <div class="truncate font-medium">{v.name || t('links.someone')}</div>
             {#if v.status === 'sending'}
               <div class="mt-1.5">
-                <WaveBand value={v.total ? v.done / v.total : 0} flowing label={t('links.sendingTo', { name: v.name })} />
+                <Progress value={v.total ? v.done / v.total : 0} label={t('links.sendingTo', { name: v.name })} />
               </div>
             {:else if v.status === 'replying'}
               <div class="mt-1.5">
-                <WaveBand value={v.replyTotal ? v.replyDone / v.replyTotal : 0} flowing label={t('links.visitorReplying')} />
+                <Progress value={v.replyTotal ? v.replyDone / v.replyTotal : 0} label={t('links.visitorReplying')} />
               </div>
             {/if}
             <!-- The badge wraps rather than cutting the status short. -->
@@ -364,9 +364,9 @@
 </article>
 
 {#if confirmReplies}
-  <Dialog title={t('links.openRepliesTitle')} onclose={() => (confirmReplies = false)}>
-    <p class="text-muted">{t(link.unlimited ? 'links.openRepliesBodyAnyone' : 'links.openRepliesBodyOne')}</p>
-    <div class="mt-6 flex justify-end gap-3">
+  <Dialog alert title={t('links.openRepliesTitle')} onclose={() => (confirmReplies = false)}>
+    <p>{t(link.unlimited ? 'links.openRepliesBodyAnyone' : 'links.openRepliesBodyOne')}</p>
+    <div class="alert-actions">
       <button class="btn-secondary" onclick={() => (confirmReplies = false)}>{t('common.cancel')}</button>
       <button
         class="btn-primary"
@@ -382,9 +382,9 @@
 {/if}
 
 {#if confirmStop}
-  <Dialog title={t('links.stopConfirmTitle')} onclose={() => (confirmStop = false)}>
-    <p class="text-muted">{t(replying ? 'links.stopConfirmReplyBody' : 'links.stopConfirmBody')}</p>
-    <div class="mt-6 flex justify-end gap-3">
+  <Dialog alert title={t('links.stopConfirmTitle')} onclose={() => (confirmStop = false)}>
+    <p>{t(replying ? 'links.stopConfirmReplyBody' : 'links.stopConfirmBody')}</p>
+    <div class="alert-actions">
       <button class="btn-secondary" onclick={() => (confirmStop = false)}>{t('common.cancel')}</button>
       <button
         class="btn-danger"

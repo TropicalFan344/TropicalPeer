@@ -2,7 +2,7 @@
   import { ArrowUpRight, ArrowDownLeft, X, RotateCcw, FolderOpen, FolderSearch, FileSearch, Route, Zap, Pause, Play, Copy, Link2 } from '@lucide/svelte'
   import TextBody from './TextBody.svelte'
   import Bed from './Bed.svelte'
-  import WaveBand from './WaveBand.svelte'
+  import Progress from './ui/Progress.svelte'
   import Dialog from './Dialog.svelte'
   import { api, errorText, isActive, isAndroid, type Transfer } from '../api'
   import { openFolder, showFile, toast } from '../state.svelte'
@@ -134,10 +134,9 @@
 
     {#if active || paused}
       <div class="mt-2">
-        <WaveBand
+        <Progress
           value={t.total > 0 ? t.done / t.total : 0}
           waiting={waiting && !paused}
-          flowing={t.status === 'sending' || t.status === 'receiving'}
           label={tr(sending ? 'transfer.sendingLabel' : 'transfer.receivingLabel', { title })}
         />
       </div>
@@ -213,9 +212,9 @@
 </div>
 
 {#if confirmCancel}
-  <Dialog title={tr('transfer.cancelTitle')} onclose={() => (confirmCancel = false)}>
-    <p class="text-muted">{tr('transfer.cancelBody', { done: formatSize(t.done), total: formatSize(t.total) })}</p>
-    <div class="mt-6 flex flex-wrap justify-end gap-3">
+  <Dialog alert title={tr('transfer.cancelTitle')} onclose={() => (confirmCancel = false)}>
+    <p>{tr('transfer.cancelBody', { done: formatSize(t.done), total: formatSize(t.total) })}</p>
+    <div class="alert-actions">
       <button
         class="btn-secondary"
         onclick={() => {

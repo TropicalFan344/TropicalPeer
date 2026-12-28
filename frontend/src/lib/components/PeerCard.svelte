@@ -4,7 +4,7 @@
   import ComposeBar from './ComposeBar.svelte'
   import Bed from './Bed.svelte'
   import Dialog from './Dialog.svelte'
-  import WaveBand from './WaveBand.svelte'
+  import Progress from './ui/Progress.svelte'
   import PeerSettingsDialog from './PeerSettingsDialog.svelte'
   import SendChooser from './SendChooser.svelte'
   import { api, errorText, isActive, type Peer } from '../api'
@@ -186,13 +186,13 @@
   data-peer-id={peer.id}
   {onpaste}
   {oncontextmenu}
-  class="group relative flex h-full flex-col justify-center rounded-lg border bg-surface {menuOpen ? 'z-20' : ''} transition-[transform,scale,border-color,box-shadow] duration-300 ease-out-expo
+  class="group relative flex h-full flex-col justify-center rounded-xl border bg-surface {menuOpen ? 'z-20' : ''} transition-[transform,scale,border-color,box-shadow] duration-300 ease-out-expo
     motion-reduce:transition-[border-color,box-shadow] motion-reduce:has-[>button:active]:scale-100 has-[>button:active]:scale-[0.985]
     {dropHere
     ? 'z-10 scale-[1.03] border-primary shadow-float motion-reduce:scale-100'
     : drag.active
       ? 'border-dashed border-primary/50'
-      : 'border-line hover:border-muted/40 hover:shadow-card'}"
+      : 'border-transparent hover:border-line-strong'}"
 >
   <!-- Whole-card click target: choose files to send -->
   <button class="absolute inset-0" aria-label={t('peer.sendTo', { name: peer.name })} aria-describedby={statusId} onclick={send}></button>
@@ -214,7 +214,7 @@
     <div class="min-w-0 flex-1" id={statusId}>
       {#if peer.presence === 'online' && !peer.removedUs}<span class="sr-only">{t('peer.online')}.</span>{/if}
       <!-- Only the name sits beside the corner buttons; the lines under it run the full width. -->
-      <div class="display mr-8 sm:mr-16 line-clamp-2 text-[17px] leading-tight font-medium [overflow-wrap:anywhere]" title={peer.name}>{peer.name}</div>
+      <div class="display mr-8 sm:mr-16 line-clamp-2 text-sm leading-tight font-bold [overflow-wrap:anywhere]" title={peer.name}>{peer.name}</div>
       <div class="font-mono text-[11px] text-muted">{peer.id}</div>
       {#if dropHere}
         <div class="mt-1.5 text-sm font-medium text-primary">
@@ -250,7 +250,7 @@
 
   {#if sending.length}
     <div class="pointer-events-none px-4 pb-3.5" transition:slide={{ duration: dur(220), easing: easeOutExpo }}>
-      <WaveBand value={sendingShare} waiting={sendingWaiting} flowing={!sendingWaiting} height={6} label={t('peer.sendingTo', { name: peer.name })} />
+      <Progress value={sendingShare} waiting={sendingWaiting} height={6} label={t('peer.sendingTo', { name: peer.name })} />
     </div>
   {/if}
 
@@ -293,14 +293,14 @@
         tabindex="-1"
         aria-label={t('peer.moreOptions', { name: peer.name })}
         onkeydown={onMenuKey}
-        class="absolute right-0 mt-1 w-44 origin-top-right rounded-lg border border-line bg-surface p-1 text-left shadow-float pointer-coarse:w-52"
+        class="material menu absolute right-0 mt-1 w-max min-w-44 origin-top-right"
         in:scale={{ start: 0.95, duration: dur(160), easing: easeOutExpo }}
         out:fade={{ duration: dur(100) }}
       >
         <button
           role="menuitem"
           tabindex="-1"
-          class="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm focus-visible:bg-surface-2 focus-visible:outline-none hover:bg-surface-2 pointer-coarse:py-3"
+          class="menu-item"
           onclick={() => pick(send)}
         >
           <Send size={15} strokeWidth={1.75} /> {t('peer.menuSend')}
@@ -308,7 +308,7 @@
         <button
           role="menuitem"
           tabindex="-1"
-          class="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm focus-visible:bg-surface-2 focus-visible:outline-none hover:bg-surface-2 pointer-coarse:py-3"
+          class="menu-item"
           onclick={() => pick(sendFolder)}
         >
           <FolderUp size={15} strokeWidth={1.75} /> {t('peer.menuSendFolder')}
@@ -316,7 +316,7 @@
         <button
           role="menuitem"
           tabindex="-1"
-          class="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm focus-visible:bg-surface-2 focus-visible:outline-none hover:bg-surface-2 pointer-coarse:py-3"
+          class="menu-item"
           onclick={() => pick(() => openCompose(peer))}
         >
           <MessageSquareText size={15} strokeWidth={1.75} /> {t('text.menuSend')}
@@ -324,16 +324,16 @@
         <button
           role="menuitem"
           tabindex="-1"
-          class="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm focus-visible:bg-surface-2 focus-visible:outline-none hover:bg-surface-2 pointer-coarse:py-3"
+          class="menu-item"
           onclick={() => pick(() => (settingsOpen = true))}
         >
           <SlidersHorizontal size={15} strokeWidth={1.75} /> {t('peer.menuSettings')}
         </button>
-        <div class="my-1 h-px bg-line" role="separator"></div>
+        <div class="mx-2.5 my-[5px] h-px bg-line" role="separator"></div>
         <button
           role="menuitem"
           tabindex="-1"
-          class="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm focus-visible:bg-surface-2 focus-visible:outline-none text-bad hover:bg-heliconia-soft pointer-coarse:py-3"
+          class="menu-item text-bad"
           onclick={() => pick(() => (confirmRemove = true))}
         >
           <Trash2 size={15} strokeWidth={1.75} /> {t('peer.remove')}
@@ -419,9 +419,9 @@
 {/if}
 
 {#if confirmRemove}
-  <Dialog title={t('peer.removeTitle', { name: peer.name })} onclose={() => (confirmRemove = false)}>
-    <p class="text-muted">{t('peer.removeBody', { name: peer.name })}</p>
-    <div class="mt-6 flex justify-end gap-3">
+  <Dialog alert title={t('peer.removeTitle', { name: peer.name })} onclose={() => (confirmRemove = false)}>
+    <p>{t('peer.removeBody', { name: peer.name })}</p>
+    <div class="alert-actions">
       <button class="btn-secondary" onclick={() => (confirmRemove = false)}>{t('common.cancel')}</button>
       <button class="btn-danger" disabled={removing} onclick={remove}>{t('common.remove')}</button>
     </div>

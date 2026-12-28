@@ -17,6 +17,7 @@
   import Pager from './lib/components/Pager.svelte'
   import TrafficLights from './lib/components/TrafficLights.svelte'
   import { ownWindowButtons } from './lib/window'
+  import { initTooltips } from './lib/tooltips'
   import { WindowIsMaximised } from '../wailsjs/runtime/runtime'
   import { app, initState } from './lib/state.svelte'
   import { initDrop } from './lib/drop.svelte'
@@ -33,6 +34,7 @@
     if (!isAndroid) {
       initDrop() // files arrive through the picker and share sheet instead
       initPaste()
+      initTooltips()
     }
     initBack()
   })

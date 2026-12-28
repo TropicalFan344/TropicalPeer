@@ -4,7 +4,7 @@
   import { Copy, Check, LoaderCircle, RefreshCw, CircleCheckBig, Ticket, Keyboard, ChevronRight } from '@lucide/svelte'
   import Dialog from './Dialog.svelte'
   import Bed from './Bed.svelte'
-  import WaveBand from './WaveBand.svelte'
+  import Progress from './ui/Progress.svelte'
   import { api, on, errorText, isAndroid, type Invite, type Peer } from '../api'
   import { pickAndSend } from '../state.svelte'
   import { t } from '../i18n.svelte'
@@ -170,10 +170,10 @@
   {:else if tab === null}
     <!-- First: which side are we? -->
     <h3 class="display mb-3 text-base font-medium">{t('pair.choose')}</h3>
-    <div class="-mx-6 flex flex-col divide-y divide-line border-t border-line max-sm:-mx-5">
+    <div class="-mx-5 flex flex-col divide-y divide-line border-t border-line">
       {#each [['enter', 'pair.chooseEnter', 'pair.chooseEnterDesc', Keyboard], ['show', 'pair.chooseShow', 'pair.chooseShowDesc', Ticket]] as const as [id, label, desc, Icon] (id)}
         <button
-          class="group flex items-center gap-4 px-6 py-4 text-left transition-colors duration-150 hover:bg-surface-2 max-sm:px-5"
+          class="group flex items-center gap-4 px-5 py-4 text-left transition-colors duration-150 hover:bg-surface-2"
           onclick={() => selectTab(id)}
         >
           <Icon size={20} strokeWidth={1.75} class="shrink-0 text-primary" />
@@ -191,7 +191,7 @@
   {:else}
     <!-- Tabs -->
     <div
-      class="relative mb-5 grid grid-cols-2 gap-1 rounded-lg bg-surface-2 p-1"
+      class="relative mb-5 grid grid-cols-2 rounded-full bg-fill"
       role="tablist"
       aria-label={t('pair.tabs')}
       tabindex="-1"
@@ -199,8 +199,8 @@
     >
       <!-- The raised tab slides across rather than jumping. -->
       <span
-        class="tab-fill pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-6px)] rounded-md bg-surface shadow-card"
-        style:transform={tab === 'enter' ? 'translateX(calc(100% + 4px))' : 'none'}
+        class="tab-fill pointer-events-none absolute inset-y-0 left-0 w-1/2 rounded-full bg-primary"
+        style:transform={tab === 'enter' ? 'translateX(100%)' : 'none'}
         aria-hidden="true"
       ></span>
       {#each tabs as [id, label, Icon] (id)}
@@ -211,8 +211,8 @@
           aria-selected={tab === id}
           aria-controls="pair-panel"
           tabindex={tab === id ? 0 : -1}
-          class="relative flex items-center justify-center gap-2 rounded-md py-2 text-sm font-medium transition-colors duration-200
-            {tab === id ? 'text-ink' : 'text-muted hover:text-ink'}"
+          class="relative flex items-center justify-center gap-2 rounded-full py-1.5 text-sm font-medium transition-colors duration-200
+            {tab === id ? 'text-primary-ink' : 'text-ink'}"
           onclick={() => selectTab(id)}
         >
           <Icon size={16} />
@@ -232,7 +232,7 @@
           {:else}
             <div class="w-full">
               <div class="mb-2 text-sm text-muted">{t('pair.enterThis')}</div>
-              <div class="flex items-center gap-2 rounded-lg bg-ground p-2 pl-4">
+              <div class="flex items-center gap-2 rounded-xl bg-surface p-2 pl-4">
                 <div class="selectable flex-1 text-left font-mono text-2xl font-semibold tracking-wide">
                   {invite?.code ?? '·····'}
                 </div>
@@ -248,10 +248,10 @@
             </div>
 
             <div class="flex w-full flex-col gap-2">
-              <WaveBand
+              <Progress
                 value={remainingMs / totalMs}
                 waiting={inviteStatus === 'loading'}
-                height={8}
+                height={6}
                 label={t('pair.timeLeft')}
               />
               <div class="flex flex-wrap justify-between gap-x-4 gap-y-0.5 text-sm text-muted">

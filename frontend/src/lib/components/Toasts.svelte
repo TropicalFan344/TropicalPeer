@@ -12,11 +12,11 @@
   const phone = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 639.98px)').matches
 </script>
 
-<!-- Desktop: bottom-right. Phone: full width at the top, under the status bar
+<!-- Desktop: top-right under the toolbar, below any offers. Phone: full width at the top, under the status bar
      and below any offer strip (--offer-h), newest first. -->
 <div
-  class="pointer-events-none fixed right-6 bottom-6 z-50 flex w-[22rem] flex-col gap-2
-    max-sm:inset-x-3 max-sm:top-[calc(var(--sat)+var(--offer-h,0px)+12px)] max-sm:bottom-auto max-sm:w-auto max-sm:flex-col-reverse"
+  class="pointer-events-none fixed top-[calc(60px+var(--offer-h,0px))] right-4 z-50 flex w-[344px] flex-col-reverse gap-2
+    max-sm:inset-x-3 max-sm:top-[calc(var(--sat)+var(--offer-h,0px)+12px)] max-sm:right-3 max-sm:w-auto"
   aria-live="polite"
 >
   {#each toasts as t (t.id)}
@@ -24,8 +24,8 @@
     <!-- Errors interrupt a screen reader; the rest wait their turn. -->
     <div
       role={t.kind === 'error' ? 'alert' : undefined}
-      class="pointer-events-auto flex items-start gap-3 rounded-lg border border-line bg-surface p-3.5 shadow-float"
-      transition:fly={{ y: phone ? -12 : 12, duration: dur(220), easing: easeOutExpo }}
+      class="material banner pointer-events-auto flex items-start gap-3 p-3.5"
+      transition:fly={{ x: phone ? 0 : 40, y: phone ? -12 : 0, duration: dur(300), easing: easeOutExpo }}
     >
       <Icon size={18} class="mt-px shrink-0 {tones[t.kind]}" />
       <div class="min-w-0 flex-1 text-sm">

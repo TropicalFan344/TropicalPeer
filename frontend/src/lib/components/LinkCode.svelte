@@ -3,7 +3,7 @@
   // where to type it, the code, and how long it works.
   import { onDestroy } from 'svelte'
   import { Copy, Check, RefreshCw, X } from '@lucide/svelte'
-  import WaveBand from './WaveBand.svelte'
+  import Progress from './ui/Progress.svelte'
   import type { Link } from '../api'
   import { t } from '../i18n.svelte'
 
@@ -64,7 +64,7 @@
         {#if copied}<Check size={18} class="text-ok" />{:else}<Copy size={18} />{/if}
       </button>
     </div>
-    <div class="mt-3"><WaveBand value={left / totalMs} height={8} label={t('pair.timeLeft')} /></div>
+    <div class="mt-3"><Progress value={left / totalMs} height={6} label={t('pair.timeLeft')} /></div>
     <div class="mt-1 flex flex-wrap items-center justify-between gap-x-4 text-sm text-muted">
       <span class="tabular-nums">{t('pair.expiresIn', { time: leftText })}</span>
       <div class="-mr-1.5 ml-auto flex flex-wrap justify-end gap-1">

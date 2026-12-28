@@ -51,9 +51,9 @@
     { ask: true, icon: Upload, title: 'links.modeAsk', hint: 'links.modeAskHint' },
   ]
   const optionClass = (on: boolean) =>
-    `flex cursor-pointer items-start gap-3 rounded-md border px-3.5 py-3 transition-colors duration-150
+    `flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 transition-colors duration-150
      has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary
-     ${on ? 'border-primary bg-primary-soft' : 'border-line hover:bg-surface-2'}`
+     ${on ? 'border-primary bg-primary-soft' : 'border-transparent bg-surface hover:bg-surface-2'}`
 </script>
 
 {#if app.linkDraft}

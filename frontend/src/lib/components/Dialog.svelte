@@ -21,7 +21,8 @@
     onclose,
     children,
     width = 'max-w-md',
-  }: { title: string; onclose: () => void; children: Snippet; width?: string } = $props()
+    alert = false,
+  }: { title: string; onclose: () => void; children: Snippet; width?: string; alert?: boolean } = $props()
 
   let panel: HTMLElement | undefined = $state()
   let scrim: HTMLElement | undefined = $state()
@@ -84,8 +85,14 @@
   // On a phone the dialog is a sheet rising from the bottom edge, in reach of
   // the thumb; on desktop it scales in at the centre.
   const phone = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 639.98px)').matches
+  // An alert grows into the middle of the window; a sheet drops from under
+  // the toolbar.
   const enter = (node: Element) =>
-    phone ? fly(node, { y: 48, duration: dur(240), easing: easeOutExpo }) : scale(node, { start: 0.96, duration: dur(160) })
+    phone
+      ? fly(node, { y: 48, duration: dur(280), easing: easeOutExpo })
+      : alert
+        ? scale(node, { start: 0.92, duration: dur(220), easing: easeOutExpo })
+        : fly(node, { y: -24, duration: dur(300), easing: easeOutExpo })
 
   // A finger pulls the sheet down, and letting go far enough or with a flick
   // closes it. Only with its content scrolled to the top: until then the same
@@ -196,38 +203,48 @@
 
 <svelte:window {onkeydown} />
 
-<div class="fixed inset-0 z-40 grid grid-cols-[minmax(0,1fr)] place-items-center p-6 max-sm:place-items-end max-sm:p-0">
+<div
+  class="fixed inset-0 z-40 grid grid-cols-[minmax(0,1fr)] justify-items-center p-6 max-sm:items-end max-sm:p-0
+    {alert ? 'items-center' : 'items-start pt-[52px]'}"
+>
   <button
-    class="absolute inset-0 cursor-default bg-scrim backdrop-blur-[2px]"
+    class="absolute inset-0 cursor-default bg-scrim"
     aria-label={t('common.closeDialog')}
     tabindex="-1"
     bind:this={scrim}
     onclick={onclose}
-    transition:fade={{ duration: dur(150) }}
+    transition:fade={{ duration: dur(180) }}
   ></button>
   <div
-    class="relative flex max-h-[calc(100vh-3rem)] w-full {width} flex-col rounded-lg border border-line bg-surface shadow-float outline-none
-      max-sm:max-h-[calc(100dvh-var(--sat)-1.5rem)] max-sm:max-w-none max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0"
+    class="material relative flex max-h-[calc(100vh-4.5rem)] w-full flex-col rounded-[26px] shadow-float outline-none
+      {alert ? 'sm:max-w-[280px]' : width}
+      max-sm:max-h-[calc(100dvh-var(--sat)-1.5rem)] max-sm:max-w-none max-sm:rounded-b-none"
     bind:this={panel}
-    role="dialog"
+    role={alert ? 'alertdialog' : 'dialog'}
     aria-modal="true"
     tabindex="-1"
     aria-label={title}
     transition:enter
   >
     <!-- The grip says "this is a sheet" before anyone reads it. -->
-    <div class="mx-auto mt-2 h-1 w-9 rounded-full bg-line sm:hidden" aria-hidden="true"></div>
-    <header class="flex shrink-0 items-center justify-between px-6 pt-5 max-sm:px-5 max-sm:pt-3">
-      <h2 class="text-lg font-medium">{title}</h2>
-      <button
-        class="rounded-md p-1 text-muted hover:bg-surface-2 hover:text-ink max-sm:-mr-3 max-sm:p-[13px]"
-        aria-label={t('common.close')}
-        onclick={onclose}
-      >
-        <X size={18} />
-      </button>
+    <div class="mx-auto mt-2 h-1 w-9 rounded-full bg-fill-off sm:hidden" aria-hidden="true"></div>
+    <header class="flex shrink-0 items-center justify-between gap-3 px-5 pt-5 max-sm:pt-3">
+      <h2 class="font-bold max-sm:text-lg {alert ? '' : 'text-base'}">{title}</h2>
+      <!-- An alert is answered with its buttons (or Escape). -->
+      {#if !alert}
+        <button
+          class="-mr-1 rounded-full bg-fill p-1 text-muted hover:text-ink max-sm:-mr-2 max-sm:p-[13px]"
+          aria-label={t('common.close')}
+          onclick={onclose}
+        >
+          <X size={14} strokeWidth={2.5} />
+        </button>
+      {/if}
     </header>
-    <div class="min-h-0 overflow-y-auto overscroll-contain px-6 pt-4 pb-6 max-sm:px-5 max-sm:pb-[calc(var(--sab)+1.5rem)]" bind:this={content}>
+    <div
+      class="min-h-0 overflow-y-auto overscroll-contain px-5 max-sm:pb-[calc(var(--sab)+1.5rem)] {alert ? 'pt-2.5 pb-4' : 'pt-4 pb-5'}"
+      bind:this={content}
+    >
       {@render children()}
     </div>
   </div>

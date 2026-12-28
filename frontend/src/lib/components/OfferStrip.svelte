@@ -71,34 +71,34 @@
 </script>
 
 {#if stripShown}
-  <!-- Sticky: an offer must be seen wherever the page is scrolled to, since it expires. -->
+  <!-- An offer must be seen wherever the page is scrolled to, since it expires. -->
   <!-- Never more than part of the screen: past that it scrolls by itself. -->
-  <div class="sticky top-0 z-20 flex max-h-[60dvh] shrink-0 flex-col gap-px overflow-y-auto overscroll-contain bg-offer-ink/25 *:shrink-0" aria-live="polite" bind:offsetHeight={stripHeight}>
+  <div class="z-30 flex max-h-[60dvh] shrink-0 flex-col gap-2 overflow-y-auto overscroll-contain p-3 *:shrink-0 sm:fixed sm:top-[52px] sm:right-0 sm:w-[400px] sm:p-4" aria-live="polite" bind:offsetHeight={stripHeight}>
     {#each groups as group (group.id)}
       {#each group.shown as offer (offer.id)}
         {@const shown = offer.files.slice(0, 3)}
-        <!-- Phone: the sentence on top, answers as two full-width buttons under it, in thumb reach. -->
+        <!-- The sentence on top, two full-width answers under it. -->
         <section
-          class="on-offer flex items-center gap-5 bg-offer px-10 py-4 text-offer-ink max-sm:flex-wrap max-sm:gap-x-3.5 max-sm:gap-y-3 max-sm:px-4"
+          class="material banner flex flex-wrap items-center gap-x-3 gap-y-3 p-4"
           aria-label={t('offer.label', { name: offer.peerName })}
           transition:slide={{ duration: dur(220) }}
         >
-          <Bed name={offer.peerName} id={offer.peerId} size={44} edge="var(--offer-muted)" />
+          <Bed name={offer.peerName} id={offer.peerId} size={44} />
           <div class="min-w-0 flex-1">
-            <h2 class="text-[17px] leading-snug font-medium">
+            <h2 class="text-sm leading-snug font-bold">
               {t(offer.fromLink ? 'offer.wantsLink' : 'offer.wants', { name: offer.peerName, what: what(offer.files) })}
             </h2>
             {#if offer.fromLink}
               <!-- The name is generated: nothing says who this really is. -->
-              <p class="mt-0.5 text-sm text-offer-ink">{t('offer.linkWarning', { name: offer.peerName })}</p>
+              <p class="mt-0.5 text-sm text-ink">{t('offer.linkWarning', { name: offer.peerName })}</p>
               {#if offer.visitorNote}
                 <!-- Their own words, never made into links. -->
-                <p class="mt-1 text-sm text-offer-ink select-text [overflow-wrap:anywhere]">{t('offer.theySay', { note: offer.visitorNote })}</p>
+                <p class="mt-1 text-sm text-ink select-text [overflow-wrap:anywhere]">{t('offer.theySay', { note: offer.visitorNote })}</p>
               {/if}
-              <div class="mt-1.5"><OfferFiles files={offer.files} muted="text-offer-muted" /></div>
+              <div class="mt-1.5"><OfferFiles files={offer.files} muted="text-muted" /></div>
             {/if}
-            <div class="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-offer-muted">
-              <span class="font-medium text-offer-ink">{formatSize(offer.total)}</span>
+            <div class="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted">
+              <span class="font-medium text-ink">{formatSize(offer.total)}</span>
               {#if offer.files.length > 1 && !offer.fromLink}
                 <span class="truncate">
                   {shown.map((f) => f.name).join(', ')}{offer.files.length > 3 ? `, ${t('offer.more', { count: offer.files.length - 3 })}` : ''}
@@ -106,7 +106,7 @@
               {/if}
               {#if !offer.fromLink && program([offer])}
                 <!-- Paired, but a program is still worth a second look. -->
-                <span class="flex min-w-0 items-center gap-1 font-medium text-offer-ink">
+                <span class="flex min-w-0 items-center gap-1 font-medium text-ink">
                   <TriangleAlert size={13} strokeWidth={2} class="shrink-0" aria-hidden="true" />
                   {#if offer.files.length > 1}<span class="min-w-0 truncate">{program([offer])!.name}:</span>{/if}
                   <span class="whitespace-nowrap">{t('offer.program')}</span>
@@ -120,33 +120,25 @@
               {/if}
               {#if offer.expiresAt}
                 <span class="sr-only">{t('offer.declinesSr', { count: minutesFor(offer) })}</span>
-                <span class="text-offer-muted tabular-nums sm:hidden" aria-hidden="true">{t('offer.declinesIn', { time: remaining(offer.expiresAt) })}</span>
+                <span class="text-muted tabular-nums" aria-hidden="true">{t('offer.declinesIn', { time: remaining(offer.expiresAt) })}</span>
               {/if}
             </div>
             {#if offer.note}
               <!-- The sender's words: they help decide. -->
-              <div class="mt-2 border-l-2 border-offer-muted/60 pl-3 text-[15px] select-text">
-                <TextBody body={offer.note} lines={4} tone="text-offer-ink" />
+              <div class="mt-2 border-l-2 border-line-strong pl-3 select-text">
+                <TextBody body={offer.note} lines={4} tone="text-ink" />
               </div>
             {/if}
           </div>
-          {#if offer.expiresAt}
-            <!-- Hidden from screen readers: the strip is a live region, and this ticks. -->
-            <span class="text-sm whitespace-nowrap text-offer-muted tabular-nums max-sm:hidden" aria-hidden="true">
-              {t('offer.declinesIn', { time: remaining(offer.expiresAt) })}
-            </span>
-          {/if}
-          <div class="flex gap-2 max-sm:w-full max-sm:gap-3">
+          <div class="flex w-full gap-2 *:flex-1">
             <button
-              class="rounded-md border border-offer-ink/60 px-4 py-2 font-medium whitespace-nowrap text-offer-ink transition-colors
-                hover:bg-offer-ink/10 active:bg-offer-ink/15 max-sm:min-h-11 max-sm:flex-1"
+              class="btn-secondary pointer-coarse:min-h-11"
               onclick={() => respondOffer(offer, false)}
             >
               {t('offer.decline')}
             </button>
             <button
-              class="rounded-md bg-offer-ink px-4 py-2 font-medium whitespace-nowrap text-offer transition-opacity hover:opacity-90
-                active:opacity-85 max-sm:min-h-11 max-sm:flex-1"
+              class="btn-primary pointer-coarse:min-h-11"
               onclick={() => respondOffer(offer, true)}
             >
               {t('offer.accept')}
@@ -156,8 +148,8 @@
       {/each}
       {#if group.folded.length}
         {@const from = group.all[0]!.peerName}
-        <div class="on-offer flex flex-wrap items-center gap-x-5 gap-y-2 bg-offer px-10 py-2.5 text-sm text-offer-ink max-sm:px-4">
-          <span class="min-w-0 flex-1 font-medium [overflow-wrap:anywhere] max-sm:basis-full">
+        <div class="material banner flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 text-sm">
+          <span class="min-w-0 flex-1 font-medium [overflow-wrap:anywhere] basis-full">
             {t('offer.moreFrom', { count: group.folded.length, name: from })}
             {#if program(group.folded)}
               <span class="ml-1 inline-flex items-center gap-1 whitespace-nowrap">
@@ -166,21 +158,19 @@
             {/if}
           </span>
           {#if firstExpiry(group.folded) < Infinity}
-            <span class="whitespace-nowrap text-offer-muted tabular-nums max-sm:basis-full" aria-hidden="true">
+            <span class="whitespace-nowrap text-muted tabular-nums basis-full" aria-hidden="true">
               {t('offer.declinesIn', { time: remaining(firstExpiry(group.folded)) })}
             </span>
           {/if}
-          <div class="flex gap-2 max-sm:w-full max-sm:gap-3">
+          <div class="flex w-full gap-2 *:flex-1">
             <button
-              class="rounded-md border border-offer-ink/60 px-4 py-1.5 font-medium whitespace-nowrap transition-colors
-                hover:bg-offer-ink/10 active:bg-offer-ink/15 pointer-coarse:min-h-11 max-sm:flex-1"
+              class="btn-secondary pointer-coarse:min-h-11"
               onclick={() => (unfolded = [...unfolded, group.id])}
             >
               {t('offer.review')}
             </button>
             <button
-              class="rounded-md border border-offer-ink/60 px-4 py-1.5 font-medium whitespace-nowrap transition-colors
-                hover:bg-offer-ink/10 active:bg-offer-ink/15 pointer-coarse:min-h-11 max-sm:flex-1"
+              class="btn-secondary pointer-coarse:min-h-11"
               onclick={() => [...group.all].forEach((o) => respondOffer(o, true))}
             >
               {t('offer.acceptAll', { count: group.all.length })}
@@ -191,9 +181,9 @@
     {/each}
     <p class="sr-only">{soon && t('offer.declinesSoon', { name: soon })}</p>
     {#if moreOnLinks}
-      <div class="on-offer flex bg-offer">
+      <div class="material banner flex">
         <button
-          class="flex-1 px-10 py-2 text-left text-sm font-medium text-offer-ink underline-offset-2 hover:underline max-sm:px-4"
+          class="flex-1 rounded-[20px] px-4 py-2 text-left text-sm font-medium underline-offset-2 hover:underline"
           onclick={() => (app.page = 'links')}
         >
           {t('offer.moreOnLinks', { count: moreOnLinks })}
@@ -206,7 +196,7 @@
     {/each}
     {#if unread.length > textsShown}
       <button
-        class="bg-primary-soft px-10 py-2 text-left text-sm font-medium text-primary underline-offset-2 hover:underline max-sm:px-4"
+        class="material banner px-4 py-2 text-left text-sm font-medium text-primary underline-offset-2 hover:underline"
         onclick={() => (app.page = 'transfers')}
       >
         {t('text.moreUnread', { count: unread.length - textsShown })}

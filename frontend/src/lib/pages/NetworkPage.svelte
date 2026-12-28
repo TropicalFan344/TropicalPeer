@@ -130,12 +130,12 @@
   <section class="flex items-start gap-3" aria-live="polite">
     <span class="mt-2 size-2.5 shrink-0 rounded-full {dot[verdict.tone]}" aria-hidden="true"></span>
     <div>
-      <h2 class="text-xl leading-snug font-medium {verdict.tone === 'muted' ? '' : tint[verdict.tone]}">{verdict.title}</h2>
+      <h2 class="text-[17px] leading-snug font-bold {verdict.tone === 'muted' ? '' : tint[verdict.tone]}">{verdict.title}</h2>
       <p class="mt-1 max-w-[60ch] text-muted">{verdict.body}</p>
     </div>
   </section>
 
-  <div class="flex flex-col">
+  <div class="group-box flex flex-col px-4">
     <section class="row">
       <div>
         <h2 class="section-title">{t('network.server')}</h2>
@@ -231,20 +231,22 @@
 <style>
   .row {
     display: grid;
-    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
     align-items: start;
-    gap: 2.5rem;
-    padding-block: 1.5rem;
+    gap: 1.5rem;
+    padding-block: 0.875rem;
+  }
+  .row + .row {
     border-top: 1px solid var(--line);
   }
   .hint {
     margin-top: 0.25rem;
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     color: var(--muted);
     max-width: 40ch;
   }
   /* Narrow windows: label above value instead of side by side. */
-  @media (max-width: 1000px) {
+  @media (max-width: 860px) {
     .row {
       grid-template-columns: minmax(0, 1fr);
       gap: 0.75rem;

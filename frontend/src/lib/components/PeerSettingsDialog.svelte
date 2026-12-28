@@ -84,7 +84,7 @@
     <!-- Policy -->
     <fieldset>
       <legend class="mb-2 text-sm font-medium">{t('peerSettings.when', { name: name || peer.name })}</legend>
-      <div class="divide-y divide-line overflow-hidden rounded-lg border border-line">
+      <div class="divide-y divide-line overflow-hidden rounded-xl bg-surface">
         {#each options as opt (opt)}
           {@const selected = policy === opt}
           <div class="transition-colors {selected ? 'bg-primary-soft/45' : 'hover:bg-surface-2'}">
@@ -126,7 +126,7 @@
     {#if !isAndroid}
     <div class="flex flex-col gap-2">
       <span class="text-sm font-medium">{t('peerSettings.saveTo')}</span>
-      <div class="flex items-center gap-3 rounded-lg border border-line bg-ground p-3">
+      <div class="flex items-center gap-3 rounded-xl bg-surface p-3">
         <FolderOpen size={18} class="shrink-0 text-muted" />
         <div class="min-w-0 flex-1">
           <div class="selectable truncate text-sm" title={saveDir || defaultDir}>{saveDir || defaultDir || '…'}</div>
