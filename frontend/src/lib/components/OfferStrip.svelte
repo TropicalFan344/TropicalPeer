@@ -73,13 +73,13 @@
 {#if stripShown}
   <!-- An offer must be seen wherever the page is scrolled to, since it expires. -->
   <!-- Never more than part of the screen: past that it scrolls by itself. -->
-  <div class="z-30 flex max-h-[60dvh] shrink-0 flex-col gap-2 overflow-y-auto overscroll-contain p-3 *:shrink-0 sm:fixed sm:top-[52px] sm:right-0 sm:w-[400px] sm:p-4" aria-live="polite" bind:offsetHeight={stripHeight}>
+  <div class="z-30 flex max-h-[60dvh] shrink-0 flex-col gap-2 overflow-y-auto overscroll-contain p-3 *:shrink-0 sm:fixed sm:top-[52px] sm:right-0 sm:w-[376px] sm:gap-4 sm:p-4" aria-live="polite" bind:offsetHeight={stripHeight}>
     {#each groups as group (group.id)}
       {#each group.shown as offer (offer.id)}
         {@const shown = offer.files.slice(0, 3)}
         <!-- The sentence on top, two full-width answers under it. -->
         <section
-          class="material banner flex flex-wrap items-center gap-x-3 gap-y-3 p-4"
+          class="banner flex flex-wrap items-center gap-x-3 gap-y-3 p-4 sm:py-3 sm:pr-3.5 sm:pl-2.5"
           aria-label={t('offer.label', { name: offer.peerName })}
           transition:slide={{ duration: dur(220) }}
         >
@@ -148,7 +148,7 @@
       {/each}
       {#if group.folded.length}
         {@const from = group.all[0]!.peerName}
-        <div class="material banner flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 text-sm">
+        <div class="banner flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 text-sm sm:py-3 sm:pr-3.5 sm:pl-2.5">
           <span class="min-w-0 flex-1 font-medium [overflow-wrap:anywhere] basis-full">
             {t('offer.moreFrom', { count: group.folded.length, name: from })}
             {#if program(group.folded)}
@@ -181,7 +181,7 @@
     {/each}
     <p class="sr-only">{soon && t('offer.declinesSoon', { name: soon })}</p>
     {#if moreOnLinks}
-      <div class="material banner flex">
+      <div class="banner flex">
         <button
           class="flex-1 rounded-[20px] px-4 py-2 text-left text-sm font-medium underline-offset-2 hover:underline"
           onclick={() => (app.page = 'links')}
@@ -196,7 +196,7 @@
     {/each}
     {#if unread.length > textsShown}
       <button
-        class="material banner px-4 py-2 text-left text-sm font-medium text-primary underline-offset-2 hover:underline"
+        class="banner px-4 py-2 text-left text-sm font-medium text-primary underline-offset-2 hover:underline"
         onclick={() => (app.page = 'transfers')}
       >
         {t('text.moreUnread', { count: unread.length - textsShown })}

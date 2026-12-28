@@ -15,7 +15,7 @@
 <!-- Desktop: top-right under the toolbar, below any offers. Phone: full width at the top, under the status bar
      and below any offer strip (--offer-h), newest first. -->
 <div
-  class="pointer-events-none fixed top-[calc(60px+var(--offer-h,0px))] right-4 z-50 flex w-[344px] flex-col-reverse gap-2
+  class="pointer-events-none fixed top-[calc(60px+var(--offer-h,0px))] right-4 z-50 flex w-[344px] flex-col-reverse gap-4 max-sm:gap-2
     max-sm:inset-x-3 max-sm:top-[calc(var(--sat)+var(--offer-h,0px)+12px)] max-sm:right-3 max-sm:w-auto"
   aria-live="polite"
 >
@@ -24,7 +24,7 @@
     <!-- Errors interrupt a screen reader; the rest wait their turn. -->
     <div
       role={t.kind === 'error' ? 'alert' : undefined}
-      class="material banner pointer-events-auto flex items-start gap-3 p-3.5"
+      class="banner pointer-events-auto flex items-start gap-3 p-3.5 sm:py-3 sm:pr-3.5 sm:pl-2.5"
       transition:fly={{ x: phone ? 0 : 40, y: phone ? -12 : 0, duration: dur(300), easing: easeSpring }}
     >
       <Icon size={18} class="mt-px shrink-0 {tones[t.kind]}" />

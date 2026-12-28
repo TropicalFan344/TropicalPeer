@@ -16,7 +16,7 @@
 </script>
 
 <section
-  class="material banner flex flex-wrap items-start gap-3 p-4"
+  class="banner flex flex-wrap items-start gap-3 p-4 sm:py-3 sm:pr-3.5 sm:pl-2.5"
   aria-label={t('text.fromLabel', { name: text.peerName })}
   transition:slide={{ duration: dur(220) }}
 >

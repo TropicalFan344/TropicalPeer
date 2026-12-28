@@ -329,7 +329,7 @@
         >
           <SlidersHorizontal size={15} strokeWidth={1.75} /> {t('peer.menuSettings')}
         </button>
-        <div class="mx-2.5 my-[5px] h-px bg-line" role="separator"></div>
+        <div class="mx-4 my-[5px] h-px bg-[var(--menu-line)]" role="separator"></div>
         <button
           role="menuitem"
           tabindex="-1"

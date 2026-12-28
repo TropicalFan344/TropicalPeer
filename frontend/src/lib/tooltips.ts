@@ -18,7 +18,7 @@ function hide() {
 function show(el: HTMLElement) {
   if (!el.isConnected) return
   tip = document.createElement('div')
-  tip.className = 'tooltip material'
+  tip.className = 'tooltip'
   tip.setAttribute('aria-hidden', 'true')
   tip.textContent = text
   ;(document.getElementById('app') ?? document.body).append(tip)
