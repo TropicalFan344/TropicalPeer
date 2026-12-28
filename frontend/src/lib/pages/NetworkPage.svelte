@@ -136,13 +136,13 @@
     </div>
   </section>
 
-  <div class="group-box flex flex-col px-4">
-    <section class="row">
+  <div class="form-group">
+    <section class="form-row">
       <div>
-        <h2 class="section-title">{t('network.server')}</h2>
-        <p class="hint">{t('network.serverHint')}</p>
+        <h2 class="text-sm font-medium">{t('network.server')}</h2>
+        <p class="note mt-0.5 max-w-[40ch]">{t('network.serverHint')}</p>
       </div>
-      <div>
+      <div class="sm:text-right">
         <div class="font-medium {tint[online ? 'ok' : connecting ? 'info' : 'bad']}">
           {online
             ? net.rttMs > 0
@@ -160,12 +160,12 @@
       </div>
     </section>
 
-    <section class="row">
+    <section class="form-row">
       <div>
-        <h2 class="section-title">{t('network.publicAddr')}</h2>
-        <p class="hint">{t('network.publicHint')}</p>
+        <h2 class="text-sm font-medium">{t('network.publicAddr')}</h2>
+        <p class="note mt-0.5 max-w-[40ch]">{t('network.publicHint')}</p>
       </div>
-      <div>
+      <div class="sm:text-right">
         <div class="selectable font-mono text-sm break-all {net.publicAddr && online ? 'text-ink' : 'text-muted'}">
           {net.publicAddr || t('network.notKnown')}
         </div>
@@ -175,23 +175,23 @@
       </div>
     </section>
 
-    <section class="row">
+    <section class="form-row">
       <div>
-        <h2 class="section-title">{t('network.router')}</h2>
-        <p class="hint">{t('network.routerHint')}</p>
+        <h2 class="text-sm font-medium">{t('network.router')}</h2>
+        <p class="note mt-0.5 max-w-[40ch]">{t('network.routerHint')}</p>
       </div>
-      <div>
+      <div class="sm:text-right">
         <div class="font-medium {tint[routerRow.tone]}" title={routerRow.term}>{routerRow.value}</div>
         <p class="mt-0.5 max-w-[48ch] text-sm text-muted">{routerRow.note}</p>
       </div>
     </section>
 
-    <section class="row">
+    <section class="form-row">
       <div>
-        <h2 class="section-title">{t('network.forwarding')}</h2>
-        <p class="hint">{t('network.forwardingHint')}</p>
+        <h2 class="text-sm font-medium">{t('network.forwarding')}</h2>
+        <p class="note mt-0.5 max-w-[40ch]">{t('network.forwardingHint')}</p>
       </div>
-      <div>
+      <div class="sm:text-right">
         <div class="font-medium {tint[forwarding.tone]}" title={forwarding.term ?? t('network.fViaDefault')}>{forwarding.value}</div>
         <p class="mt-0.5 max-w-[48ch] text-sm text-muted">
           {#if forwarding.addr}
@@ -212,12 +212,12 @@
       </div>
     </section>
 
-    <section class="row">
+    <section class="form-row">
       <div>
-        <h2 class="section-title">{t('network.relay')}</h2>
-        <p class="hint">{t('network.relayHint')}</p>
+        <h2 class="text-sm font-medium">{t('network.relay')}</h2>
+        <p class="note mt-0.5 max-w-[40ch]">{t('network.relayHint')}</p>
       </div>
-      <div>
+      <div class="sm:text-right">
         <div class="font-medium {tint[relayTone]}">
           {t(!online ? 'network.unknown' : net.relay ? 'network.relayAvailable' : 'network.relayOff')}
         </div>
@@ -228,29 +228,3 @@
     </section>
   </div>
 </div>
-
-<style>
-  .row {
-    display: grid;
-    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
-    align-items: start;
-    gap: 1.5rem;
-    padding-block: 0.875rem;
-  }
-  .row + .row {
-    border-top: 1px solid var(--line);
-  }
-  .hint {
-    margin-top: 0.25rem;
-    font-size: var(--text-sm);
-    color: var(--muted);
-    max-width: 40ch;
-  }
-  /* Narrow windows: label above value instead of side by side. */
-  @media (max-width: 860px) {
-    .row {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.75rem;
-    }
-  }
-</style>

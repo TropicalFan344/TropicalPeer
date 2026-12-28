@@ -269,14 +269,14 @@
   <p class="text-muted">{t('settings.subtitle')}</p>
 
   <form id="settings-form" class="flex flex-col {barShown ? 'over-bar' : ''}" onsubmit={save} oninput={() => (error = '')} novalidate>
-    <div class="group-box px-4">
-    <section class="row">
+    <div class="form-group">
+    <section class="form-row">
       <SettingLabel
         title={t('settings.deviceName')}
         hint={t('settings.deviceNameHint')}
         detail={t('settings.deviceNameDetail')}
       />
-      <div>
+      <div class="w-full">
         <input class="field w-full {edge('deviceName')}" bind:value={draft.form.deviceName} maxlength="64" spellcheck="false" aria-label={t('settings.deviceName')} {...problem('deviceName')} />
         {@render under('deviceName')}
         {#if app.device?.id}
@@ -295,7 +295,7 @@
       </div>
     </section>
 
-    <section class="row">
+    <section class="form-row">
       <SettingLabel title={t('settings.appearance')} hint={t('settings.appliesNow')} />
       <Segmented
         name="theme"
@@ -306,12 +306,12 @@
       />
     </section>
 
-    <section class="row">
+    <section class="form-row">
       <SettingLabel title={t('settings.accent')} hint={t('settings.appliesNow')} />
       <AccentPicker />
     </section>
 
-    <section class="row">
+    <section class="form-row">
       <SettingLabel title={t('settings.language')} hint={t('settings.languageHint')} />
       <!-- Applies at once, like Appearance; each language is listed in its own name. -->
       <select
@@ -328,14 +328,14 @@
     </section>
 
     {#if isAndroid && ready}
-      <section class="row">
+      <section class="form-row">
         <SettingLabel
           title={t('settings.ready')}
           hint={t('settings.readyHint')}
           detail={t('settings.readyDetail')}
         />
         <div class="flex flex-col gap-2">
-          <label class="flex cursor-pointer items-start gap-3 pointer-coarse:min-h-11 pointer-coarse:items-center">
+          <label class="flex cursor-pointer items-start gap-3 pointer-coarse:min-h-11 pointer-coarse:items-center sm:flex-row-reverse sm:text-right">
             <input
               type="checkbox"
               class="switch"
@@ -371,7 +371,7 @@
       </section>
     {/if}
 
-    <section class="row">
+    <section class="form-row">
       <SettingLabel
         title={t('settings.downloadFolder')}
         hint={t('settings.downloadHint')}
@@ -388,14 +388,14 @@
           </div>
         </div>
       {:else}
-        <div class="flex gap-2">
+        <div class="flex w-full gap-2">
           <input class="field min-w-0 flex-1" bind:value={draft.form.downloadDir} spellcheck="false" aria-label={t('settings.downloadFolder')} />
           <button type="button" class="btn-secondary" onclick={pickFolder}>{t('settings.browse')}</button>
         </div>
       {/if}
     </section>
 
-    <section class="row">
+    <section class="form-row">
       <SettingLabel
         title={t('settings.server')}
         hint={t('settings.serverHint')}
@@ -403,7 +403,7 @@
       >
         <p class="mt-2 text-sm font-medium {serverTone}">{serverText}</p>
       </SettingLabel>
-      <div>
+      <div class="w-full">
         <div class="grid grid-cols-[1fr_7rem] gap-2">
           <label class="flex min-w-0 flex-col gap-1.5">
             <span class="text-sm text-muted">{t('settings.host')}</span>
@@ -429,14 +429,14 @@
       </div>
     </section>
 
-    <section class="row">
+    <section class="form-row">
       <SettingLabel
         title={t('settings.forwarding')}
         hint={t('settings.forwardingHint')}
         detail={t('settings.forwardingDetail')}
       />
-      <div class="flex flex-col gap-2">
-        <label class="flex cursor-pointer items-start gap-3 pointer-coarse:min-h-11 pointer-coarse:items-center">
+      <div class="flex flex-col gap-2 sm:items-end">
+        <label class="flex cursor-pointer items-start gap-3 pointer-coarse:min-h-11 pointer-coarse:items-center sm:flex-row-reverse sm:text-right">
           <input
             type="checkbox"
             class="switch"
@@ -470,14 +470,14 @@
       </div>
     </section>
 
-    <section class="row" id="listen-port">
+    <section class="form-row" id="listen-port">
       <SettingLabel
         title={t('settings.listenPort')}
         hint={t('settings.listenHint')}
         detail={t('settings.listenDetail')}
       />
-      <div class="flex flex-col items-start gap-2.5">
-        <div class="flex items-center gap-3">
+      <div class="flex flex-col items-start gap-2.5 sm:items-end">
+        <div class="flex items-center gap-3 sm:flex-row-reverse">
           <input class="field w-28 {edge('listenPort')}" type="number" min="0" max="65535" bind:value={draft.form.listenPort} aria-label={t('settings.listenPort')} {...problem('listenPort')} />
           {#if app.device?.port}
             <span class="text-sm text-muted">{t('settings.nowUsing', { port: app.device.port })}</span>
@@ -500,7 +500,7 @@
       </div>
     </section>
 
-    <section class="row">
+    <section class="form-row">
       <SettingLabel title={t('settings.restart')} hint={t('settings.restartHint')} detail={t('settings.restartDetail')} />
       <div>
         <button type="button" class="btn-secondary" disabled={app.restarting} onclick={askRestart}>
@@ -515,13 +515,13 @@
 
     {#if app.update && app.update.state !== 'unsupported'}
       {@const up = app.update}
-      <section class="row" id="updates">
+      <section class="form-row" id="updates">
         <SettingLabel title={t('update.title')} hint={t('update.hint')} />
-        <div class="flex flex-col items-start gap-3">
+        <div class="flex flex-col items-start gap-3 sm:items-end">
           <p class="text-sm {up.state === 'failed' ? 'text-bad' : up.state === 'ready' ? 'text-ok' : 'text-muted'}">
             {updateStatus(up)}
           </p>
-          <label class="flex cursor-pointer items-start gap-3 pointer-coarse:min-h-11 pointer-coarse:items-center">
+          <label class="flex cursor-pointer items-start gap-3 pointer-coarse:min-h-11 pointer-coarse:items-center sm:flex-row-reverse sm:text-right">
             <input
               type="checkbox"
               class="switch"
@@ -552,7 +552,7 @@
       </section>
     {/if}
 
-    <section class="row">
+    <section class="form-row">
       <SettingLabel title={t('settings.version')} hint={t('settings.versionHint')} />
       <p class="tabular-nums text-muted select-all">TropicalPeer {app.device?.version ?? ''}</p>
     </section>
@@ -602,22 +602,5 @@
   /* A control reached with Tab stops above the bar, not under it. */
   .over-bar :global(:is(a, button, input, select)) {
     scroll-margin-bottom: 6rem;
-  }
-  .row {
-    display: grid;
-    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
-    align-items: start;
-    gap: 1.5rem;
-    padding-block: 0.875rem;
-  }
-  .row + .row {
-    border-top: 1px solid var(--line);
-  }
-  /* Narrow windows: label above value instead of side by side. */
-  @media (max-width: 860px) {
-    .row {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.75rem;
-    }
   }
 </style>

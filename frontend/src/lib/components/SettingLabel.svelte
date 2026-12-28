@@ -21,7 +21,7 @@
 
 <div>
   <div class="flex items-center gap-1.5">
-    <h2 class="section-title">{title}</h2>
+    <h2 class="text-sm font-medium">{title}</h2>
     {#if detail}
       <button
         type="button"
@@ -36,7 +36,7 @@
       </button>
     {/if}
   </div>
-  <p class="mt-1 max-w-[40ch] text-sm text-muted">{hint}</p>
+  <p class="note mt-0.5 max-w-[40ch]">{hint}</p>
   {#if open}
     <p {id} class="mt-2 max-w-[44ch] text-sm text-ink/80" transition:slide={{ duration: dur(180) }}>{detail}</p>
   {/if}

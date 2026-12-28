@@ -31,7 +31,7 @@
     <!-- Empty: the whole block is where files go. -->
     <section
       class="flex flex-col items-start gap-2 rounded-xl border border-dashed p-8 transition-colors duration-200
-        {drag.active ? 'border-primary bg-primary-soft' : 'border-line'}"
+        {drag.active ? 'border-primary bg-primary-soft' : 'border-transparent max-sm:border-line'}"
     >
       <Upload size={20} strokeWidth={1.75} class="mb-1 text-muted" />
       <h2 class="text-[17px] font-bold">{t('links.emptyTitle')}</h2>
