@@ -427,6 +427,15 @@
     "matchPhone": "Como el teléfono",
     "light": "Claro",
     "dark": "Oscuro",
+    "accent": "Color de énfasis",
+    "accentBlue": "Azul",
+    "accentPurple": "Morado",
+    "accentPink": "Rosa",
+    "accentRed": "Rojo",
+    "accentOrange": "Naranja",
+    "accentYellow": "Amarillo",
+    "accentGreen": "Verde",
+    "accentGraphite": "Grafito",
     "language": "Idioma",
     "languageHint": "Se aplica al instante.",
     "matchSystem": "Como el sistema",
@@ -725,5 +734,10 @@
     "askChoose": "Elegir archivos",
     "askDrop": "O suelta archivos en cualquier parte de esta página.",
     "directUp": "Va directamente a su dispositivo, cifrado de extremo a extremo. Nada se guarda en un servidor."
+  },
+  "window": {
+    "close": "Cerrar ventana",
+    "minimise": "Minimizar",
+    "zoom": "Ampliar"
   }
 }

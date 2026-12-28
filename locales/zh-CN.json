@@ -427,6 +427,15 @@
     "matchPhone": "跟随手机",
     "light": "浅色",
     "dark": "深色",
+    "accent": "强调色",
+    "accentBlue": "蓝色",
+    "accentPurple": "紫色",
+    "accentPink": "粉色",
+    "accentRed": "红色",
+    "accentOrange": "橙色",
+    "accentYellow": "黄色",
+    "accentGreen": "绿色",
+    "accentGraphite": "石墨色",
     "language": "语言",
     "languageHint": "立即生效。",
     "matchSystem": "跟随系统",
@@ -725,5 +734,10 @@
     "askChoose": "选择文件",
     "askDrop": "也可以把文件拖到此页面任意位置。",
     "directUp": "直接发送到对方的设备，端到端加密。服务器不会存储任何文件。"
+  },
+  "window": {
+    "close": "关闭窗口",
+    "minimise": "最小化",
+    "zoom": "缩放"
   }
 }

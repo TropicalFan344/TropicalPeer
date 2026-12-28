@@ -18,6 +18,8 @@
   import Dialog from '../components/Dialog.svelte'
   import { theme, setTheme, type Theme } from '../theme.svelte'
   import SettingLabel from '../components/SettingLabel.svelte'
+  import Segmented from '../components/ui/Segmented.svelte'
+  import AccentPicker from '../components/ui/AccentPicker.svelte'
   import {
     getReady,
     setReady,
@@ -35,30 +37,6 @@
     { value: 'light', label: 'settings.light' },
     { value: 'dark', label: 'settings.dark' },
   ]
-
-  // Appearance: the primary fill slides to the chosen option. Options differ
-  // in width (and by language), so the fill measures the one it moves to.
-  // The fill spans the group and is clipped to that option, so the slide
-  // animates clip-path instead of layout and keeps its true corner radius.
-  let segGroup = $state<HTMLElement>()
-  const segEls: HTMLElement[] = $state([])
-  let seg = $state({ x: 0, r: 0 })
-  let segGlide = $state(false) // no slide on first paint, only on a change
-  function measureSeg() {
-    const el = segEls[themes.findIndex((th) => th.value === theme.value)]
-    if (el && segGroup) seg = { x: el.offsetLeft - 2, r: segGroup.clientWidth - 2 - el.offsetLeft - el.offsetWidth }
-  }
-  $effect(() => {
-    void theme.value
-    measureSeg()
-  })
-  $effect(() => {
-    if (!segGroup) return
-    const ro = new ResizeObserver(measureSeg) // fonts loading, language changes
-    ro.observe(segGroup)
-    requestAnimationFrame(() => (segGlide = true))
-    return () => ro.disconnect()
-  })
 
   const systemName = $derived(languages.find((l) => l.code === i18n.lang)?.name ?? '')
 
@@ -317,29 +295,18 @@
 
     <section class="row">
       <SettingLabel title={t('settings.appearance')} hint={t('settings.appliesNow')} />
-      <div
-        bind:this={segGroup}
-        class="relative inline-flex w-fit rounded-md border border-line-strong bg-surface p-0.5"
-        role="radiogroup"
-        aria-label={t('settings.appearance')}
-      >
-        <span
-          class="seg-fill absolute inset-0.5 bg-primary {segGlide ? 'seg-glide' : ''}"
-          style:clip-path="inset(0 {seg.r}px 0 {seg.x}px round 4px)"
-          aria-hidden="true"
-        ></span>
-        {#each themes as th, i (th.value)}
-          <label
-            bind:this={segEls[i]}
-            class="relative cursor-pointer rounded px-3.5 py-1.5 text-sm font-medium transition-colors duration-200 pointer-coarse:py-3
-              has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary
-              {theme.value === th.value ? 'text-primary-ink' : 'text-muted hover:text-ink'}"
-          >
-            <input class="sr-only" type="radio" name="theme" value={th.value} checked={theme.value === th.value} onchange={() => setTheme(th.value)} />
-            {t(th.label)}
-          </label>
-        {/each}
-      </div>
+      <Segmented
+        name="theme"
+        label={t('settings.appearance')}
+        options={themes.map((th) => ({ value: th.value, label: t(th.label) }))}
+        value={theme.value}
+        onchange={setTheme}
+      />
+    </section>
+
+    <section class="row">
+      <SettingLabel title={t('settings.accent')} hint={t('settings.appliesNow')} />
+      <AccentPicker />
     </section>
 
     <section class="row">
@@ -626,14 +593,6 @@
 {/if}
 
 <style>
-  .seg-glide {
-    transition: clip-path 300ms var(--ease-out-expo);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .seg-glide {
-      transition: none;
-    }
-  }
   /* A control reached with Tab stops above the bar, not under it. */
   .over-bar :global(:is(a, button, input, select)) {
     scroll-margin-bottom: 6rem;

@@ -427,6 +427,15 @@
     "matchPhone": "휴대폰 설정 따르기",
     "light": "밝게",
     "dark": "어둡게",
+    "accent": "강조 색상",
+    "accentBlue": "파란색",
+    "accentPurple": "보라색",
+    "accentPink": "분홍색",
+    "accentRed": "빨간색",
+    "accentOrange": "주황색",
+    "accentYellow": "노란색",
+    "accentGreen": "초록색",
+    "accentGraphite": "흑연색",
     "language": "언어",
     "languageHint": "바로 적용됩니다.",
     "matchSystem": "시스템 설정 따르기",
@@ -725,5 +734,10 @@
     "askChoose": "파일 선택",
     "askDrop": "이 페이지 아무 곳에나 파일을 놓아도 됩니다.",
     "directUp": "상대방의 기기로 바로 전송되며 종단간 암호화됩니다. 서버에는 아무것도 저장되지 않습니다."
+  },
+  "window": {
+    "close": "윈도우 닫기",
+    "minimise": "최소화",
+    "zoom": "확대/축소"
   }
 }

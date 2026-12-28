@@ -427,6 +427,15 @@
     "matchPhone": "Match phone",
     "light": "Light",
     "dark": "Dark",
+    "accent": "Accent color",
+    "accentBlue": "Blue",
+    "accentPurple": "Purple",
+    "accentPink": "Pink",
+    "accentRed": "Red",
+    "accentOrange": "Orange",
+    "accentYellow": "Yellow",
+    "accentGreen": "Green",
+    "accentGraphite": "Graphite",
     "language": "Language",
     "languageHint": "Applies right away.",
     "matchSystem": "Match system",
@@ -725,5 +734,10 @@
     "askChoose": "Choose files",
     "askDrop": "Or drop files anywhere on this page.",
     "directUp": "Goes straight to their device, encrypted end to end. Nothing is stored on a server."
+  },
+  "window": {
+    "close": "Close window",
+    "minimise": "Minimize",
+    "zoom": "Zoom"
   }
 }

@@ -57,9 +57,12 @@ function styleSystemBars() {
   SystemBars.setStyle({ bar: SystemBarType.NavigationBar, style }).catch(() => {})
 }
 
+// WebKitGTK (the Linux build) can stop painting after a view transition.
+const canFade = !(/Linux/.test(navigator.userAgent) && !isAndroid)
+
 // Colours change as a short crossfade, not a hard cut.
 function crossfade() {
-  if (document.startViewTransition && !reducedMotion()) document.startViewTransition(apply)
+  if (canFade && document.startViewTransition && !reducedMotion()) document.startViewTransition(apply)
   else apply()
 }
 

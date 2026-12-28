@@ -427,6 +427,15 @@
     "matchPhone": "跟隨手機",
     "light": "淺色",
     "dark": "深色",
+    "accent": "強調色",
+    "accentBlue": "藍色",
+    "accentPurple": "紫色",
+    "accentPink": "粉紅色",
+    "accentRed": "紅色",
+    "accentOrange": "橘色",
+    "accentYellow": "黃色",
+    "accentGreen": "綠色",
+    "accentGraphite": "石墨色",
     "language": "語言",
     "languageHint": "立即套用。",
     "matchSystem": "跟隨系統",
@@ -725,5 +734,10 @@
     "askChoose": "選擇檔案",
     "askDrop": "也可以把檔案拖到此頁面任何位置。",
     "directUp": "直接傳到對方的裝置，端對端加密。伺服器不會儲存任何檔案。"
+  },
+  "window": {
+    "close": "關閉視窗",
+    "minimise": "最小化",
+    "zoom": "縮放"
   }
 }

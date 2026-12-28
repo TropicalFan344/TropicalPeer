@@ -427,6 +427,15 @@
     "matchPhone": "Wie das Telefon",
     "light": "Hell",
     "dark": "Dunkel",
+    "accent": "Akzentfarbe",
+    "accentBlue": "Blau",
+    "accentPurple": "Violett",
+    "accentPink": "Pink",
+    "accentRed": "Rot",
+    "accentOrange": "Orange",
+    "accentYellow": "Gelb",
+    "accentGreen": "Grün",
+    "accentGraphite": "Graphit",
     "language": "Sprache",
     "languageHint": "Gilt sofort.",
     "matchSystem": "Wie das System",
@@ -725,5 +734,10 @@
     "askChoose": "Dateien auswählen",
     "askDrop": "Oder lege Dateien irgendwo auf dieser Seite ab.",
     "directUp": "Geht direkt auf das andere Gerät, Ende-zu-Ende-verschlüsselt. Auf keinem Server wird etwas gespeichert."
+  },
+  "window": {
+    "close": "Fenster schließen",
+    "minimise": "Minimieren",
+    "zoom": "Zoomen"
   }
 }

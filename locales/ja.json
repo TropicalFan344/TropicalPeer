@@ -427,6 +427,15 @@
     "matchPhone": "スマートフォンに合わせる",
     "light": "ライト",
     "dark": "ダーク",
+    "accent": "アクセントカラー",
+    "accentBlue": "ブルー",
+    "accentPurple": "パープル",
+    "accentPink": "ピンク",
+    "accentRed": "レッド",
+    "accentOrange": "オレンジ",
+    "accentYellow": "イエロー",
+    "accentGreen": "グリーン",
+    "accentGraphite": "グラファイト",
     "language": "言語",
     "languageHint": "すぐに反映されます。",
     "matchSystem": "システムに合わせる",
@@ -725,5 +734,10 @@
     "askChoose": "ファイルを選択",
     "askDrop": "このページのどこかにファイルをドロップすることもできます。",
     "directUp": "相手のデバイスに直接届き、エンドツーエンドで暗号化されます。サーバーには何も保存されません。"
+  },
+  "window": {
+    "close": "ウインドウを閉じる",
+    "minimise": "最小化",
+    "zoom": "拡大/縮小"
   }
 }
