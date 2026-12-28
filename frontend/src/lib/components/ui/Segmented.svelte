@@ -32,19 +32,23 @@
   })
 </script>
 
-<div bind:this={group} class="relative inline-flex w-fit max-w-full rounded-full bg-fill" role="radiogroup" aria-label={label}>
+<div bind:this={group} class="relative inline-flex w-fit max-w-full rounded-(--seg-r) bg-fill-2 [--seg-r:6px] max-sm:[--seg-r:999px]" role="radiogroup" aria-label={label}>
   <span
-    class="fill absolute inset-0 bg-primary {glide ? 'glide' : ''}"
-    style:clip-path="inset(0 {fill.right}px 0 {fill.left}px round 999px)"
+    class="fill absolute inset-0 bg-accent-fill {glide ? 'glide' : ''}"
+    style:clip-path="inset(0 {fill.right}px 0 {fill.left}px round var(--seg-r))"
     aria-hidden="true"
   ></span>
   {#each options as o, i (o.value)}
     <label
       bind:this={els[i]}
-      class="relative flex min-h-7 cursor-pointer items-center rounded-full px-3.5 text-sm font-medium transition-colors duration-150 pointer-coarse:min-h-11
+      class="relative flex min-h-6 cursor-pointer items-center rounded-(--seg-r) px-2.5 text-sm font-medium transition-colors duration-150 max-sm:px-3.5 pointer-coarse:min-h-11
         has-focus-visible:outline-[3.5px] has-focus-visible:outline-primary/50
         {value === o.value ? 'text-primary-ink' : 'text-ink'}"
     >
+      <!-- A divider only between two segments that aren't chosen. -->
+      {#if i > 0 && value !== o.value && value !== options[i - 1].value}
+        <span class="absolute top-1/2 left-0 h-3.5 w-px -translate-y-1/2 rounded-full bg-fill-off max-sm:hidden" aria-hidden="true"></span>
+      {/if}
       <input class="sr-only" type="radio" {name} value={o.value} checked={value === o.value} onchange={() => onchange(o.value)} />
       {o.label}
     </label>

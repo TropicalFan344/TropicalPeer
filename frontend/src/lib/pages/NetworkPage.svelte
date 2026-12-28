@@ -1,7 +1,8 @@
 <script lang="ts">
+  import Spinner from '../components/ui/Spinner.svelte'
   import PageHeader from '../components/PageHeader.svelte'
   import { onDestroy } from 'svelte'
-  import { RefreshCw, LoaderCircle, ChevronLeft } from '@lucide/svelte'
+  import { RefreshCw, ChevronLeft } from '@lucide/svelte'
   import { api } from '../api'
   import { app } from '../state.svelte'
   import { forwardingProblem, splitForwarded } from '../network'
@@ -117,7 +118,7 @@
 <PageHeader title={t('network.title')} leading={back}>
   <button class="btn-secondary" disabled={net.checking} onclick={() => api.recheckNetwork()}>
     {#if net.checking}
-      <LoaderCircle size={16} class="animate-spin" /> {t('network.checking')}
+      <Spinner size={16} /> {t('network.checking')}
     {:else}
       <RefreshCw size={16} /> {t('network.checkAgain')}
     {/if}

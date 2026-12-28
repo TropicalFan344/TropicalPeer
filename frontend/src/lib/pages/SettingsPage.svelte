@@ -9,11 +9,12 @@
 </script>
 
 <script lang="ts">
+  import Spinner from '../components/ui/Spinner.svelte'
   import PageHeader from '../components/PageHeader.svelte'
   import { onMount, tick } from 'svelte'
   import { fly } from 'svelte/transition'
   import { dur, easeSpring } from '../motion'
-  import { LoaderCircle, Copy, Check, RotateCw } from '@lucide/svelte'
+  import { Copy, Check, RotateCw } from '@lucide/svelte'
   import { api, errorText, isAndroid, isMac, type Settings, type Update } from '../api'
   import { app, toast, restartEngine, activeTransfers } from '../state.svelte'
   import Dialog from '../components/Dialog.svelte'
@@ -504,7 +505,7 @@
       <div>
         <button type="button" class="btn-secondary" disabled={app.restarting} onclick={askRestart}>
           {#if app.restarting}
-            <LoaderCircle size={16} class="animate-spin" /> {t('settings.restarting')}
+            <Spinner size={16} /> {t('settings.restarting')}
           {:else}
             <RotateCw size={16} /> {t('settings.restartButton')}
           {/if}
@@ -542,7 +543,7 @@
               onclick={() => api.checkForUpdate()}
             >
               {#if up.state === 'checking' || up.state === 'downloading'}
-                <LoaderCircle size={16} class="animate-spin" />
+                <Spinner size={16} />
               {/if}
               {t('update.check')}
             </button>
@@ -571,7 +572,7 @@
       {/if}
       <button type="button" class="btn-secondary" disabled={!dirty || saving} onclick={revert}>{t('settings.revert')}</button>
       <button type="submit" class="btn-primary" disabled={!dirty || saving}>
-        {#if saving}<LoaderCircle size={16} class="animate-spin" />{/if}
+        {#if saving}<Spinner size={16} />{/if}
         {t('settings.saveChanges')}
       </button>
     </div>

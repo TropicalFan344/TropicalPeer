@@ -1,8 +1,9 @@
 <script lang="ts">
+  import Spinner from './ui/Spinner.svelte'
   import { dur } from '../motion'
   import { onMount } from 'svelte'
   import { slide } from 'svelte/transition'
-  import { FolderOpen, LoaderCircle, Trash2 } from '@lucide/svelte'
+  import { FolderOpen, Trash2 } from '@lucide/svelte'
   import Dialog from './Dialog.svelte'
   import Bed from './Bed.svelte'
   import { api, errorText, isAndroid, type Peer, type Policy } from '../api'
@@ -151,7 +152,7 @@
       </button>
       <button type="button" class="btn-secondary" onclick={onclose}>{t('common.cancel')}</button>
       <button type="submit" class="btn-primary" disabled={saving || !name.trim()}>
-        {#if saving}<LoaderCircle size={16} class="animate-spin" />{/if}
+        {#if saving}<Spinner size={16} />{/if}
         {t('common.save')}
       </button>
     </div>

@@ -13,7 +13,7 @@
 </script>
 
 <div
-  class="track relative w-full overflow-hidden rounded-full bg-fill-off"
+  class="track relative w-full overflow-hidden rounded-full"
   style="height:{height}px"
   role="progressbar"
   aria-label={label}
@@ -22,7 +22,7 @@
   aria-valuenow={waiting ? undefined : Math.round(pct)}
 >
   {#if waiting}
-    <div class="sweep absolute inset-y-0 left-0 w-2/5 rounded-full"></div>
+    <div class="sweep absolute inset-y-0 left-0 w-3/5 rounded-full"></div>
   {:else}
     <!-- Updates come about every 100 ms: a linear glide reads as one motion. -->
     <div class="bar absolute inset-y-0 left-0 rounded-full bg-primary" style="width:{pct}%"></div>
@@ -30,11 +30,15 @@
 </div>
 
 <style>
+  .track {
+    background: var(--track);
+    box-shadow: inset 0 0 0 0.5px var(--track-ring);
+  }
   .bar {
     transition: width 300ms linear;
   }
   .sweep {
-    background: linear-gradient(to right, transparent, var(--accent));
+    background: linear-gradient(to right, transparent 5%, var(--accent));
     animation: sweep 1.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
   @keyframes sweep {
@@ -42,7 +46,7 @@
       transform: translateX(-100%);
     }
     to {
-      transform: translateX(250%);
+      transform: translateX(167%);
     }
   }
   @media (prefers-reduced-motion: reduce) {

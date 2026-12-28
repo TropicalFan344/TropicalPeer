@@ -1,7 +1,8 @@
 <script lang="ts">
+  import Spinner from './ui/Spinner.svelte'
   import { onDestroy, onMount, tick } from 'svelte'
   import { fade } from 'svelte/transition'
-  import { Copy, Check, LoaderCircle, RefreshCw, CircleCheckBig, Ticket, Keyboard, ChevronRight } from '@lucide/svelte'
+  import { Copy, Check, RefreshCw, CircleCheckBig, Ticket, Keyboard, ChevronRight } from '@lucide/svelte'
   import Dialog from './Dialog.svelte'
   import Bed from './Bed.svelte'
   import Progress from './ui/Progress.svelte'
@@ -287,7 +288,7 @@
             <p id="pair-code-error" class="text-bad empty:hidden" role="alert">{joinError}</p>
           </div>
           <button class="btn-primary" type="submit" disabled={!codeInput.trim() || joining}>
-            {#if joining}<LoaderCircle size={16} class="animate-spin" /> {t('pair.pairing')}{:else}{t('pair.pair')}{/if}
+            {#if joining}<Spinner size={16} /> {t('pair.pairing')}{:else}{t('pair.pair')}{/if}
           </button>
           <p class="border-t border-line pt-4 text-sm text-muted">
             {t('pair.noCode', { add: t('peers.add'), show: t('pair.chooseShow') })}
