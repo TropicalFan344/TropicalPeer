@@ -135,6 +135,16 @@ func (r *recorder) waitFinal(t *testing.T, id string) TransferDTO {
 func startNode(t *testing.T, ctx context.Context, serverAddr, name string, ev node.Events) (*node.Node, string) {
 	t.Helper()
 	dir := t.TempDir()
+	// A connection still closing may save something after Run returned; with
+	// the folder gone it can't get in the way of the test's own cleanup.
+	t.Cleanup(func() {
+		for range 50 {
+			if os.RemoveAll(dir) == nil {
+				return
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
+	})
 	online := make(chan struct{}, 1)
 	userStatus := ev.OnServerStatus
 	ev.OnServerStatus = func(ok bool, err error) {

@@ -88,14 +88,17 @@ func (t *TransferDTO) active() bool {
 }
 
 type transferState struct {
-	dto      TransferDTO
-	files    []transfer.Source // kept for retry
-	cancel   func()            // a person cancelled: the other side discards what it has
-	pause    func()            // a person paused: both sides keep what arrived
-	stop     func()            // send: stop but keep what arrived, to resume later
-	remoteID string            // receive: the sender's ID for the transfer (to ask it to resume)
-	lastAt   time.Time
-	lastDone int64
+	dto    TransferDTO
+	files  []transfer.Source // kept for retry
+	cancel func()            // a person cancelled: the other side discards what it has
+	pause  func()            // a person paused: both sides keep what arrived
+	stop   func()            // send: stop but keep what arrived, to resume later
+	// cancelled: Cancel was pressed while it ran. If a pause was already
+	// ending it, the cancel is carried out once it has paused.
+	cancelled bool
+	remoteID  string // receive: the sender's ID for the transfer (to ask it to resume)
+	lastAt    time.Time
+	lastDone  int64
 	// Progress reaches the UI at most every progressEvery: a folder of
 	// small files would otherwise send thousands of events.
 	emittedAt   time.Time
@@ -189,7 +192,7 @@ func (c *Core) startSend(st *transferState, peer peers.Peer) {
 	st.cancel = func() { cancel(transfer.ErrCancelled) }
 	st.pause = func() { cancel(transfer.ErrPaused) }
 	st.stop = func() { cancel(nil) }
-	st.lastAt = time.Time{}
+	st.lastAt, st.cancelled = time.Time{}, false
 	c.mu.Unlock()
 	c.emitTransfer(st)
 	go func() {
@@ -306,6 +309,18 @@ func (c *Core) finishSend(st *transferState, err error) {
 			d.Status, d.Error = StatusFailed, c.friendlyTransferError(err)
 		}
 	})
+	c.cancelIfAsked(st)
+}
+
+// cancelIfAsked carries out a cancel that came while a pause was ending the
+// transfer.
+func (c *Core) cancelIfAsked(st *transferState) {
+	c.mu.RLock()
+	asked, id := st.cancelled && st.dto.Status == StatusPaused, st.dto.ID
+	c.mu.RUnlock()
+	if asked {
+		c.CancelTransfer(id)
+	}
 }
 
 // applyProgress records a progress report and updates the smoothed speed.
@@ -356,6 +371,7 @@ func (c *Core) CancelTransfer(id string) {
 		return
 	}
 	cancel := st.cancel
+	st.cancelled = st.dto.active()
 	c.mu.Unlock()
 	if cancel != nil {
 		cancel()

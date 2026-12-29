@@ -24,6 +24,7 @@ import (
 // work (see rendezvous.DirectHopeless).
 const (
 	probeAckWait   = 1500 * time.Millisecond
+	probeResend    = 400 * time.Millisecond // UDP gets lost; ask again
 	filterTestWait = 400 * time.Millisecond
 	// relayDelayHopeless replaces relayDelay when routers say a direct path
 	// can't work. It still gives same-LAN addresses a moment to win.
@@ -93,6 +94,18 @@ func waitFor(ctx context.Context, d time.Duration, cond func() bool) bool {
 	return true
 }
 
+// probeUntil sends a probe, again every probeResend, until cond holds or
+// probeAckWait passes.
+func probeUntil(ctx context.Context, send func(), cond func() bool) bool {
+	for deadline := time.Now().Add(probeAckWait); time.Now().Before(deadline) && ctx.Err() == nil; {
+		send()
+		if waitFor(ctx, min(probeResend, time.Until(deadline)), cond) {
+			return true
+		}
+	}
+	return cond()
+}
+
 // detectNAT measures our router (once per run) and returns its profile.
 func (n *Node) detectNAT(ctx context.Context, altPort int) rendezvous.NATProfile {
 	n.detectMu.Lock()
@@ -111,8 +124,7 @@ func (n *Node) detectNAT(ctx context.Context, altPort int) rendezvous.NATProfile
 
 	n.mainAck.Store("")
 	n.altAck.Store("")
-	n.sendProbe()
-	if !waitFor(ctx, probeAckWait, func() bool { a, _ := n.mainAck.Load().(string); return a != "" }) {
+	if !probeUntil(ctx, n.sendProbe, func() bool { a, _ := n.mainAck.Load().(string); return a != "" }) {
 		return profile
 	}
 	// The filter test leaves the server right after the ack. It only means
@@ -128,8 +140,7 @@ func (n *Node) detectNAT(ctx context.Context, altPort int) rendezvous.NATProfile
 	}
 
 	n.altContacted.Store(true)
-	n.sendProbeTo(alt)
-	if !waitFor(ctx, probeAckWait, func() bool { a, _ := n.altAck.Load().(string); return a != "" }) {
+	if !probeUntil(ctx, func() { n.sendProbeTo(alt) }, func() bool { a, _ := n.altAck.Load().(string); return a != "" }) {
 		return profile
 	}
 	mainAddr, _ := n.mainAck.Load().(string)

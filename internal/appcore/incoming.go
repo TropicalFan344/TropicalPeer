@@ -142,7 +142,7 @@ func (c *Core) onAccepted(peer peers.Peer, offer protocol.Offer, saveDir string,
 		d := &st.dto
 		d.PeerName, d.SaveDir, d.Relayed, d.Upgraded = peer.Name, saveDir, relayed, false
 		d.Status, d.Error, d.EndedAt, d.Speed, d.Saved, d.PausedByPeer, d.CanResume = StatusReceiving, "", 0, 0, nil, false, false
-		st.cancel, st.pause, st.lastAt = cancel, pause, time.Time{}
+		st.cancel, st.pause, st.lastAt, st.cancelled = cancel, pause, time.Time{}, false
 		c.transfers[d.ID] = st
 		c.incoming[key] = st
 		c.mu.Unlock()
@@ -223,6 +223,7 @@ func (c *Core) onReceived(peer peers.Peer, offer protocol.Offer, files []transfe
 			d.Status, d.Error = StatusFailed, c.friendlyTransferError(err)
 		}
 	})
+	c.cancelIfAsked(st)
 }
 
 func (c *Core) incomingState(peerID, transferID string) *transferState {
