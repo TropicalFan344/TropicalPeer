@@ -121,8 +121,12 @@ func (a *App) drawAttention() {
 
 // onSecondInstance runs when TropicalPeer is opened again while this copy
 // is running: show this window instead of starting another.
-func (a *App) onSecondInstance(options.SecondInstanceData) {
+func (a *App) onSecondInstance(second options.SecondInstanceData) {
 	if a.ctx == nil {
+		return
+	}
+	if token := desktop.ActivationToken(second.Args); token != "" {
+		desktop.PresentWindow(token)
 		return
 	}
 	a.showWindow()

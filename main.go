@@ -39,6 +39,7 @@ func main() {
 	app := desktopapp.NewApp(dataDir, desktopapp.Icons{Tray: trayIcon, Toast: toastIcon})
 	hooks := desktopapp.HooksFor(app)
 	desktop.AddLauncher(toastIcon)
+	desktop.PassOnActivation()
 
 	// A Mac app needs the standard menus: without Edit, Cmd+C/V/A don't
 	// reach the text fields, and without the app menu there's no Cmd+Q.
