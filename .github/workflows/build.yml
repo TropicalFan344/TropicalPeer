@@ -16,7 +16,7 @@ name: Build
 
 on:
   push:
-    branches: [main, linux-desktop]
+    branches: [main]
     tags: ['v*']
   pull_request:
   workflow_dispatch:
