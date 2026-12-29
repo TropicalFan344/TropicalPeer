@@ -7,4 +7,4 @@ import _ "embed"
 //go:embed build/darwin/tray.png
 var trayIcon []byte
 
-var toastIcon []byte // Windows only
+var toastIcon []byte // Windows and Linux only

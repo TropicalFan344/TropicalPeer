@@ -6,7 +6,7 @@
 
 web
 
-The interface is web technology (Svelte) rendered inside a desktop app shell (Wails + WebView2), shipping first on Windows. The Android app reuses the same web UI in a Capacitor shell, with the same Go engine built as an Android library (docs/plan-android.md); below 640px wide the shell switches to a phone layout.
+The interface is web technology (Svelte) rendered inside a desktop app shell (Wails; WebView2 on Windows, WebKit on macOS and Linux), shipping first on Windows. The Android app reuses the same web UI in a Capacitor shell, with the same Go engine built as an Android library (docs/plan-android.md); below 640px wide the shell switches to a phone layout.
 
 ## Users
 

@@ -45,6 +45,7 @@
     "title": "Devices",
     "subtitle": "Click a device to choose files, or drag files from Explorer onto it.",
     "subtitleMac": "Click a device to choose files, or drag files from Finder onto it.",
+    "subtitleLinux": "Click a device to choose files, or drag files from your file manager onto it.",
     "subtitleTouch": "Tap a device to choose files to send it.",
     "dropHint": "Drop the files on the device that should get them.",
     "notConnected": "Not connected. Trying again…",
@@ -612,6 +613,7 @@
     "installFailed": "Couldn't install the update.",
     "moveToApplications": "To get updates, move TropicalPeer to the Applications folder and open it from there.",
     "folderReadOnly": "TropicalPeer can't update itself in this folder. Move it to a folder you can change, then open it from there.",
+    "newPackage": "TropicalPeer was installed as a package, so it can't update itself. Download the new version and install it the same way.",
     "notReady": "There's no update ready to install."
   },
   "tray": {

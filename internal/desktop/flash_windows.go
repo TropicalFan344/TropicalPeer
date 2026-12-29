@@ -83,3 +83,6 @@ func AppInFront() bool {
 	fg, _, _ := procGetForeground.Call()
 	return fg == hwnd
 }
+
+// trayPlatform has nothing to prepare on Windows.
+func trayPlatform(trayHandlers) bool { return true }

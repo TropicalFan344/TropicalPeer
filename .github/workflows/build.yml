@@ -1,4 +1,4 @@
-# Builds the Windows, macOS and Android apps with the same scripts people run
+# Builds the Windows, macOS, Linux and Android apps with the same scripts people run
 # locally. Every run keeps its builds as downloadable artifacts; pushing a tag
 # like v0.1.4 also publishes them as a GitHub release.
 #
@@ -16,7 +16,7 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, linux-desktop]
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -32,6 +32,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev
       - run: go test ./internal/... ./locales ./mobile
 
   windows:
@@ -66,6 +67,25 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: macos
+          path: release/*
+
+  linux:
+    needs: test
+    # The oldest Ubuntu there is: the app runs on this glibc and newer.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev squashfs-tools
+      - run: sh scripts/build-linux.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
           path: release/*
 
   server:
@@ -121,7 +141,7 @@ jobs:
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [windows, macos, android, server]
+    needs: [windows, macos, linux, android, server]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

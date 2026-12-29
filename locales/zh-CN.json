@@ -45,6 +45,7 @@
     "title": "设备",
     "subtitle": "点击设备选择文件，或从文件资源管理器把文件拖到设备上。",
     "subtitleMac": "点击设备选择文件，或从访达把文件拖到设备上。",
+    "subtitleLinux": "点击设备选择文件，或从文件管理器把文件拖到设备上。",
     "subtitleTouch": "点一下设备，选择要发给它的文件。",
     "dropHint": "把文件放到要接收的设备上。",
     "notConnected": "未连接，正在重试…",
@@ -612,6 +613,7 @@
     "installFailed": "无法安装更新。",
     "moveToApplications": "要接收更新，请将 TropicalPeer 移到“应用程序”文件夹，然后从那里打开。",
     "folderReadOnly": "TropicalPeer 无法在此文件夹中更新自己。请将它移到你可以修改的文件夹，然后从那里打开。",
+    "newPackage": "TropicalPeer 是以软件包安装的，无法自行更新。请下载新版本，并用同样的方式安装。",
     "notReady": "目前没有可安装的更新。"
   },
   "tray": {

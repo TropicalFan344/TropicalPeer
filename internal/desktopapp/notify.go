@@ -16,7 +16,7 @@ import (
 
 // System notifications, as on the phone: while the window isn't in front,
 // an incoming offer shows Accept and Decline, and finished files say so.
-// The platform half (notify_windows.go, notify_darwin.go) shows them and
+// The platform half (notify_windows.go, notify_darwin.go, notify_linux.go) shows them and
 // reports clicks to onNote.
 
 // note is one system notification.

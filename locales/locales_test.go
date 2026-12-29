@@ -136,7 +136,7 @@ func TestKeysUsedExist(t *testing.T) {
 			for _, m := range keyLiteral.FindAllStringSubmatch(string(data), -1) {
 				key := m[1]
 				g, _, _ := strings.Cut(key, ".")
-				if !groups[g] || fileExt.MatchString(key) {
+				if !groups[g] || fileExt.MatchString(key) || key == "app.tropicalpeer" { // desktop.AppID
 					continue
 				}
 				checked++

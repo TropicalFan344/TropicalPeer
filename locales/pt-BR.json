@@ -45,6 +45,7 @@
     "title": "Dispositivos",
     "subtitle": "Clique em um dispositivo para escolher arquivos ou arraste arquivos do Explorador de Arquivos para ele.",
     "subtitleMac": "Clique em um dispositivo para escolher arquivos ou arraste arquivos do Finder para ele.",
+    "subtitleLinux": "Clique em um dispositivo para escolher arquivos ou arraste arquivos do gerenciador de arquivos para ele.",
     "subtitleTouch": "Toque em um dispositivo para escolher os arquivos que vai enviar.",
     "dropHint": "Solte os arquivos no dispositivo que deve recebê-los.",
     "notConnected": "Sem conexão. Tentando de novo…",
@@ -612,6 +613,7 @@
     "installFailed": "Não foi possível instalar a atualização.",
     "moveToApplications": "Para receber atualizações, mova o TropicalPeer para a pasta Aplicativos e abra-o de lá.",
     "folderReadOnly": "O TropicalPeer não consegue se atualizar nesta pasta. Mova-o para uma pasta que você possa alterar e abra-o de lá.",
+    "newPackage": "O TropicalPeer foi instalado como pacote e não consegue se atualizar sozinho. Baixe a nova versão e instale-a da mesma forma.",
     "notReady": "Não há nenhuma atualização pronta para instalar."
   },
   "tray": {

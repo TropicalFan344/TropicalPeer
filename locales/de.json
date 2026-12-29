@@ -45,6 +45,7 @@
     "title": "Geräte",
     "subtitle": "Klicke auf ein Gerät, um Dateien auszuwählen, oder ziehe Dateien aus dem Explorer darauf.",
     "subtitleMac": "Klicke auf ein Gerät, um Dateien auszuwählen, oder ziehe Dateien aus dem Finder darauf.",
+    "subtitleLinux": "Klicke auf ein Gerät, um Dateien auszuwählen, oder ziehe Dateien aus dem Dateimanager darauf.",
     "subtitleTouch": "Tippe auf ein Gerät, um Dateien dafür auszuwählen.",
     "dropHint": "Lege die Dateien auf dem Gerät ab, das sie bekommen soll.",
     "notConnected": "Nicht verbunden. Neuer Versuch läuft…",
@@ -612,6 +613,7 @@
     "installFailed": "Das Update konnte nicht installiert werden.",
     "moveToApplications": "Um Updates zu erhalten, verschiebe TropicalPeer in den Ordner „Programme“ und öffne es von dort.",
     "folderReadOnly": "TropicalPeer kann sich in diesem Ordner nicht aktualisieren. Verschiebe es in einen Ordner, den du ändern darfst, und öffne es von dort.",
+    "newPackage": "TropicalPeer wurde als Paket installiert und kann sich nicht selbst aktualisieren. Lade die neue Version herunter und installiere sie auf dieselbe Weise.",
     "notReady": "Es ist kein Update zur Installation bereit."
   },
   "tray": {

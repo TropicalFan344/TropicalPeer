@@ -1,0 +1,24 @@
+#!/bin/sh
+# Starts TropicalPeer from its AppImage. The web view it draws its window
+# with (WebKitGTK) comes from the system, so say what to install if it's
+# missing: started from a file manager, a loader error would go unseen.
+here=$(dirname "$(readlink -f "$0")")
+app="$here/usr/bin/tropicalpeer"
+missing=$(ldd "$app" 2>/dev/null | awk '/not found/ { print $1 }' | sort -u)
+if [ -n "$missing" ]; then
+  text="TropicalPeer needs WebKitGTK 4.1. Install it, then open TropicalPeer again:
+
+Debian, Ubuntu, Mint: sudo apt install libwebkit2gtk-4.1-0
+Fedora: sudo dnf install webkit2gtk4.1
+Arch, CachyOS, Manjaro: sudo pacman -S webkit2gtk-4.1
+openSUSE: sudo zypper install libwebkit2gtk-4_1-0
+
+Missing: $(echo "$missing" | tr '\n' ' ')"
+  printf '%s\n' "$text" >&2
+  if command -v kdialog >/dev/null 2>&1; then kdialog --title TropicalPeer --error "$text"
+  elif command -v zenity >/dev/null 2>&1; then zenity --error --no-markup --title=TropicalPeer --text="$text"
+  elif command -v notify-send >/dev/null 2>&1; then notify-send TropicalPeer "$text"
+  fi
+  exit 1
+fi
+exec "$app" "$@"

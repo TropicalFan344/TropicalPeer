@@ -8,7 +8,7 @@
 
 ---
 
-TropicalPeer is a peer-to-peer file drop for **Windows, macOS and Android**. Two devices pair once with a short code like `7-orchid-tiger`. After that, either one can send files to the other, whether they're on the same Wi-Fi or on opposite sides of the world. Files travel device to device and are never stored on a server.
+TropicalPeer is a peer-to-peer file drop for **Windows, macOS, Linux and Android**. Two devices pair once with a short code like `7-orchid-tiger`. After that, either one can send files to the other, whether they're on the same Wi-Fi or on opposite sides of the world. Files travel device to device and are never stored on a server.
 
 - **Works across networks.** Paired devices connect directly with UDP hole punching. If that fails, they fall back to an end-to-end encrypted relay.
 - **Private by design.** Pairing uses a PAKE (CPace), so the server never learns the code. Transfers are encrypted over QUIC and checked with SHA-256.
@@ -35,15 +35,15 @@ Every device needs a rendezvous server address, which you set in **Settings → 
 
 ## Build it
 
-You build on the platform you're targeting: Windows builds Windows, a Mac builds macOS, and any of the three can build Android. Each platform has one script that checks your tools, installs the small ones it can (the Wails CLI, gomobile), and puts the result in `release/`.
+You build on the platform you're targeting: Windows builds Windows, a Mac builds macOS, Linux builds Linux, and any of them can build Android. Each platform has one script that checks your tools, installs the small ones it can (the Wails CLI, gomobile), and puts the result in `release/`.
 
 ### Tools you need
 
-| | Windows app | macOS app | Android app |
-|---|---|---|---|
-| [Go](https://go.dev/dl/) 1.27+ | ✓ | ✓ | ✓ |
-| [Node.js](https://nodejs.org/) 20+ | ✓ | ✓ | ✓ |
-| Other | [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) (already on Windows 10/11) | macOS 13+, Xcode command line tools: `xcode-select --install` | [Android Studio](https://developer.android.com/studio), plus an NDK installed from *SDK Manager → SDK Tools → NDK (Side by side)* |
+| | Windows app | macOS app | Linux app | Android app |
+|---|---|---|---|---|
+| [Go](https://go.dev/dl/) 1.27+ | ✓ | ✓ | ✓ | ✓ |
+| [Node.js](https://nodejs.org/) 20+ | ✓ | ✓ | ✓ | ✓ |
+| Other | [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) (already on Windows 10/11) | macOS 13+, Xcode command line tools: `xcode-select --install` | GTK 3 and WebKitGTK 4.1 development packages, squashfs-tools (see [Linux](#linux)) | [Android Studio](https://developer.android.com/studio), plus an NDK installed from *SDK Manager → SDK Tools → NDK (Side by side)* |
 
 The Wails CLI (desktop) and gomobile (Android) are installed automatically the first time you build.
 
@@ -68,6 +68,24 @@ sh scripts/build-mac.sh
 → `release/TropicalPeer-<version>.dmg`, a universal app for Apple silicon and Intel.
 
 The app is signed ad hoc and not notarized. The first time someone opens it on another Mac, macOS blocks it. To allow it, right-click the app → **Open**. On macOS 15 and later, go to **System Settings → Privacy & Security → Open Anyway** instead.
+
+### Linux
+
+On Debian or Ubuntu, install the build packages first (the script lists them for Fedora and Arch):
+
+```sh
+sudo apt install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev squashfs-tools
+git clone https://github.com/<you>/TropicalPeer.git
+cd TropicalPeer
+sh scripts/build-linux.sh
+```
+
+→ `release/TropicalPeer-<version>.AppImage`, a single file for x64 systems, and on Debian and Ubuntu also `release/tropicalpeer_<version>_amd64.deb`.
+
+- **AppImage:** make it executable and open it (`chmod +x TropicalPeer-*.AppImage`). It adds itself to the applications menu and updates itself. It uses the system's WebKitGTK 4.1 and says what to install if that's missing.
+- **.deb:** `sudo apt install ./tropicalpeer_*_amd64.deb`. It says when there's a new version, which you install the same way.
+
+Closing the window keeps the app running in the tray. On a desktop without tray icons, such as GNOME without the AppIndicator extension, closing the window quits the app.
 
 ### Android
 
@@ -112,7 +130,7 @@ Git ignores the whole `keystore/` folder. Back it up somewhere safe: if you lose
 
 ### Builds on GitHub
 
-[`.github/workflows/build.yml`](.github/workflows/build.yml) runs the same three scripts on GitHub's machines on every push to `main`. The builds appear under **Actions → (a run) → Artifacts**. Pushing a version tag also publishes them as a release:
+[`.github/workflows/build.yml`](.github/workflows/build.yml) runs the same scripts on GitHub's machines on every push to `main`. The builds appear under **Actions → (a run) → Artifacts**. Pushing a version tag also publishes them as a release:
 
 ```sh
 git tag v0.1.4
@@ -125,7 +143,7 @@ To sign Android release builds with your own key on GitHub, add these repository
 
 The apps check the latest GitHub release a little after starting and every 6 hours, download the new version and install it (Settings → Updates turns this off):
 
-- **Windows and macOS:** the app replaces itself and restarts once no transfer is running, after a 15-second notice with "Not now". If you choose "Not now", the update is applied when the app quits.
+- **Windows, macOS and the Linux AppImage:** the app replaces itself and restarts once no transfer is running, after a 15-second notice with "Not now". If you choose "Not now", the update is applied when the app quits.
 - **Android:** the app downloads the update, then Android asks you to confirm. The first time, Android also asks you to allow TropicalPeer to install apps.
 
 Updates are only installed when they are **signed**: the release step signs `checksums.txt` with an update key, and the apps check it against the public key in [`internal/update`](internal/update/update.go). To set it up:

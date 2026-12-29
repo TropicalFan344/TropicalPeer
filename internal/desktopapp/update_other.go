@@ -1,10 +1,10 @@
-//go:build !windows && !darwin
+//go:build !windows && !darwin && (!linux || android)
 
 package desktopapp
 
 import "errors"
 
-// desktopUpdater: there is no Linux desktop release to update from.
+// desktopUpdater: there is no desktop release for this system to update from.
 type desktopUpdater struct{ app *App }
 
 func (u desktopUpdater) AssetName(string) string { return "" }

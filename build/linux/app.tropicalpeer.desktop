@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=TropicalPeer
+Comment=Peer-to-peer file drop
+Exec=tropicalpeer
+Icon=app.tropicalpeer
+Terminal=false
+Categories=Network;FileTransfer;
+StartupWMClass=app.tropicalpeer

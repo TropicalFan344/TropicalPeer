@@ -7,7 +7,7 @@
   import AddPeerDialog from '../components/AddPeerDialog.svelte'
   import { app, toast } from '../state.svelte'
   import { drag } from '../drop.svelte'
-  import { api, errorText, isAndroid, isMac, type Peer } from '../api'
+  import { api, errorText, isAndroid, isLinux, isMac, type Peer } from '../api'
   import { sortable } from '../sortable'
   import { dur, easeOutExpo } from '../motion'
   import { t, tSplit } from '../i18n.svelte'
@@ -56,7 +56,7 @@
           {:else if isAndroid}
             {t('peers.subtitleTouch')}
           {:else}
-            {t(isMac ? 'peers.subtitleMac' : 'peers.subtitle')}
+            {t(isMac ? 'peers.subtitleMac' : isLinux ? 'peers.subtitleLinux' : 'peers.subtitle')}
           {/if}
         </p>
       {/if}

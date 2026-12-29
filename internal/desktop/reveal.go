@@ -23,7 +23,7 @@ func RevealInFileManager(path string) error {
 	case "darwin":
 		return exec.Command("open", "-R", path).Run()
 	default:
-		return exec.Command("xdg-open", filepath.Dir(path)).Start()
+		return revealLinux(path)
 	}
 }
 
@@ -39,6 +39,6 @@ func OpenFolder(dir string) error {
 	case "darwin":
 		return exec.Command("open", dir).Run()
 	default:
-		return exec.Command("xdg-open", dir).Start()
+		return xdgOpen(dir)
 	}
 }

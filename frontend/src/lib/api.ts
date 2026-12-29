@@ -1,9 +1,9 @@
 // Typed wrappers around the Go methods (internal/desktopapp on desktop,
 // mobile/ on Android; see backend.ts) and the events they emit.
 import * as backend from './backend'
-import { call, isAndroid, isMac, type PickedFile } from './backend'
+import { call, isAndroid, isLinux, isMac, type PickedFile } from './backend'
 
-export { isAndroid, isMac, type PickedFile }
+export { isAndroid, isLinux, isMac, type PickedFile }
 
 export interface DeviceInfo {
   name: string

@@ -11,6 +11,8 @@ import { EventsOn } from '../../wailsjs/runtime/runtime'
 export const isAndroid = Capacitor.getPlatform() === 'android'
 /** The desktop app on a Mac (Finder, not Explorer). */
 export const isMac = !isAndroid && /Macintosh/.test(navigator.userAgent)
+/** The desktop app on Linux, where the file manager goes by many names. */
+export const isLinux = !isAndroid && /Linux/.test(navigator.userAgent)
 
 /** A file picked to send: a path on desktop, a document on Android. */
 export type PickedFile = string | { uri: string; name: string; size: number }

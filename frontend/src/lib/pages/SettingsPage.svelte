@@ -13,7 +13,7 @@
   import { fly } from 'svelte/transition'
   import { dur, easeOutExpo } from '../motion'
   import { LoaderCircle, Copy, Check, RotateCw } from '@lucide/svelte'
-  import { api, errorText, isAndroid, isMac, type Settings, type Update } from '../api'
+  import { api, errorText, isAndroid, isLinux, isMac, type Settings, type Update } from '../api'
   import { app, toast, restartEngine, activeTransfers } from '../state.svelte'
   import Dialog from '../components/Dialog.svelte'
   import { theme, setTheme, type Theme } from '../theme.svelte'
@@ -31,7 +31,7 @@
   import { t, i18n, languages, setLanguage } from '../i18n.svelte'
 
   const themes: { value: Theme; label: string }[] = [
-    { value: 'system', label: isAndroid ? 'settings.matchPhone' : isMac ? 'settings.matchMac' : 'settings.matchWindows' },
+    { value: 'system', label: isAndroid ? 'settings.matchPhone' : isMac ? 'settings.matchMac' : isLinux ? 'settings.matchSystem' : 'settings.matchWindows' },
     { value: 'light', label: 'settings.light' },
     { value: 'dark', label: 'settings.dark' },
   ]

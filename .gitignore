@@ -21,6 +21,8 @@ frontend/dist/
 *.exe
 *.exe~
 *.dmg
+*.AppImage
+*.deb
 
 # ---- Dependencies and caches ----
 node_modules/

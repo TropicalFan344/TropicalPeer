@@ -7,6 +7,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	goruntime "runtime"
 	"strings"
 	"time"
 
@@ -36,7 +37,7 @@ type App struct {
 // from here.
 type Icons struct {
 	Tray  []byte
-	Toast []byte // Windows notifications only
+	Toast []byte // notifications on Windows and Linux
 }
 
 func NewApp(dataDir string, icons Icons) *App {
@@ -92,6 +93,10 @@ func (a *App) trayLabels() desktop.TrayLabels {
 // showWindow brings the window back from the tray, the Dock or behind
 // other windows.
 func (a *App) showWindow() {
+	if goruntime.GOOS == "linux" {
+		desktop.PresentWindow("")
+		return
+	}
 	runtime.Show(a.ctx) // a Mac app hidden by closing its window
 	runtime.WindowUnminimise(a.ctx)
 	runtime.WindowShow(a.ctx)
